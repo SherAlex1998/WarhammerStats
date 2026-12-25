@@ -1,0 +1,36 @@
+# Warhammer Tashkent Stats
+
+Собирает регистрации на игры из Telegram-ветки клуба. LLM находит в сообщении стол, игроков, систему, очки и фракции. Некоторые правила валидации текста и сопоставления реализованы в коде на основе регулярных выражений и алгоритма Ливеншейна.
+
+```
+Telegram ──► Bot ──► API ──► PostgreSQL ◄── MessageProcessor ──► llama-server
+```
+
+Архитектура проекта: классическая многослойная, с разделением на слои API, бизнес-логики и базы данных. В качестве LLM используется Gemma 4B. Бизнеслогика прописана в слое UseCase.
+
+| Проект в `src` | Что делает |
+|---|---|
+| `WarhammerStats.Bot` | передаёт сообщения темы в API |
+| `WarhammerStats.Api` | принимает сообщения и решения админа, применяет миграции |
+| `WarhammerStats.MessageProcessor` | разбирает сообщения; Основная логика `UseCases/ProcessNextMessage.cs` |
+| `WarhammerStats.Database` | таблицы, справочники, миграции |
+
+## Запуск
+
+Нужны Docker, около 6 ГБ памяти и модель `models\gemma-4-E4B-it-Q4_K_M.gguf`.
+
+1. Создать бота у @BotFather, выключить privacy (`/setprivacy` → `Disable`) и добавить бота в группу.
+2. Скопировать `.env.example` в `.env` и вписать токен.
+3. Запустить (после правки кода или `.env` — та же команда):
+
+```powershell
+docker compose up -d --build
+```
+
+- Логи всех проектов отображаются в Dozzle: http://localhost:9999
+- API: http://127.0.0.1:5080, примеры запросов — в `src/WarhammerStats.Api/WarhammerStats.Api.http`.
+
+## База
+
+- Список игр — представление `current_registrations`.
+- Новые написания фракций, систем и дней добавляются прямо в таблицы-справочники `faction_aliases`, `system_aliases`, `weekday_aliases`. Изменения не требуют перезапуска.

@@ -1,0 +1,58 @@
+using System.Text;
+using System.Text.Json.Serialization;
+using Microsoft.EntityFrameworkCore;
+using WarhammerStats.Api.Repositories;
+using WarhammerStats.Api.Services;
+using WarhammerStats.Api.UseCases;
+using WarhammerStats.Database;
+
+Console.OutputEncoding = Encoding.UTF8;
+
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    ContentRootPath = AppContext.BaseDirectory,
+});
+
+var connectionString = builder.Configuration.GetConnectionString("StatsDb");
+if (string.IsNullOrEmpty(connectionString))
+{
+    throw new InvalidOperationException("Database connection string is not set: ConnectionStrings:StatsDb");
+}
+
+builder.Services.AddDbContext<StatsDbContext>(options => options.UseNpgsql(connectionString));
+
+builder.Services.AddScoped<MessageRepository>();
+builder.Services.AddScoped<RegistrationRepository>();
+builder.Services.AddScoped<ReferenceDataRepository>();
+
+builder.Services.AddScoped<MessageResponseBuilder>();
+
+builder.Services.AddScoped<ReceiveMessage>();
+builder.Services.AddScoped<GetMessageList>();
+builder.Services.AddScoped<GetMessage>();
+builder.Services.AddScoped<ConfirmMessage>();
+builder.Services.AddScoped<RejectMessage>();
+builder.Services.AddScoped<RetryMessage>();
+
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+var app = builder.Build();
+app.MapControllers();
+
+await ApplyMigrationsAsync(app);
+await app.RunAsync();
+
+static async Task ApplyMigrationsAsync(WebApplication app)
+{
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<StatsDbContext>();
+
+    var pendingMigrations = (await db.Database.GetPendingMigrationsAsync()).ToList();
+    if (pendingMigrations.Count == 0) return;
+
+    app.Logger.LogInformation("Applying migrations: {Migrations}", string.Join(", ", pendingMigrations));
+    await db.Database.MigrateAsync();
+}

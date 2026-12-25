@@ -1,0 +1,96 @@
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using Telegram.Bot;
+using Telegram.Bot.Types;
+using Telegram.Bot.Types.Enums;
+using WarhammerStats.Bot.UseCases;
+
+namespace WarhammerStats.Bot;
+
+public sealed class Worker : BackgroundService
+{
+    private const int WaitForUpdatesSeconds = 50;
+
+    private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(5);
+    private static readonly UpdateType[] NeededUpdates = [UpdateType.Message, UpdateType.EditedMessage];
+
+    private readonly ITelegramBotClient _telegram;
+    private readonly ForwardMessage _forwardMessage;
+    private readonly ILogger<Worker> _logger;
+
+    public Worker(ITelegramBotClient telegram, ForwardMessage forwardMessage, ILogger<Worker> logger)
+    {
+        _telegram = telegram;
+        _forwardMessage = forwardMessage;
+        _logger = logger;
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        var bot = await RepeatUntilDoneAsync("Telegram", () => _telegram.GetMe(stoppingToken), stoppingToken);
+        ReportStart(bot);
+
+        var nextUpdateId = 0;
+
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            var updates = await RepeatUntilDoneAsync(
+                "Telegram",
+                () => _telegram.GetUpdates(
+                    offset: nextUpdateId,
+                    timeout: WaitForUpdatesSeconds,
+                    allowedUpdates: NeededUpdates,
+                    cancellationToken: stoppingToken),
+                stoppingToken);
+
+            foreach (var update in updates)
+            {
+                await RepeatUntilDoneAsync("API", () => ForwardAsync(update, stoppingToken), stoppingToken);
+                nextUpdateId = update.Id + 1;
+            }
+        }
+    }
+
+    private async Task<bool> ForwardAsync(Update update, CancellationToken cancellationToken)
+    {
+        var message = update.Message ?? update.EditedMessage;
+        if (message is null) return false;
+
+        return await _forwardMessage.ExecuteAsync(message, cancellationToken);
+    }
+
+    private async Task<T> RepeatUntilDoneAsync<T>(string otherSide, Func<Task<T>> action, CancellationToken cancellationToken)
+    {
+        var hasFailed = false;
+        while (true)
+        {
+            try
+            {
+                var result = await action();
+                if (hasFailed) _logger.LogInformation("{OtherSide} is responding again", otherSide);
+                return result;
+            }
+            catch (Exception e) when (!cancellationToken.IsCancellationRequested)
+            {
+                if (!hasFailed)
+                {
+                    _logger.LogWarning(
+                        "{OtherSide} is not responding, retrying every {Seconds} s. {Error}",
+                        otherSide, RetryDelay.TotalSeconds, e.Message);
+                }
+                hasFailed = true;
+            }
+
+            await Task.Delay(RetryDelay, cancellationToken);
+        }
+    }
+
+    private void ReportStart(BotFullInfo bot)
+    {
+        _logger.LogInformation("Bot @{Username} started", bot.Username);
+        if (bot.CanReadAllGroupMessages) return;
+
+        _logger.LogWarning(
+            "Group Privacy is enabled: the bot will see group messages only if it is an admin of the group");
+    }
+}

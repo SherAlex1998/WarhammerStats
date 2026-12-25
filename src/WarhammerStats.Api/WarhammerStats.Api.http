@@ -1,0 +1,30 @@
+# Запросы к API для проверки вручную: в Visual Studio над каждым есть кнопка «Send request».
+@api = http://127.0.0.1:5080/api
+
+### Новое сообщение от бота. Тот же запрос с другим текстом — правка.
+POST {{api}}/messages
+Content-Type: application/json
+
+{
+  "telegramMessageId": 1,
+  "authorTelegramId": 100,
+  "authorName": "Иван",
+  "authorUsername": "ivan",
+  "sentAt": "2026-12-21T10:00:00+05:00",
+  "text": "Стол 3, @ivan vs @petr, 40к 2000 очков, орки против некронов"
+}
+
+### Сообщения, которые ждут админа: первая страница по 20
+GET {{api}}/messages?status=NeedsReview&page=1&pageSize=20
+
+### Одно сообщение с найденными играми
+GET {{api}}/messages/1
+
+### Админ: разобрано верно
+POST {{api}}/messages/1/confirm
+
+### Админ: разобрано неверно или это не регистрация
+POST {{api}}/messages/1/reject
+
+### Админ: обработать ещё раз
+POST {{api}}/messages/1/retry

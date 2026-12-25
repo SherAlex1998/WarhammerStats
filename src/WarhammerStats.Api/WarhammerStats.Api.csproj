@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <RootNamespace>WarhammerStats.Api</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\WarhammerStats.Database\WarhammerStats.Database.csproj" />
+  </ItemGroup>
+
+</Project>

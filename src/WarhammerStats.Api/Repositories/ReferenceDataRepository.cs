@@ -1,0 +1,24 @@
+using Microsoft.EntityFrameworkCore;
+using WarhammerStats.Database;
+
+namespace WarhammerStats.Api.Repositories;
+
+public sealed class ReferenceDataRepository
+{
+    private readonly StatsDbContext _db;
+
+    public ReferenceDataRepository(StatsDbContext db)
+    {
+        _db = db;
+    }
+
+    public async Task<Dictionary<string, string>> GetSystemNamesByIdAsync(CancellationToken cancellationToken)
+    {
+        return await _db.GameSystems.ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
+    }
+
+    public async Task<Dictionary<string, string>> GetFactionNamesByIdAsync(CancellationToken cancellationToken)
+    {
+        return await _db.Factions.ToDictionaryAsync(row => row.Id, row => row.Name, cancellationToken);
+    }
+}

@@ -1,0 +1,99 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: warhammer_stats
+      POSTGRES_USER: warhammer
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-warhammer}
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U warhammer -d warhammer_stats"]
+      interval: 5s
+      retries: 20
+
+  api:
+    build:
+      context: .
+      dockerfile: src/WarhammerStats.Api/Dockerfile
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__StatsDb: Host=postgres;Database=warhammer_stats;Username=warhammer;Password=${POSTGRES_PASSWORD:-warhammer}
+      URLS: http://0.0.0.0:5080
+    ports:
+      - "127.0.0.1:5080:5080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/5080"]
+      interval: 5s
+      retries: 20
+
+  bot:
+    build:
+      context: .
+      dockerfile: src/WarhammerStats.Bot/Dockerfile
+    restart: unless-stopped
+    environment:
+      Telegram__BotToken: ${TELEGRAM_BOT_TOKEN:-}
+      Telegram__GroupId: ${TELEGRAM_GROUP_ID:--1001200024628}
+      Telegram__TopicId: ${TELEGRAM_TOPIC_ID:-447673}
+      Api__Endpoint: http://api:5080
+    depends_on:
+      api:
+        condition: service_healthy
+
+  processor:
+    build:
+      context: .
+      dockerfile: src/WarhammerStats.MessageProcessor/Dockerfile
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__StatsDb: Host=postgres;Database=warhammer_stats;Username=warhammer;Password=${POSTGRES_PASSWORD:-warhammer}
+      Llama__Endpoint: http://llama:8080
+    depends_on:
+      api:
+        condition: service_healthy
+
+  llama:
+    image: ghcr.io/ggml-org/llama.cpp:server-b12723
+    restart: unless-stopped
+    command:
+      - --model
+      - /models/gemma-4-E4B-it-Q4_K_M.gguf
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8080"
+      - --ctx-size
+      - "4096"
+      - --parallel
+      - "1"
+      - --threads
+      - ${LLAMA_THREADS:-4}
+      - --threads-batch
+      - ${LLAMA_THREADS:-4}
+      - --reasoning
+      - "off"
+      - --no-webui
+    volumes:
+      - ./models:/models:ro
+
+  dozzle:
+    image: amir20/dozzle:v11.6.4
+    restart: unless-stopped
+    environment:
+      DOZZLE_FILTER: label=com.docker.compose.project=${COMPOSE_PROJECT_NAME}
+      DOZZLE_NO_ANALYTICS: "true"
+      DOZZLE_DISABLE_SETUP_WIZARD: "true"
+    ports:
+      - "127.0.0.1:9999:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+
+volumes:
+  postgres-data:

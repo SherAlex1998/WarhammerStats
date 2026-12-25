@@ -1,0 +1,8 @@
+# Only the source code goes into the images. The models and the Telegram export are many gigabytes,
+# and .env holds the bot token.
+*
+!src
+!Directory.Build.props
+**/bin
+**/obj
+**/appsettings.Development.json

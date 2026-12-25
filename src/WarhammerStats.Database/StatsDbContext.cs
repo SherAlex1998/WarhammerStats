@@ -1,0 +1,208 @@
+using Microsoft.EntityFrameworkCore;
+
+namespace WarhammerStats.Database;
+
+public sealed class StatsDbContext : DbContext
+{
+    public StatsDbContext(DbContextOptions<StatsDbContext> options) : base(options)
+    {
+    }
+
+    public DbSet<FactionEntity> Factions { get; set; } = null!;
+    public DbSet<FactionAliasEntity> FactionAliases { get; set; } = null!;
+    public DbSet<GameSystemEntity> GameSystems { get; set; } = null!;
+    public DbSet<SystemAliasEntity> SystemAliases { get; set; } = null!;
+    public DbSet<GameWeekdayEntity> GameWeekdays { get; set; } = null!;
+    public DbSet<WeekdayAliasEntity> WeekdayAliases { get; set; } = null!;
+    public DbSet<MessageStatusEntity> MessageStatuses { get; set; } = null!;
+    public DbSet<MessageEntity> Messages { get; set; } = null!;
+    public DbSet<GameDayEntity> GameDays { get; set; } = null!;
+    public DbSet<RegistrationEntity> Registrations { get; set; } = null!;
+    public DbSet<RegistrationPlayerEntity> RegistrationPlayers { get; set; } = null!;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        ConfigureFactions(modelBuilder);
+        ConfigureFactionAliases(modelBuilder);
+        ConfigureGameSystems(modelBuilder);
+        ConfigureSystemAliases(modelBuilder);
+        ConfigureGameWeekdays(modelBuilder);
+        ConfigureWeekdayAliases(modelBuilder);
+        ConfigureMessageStatuses(modelBuilder);
+        ConfigureMessages(modelBuilder);
+        ConfigureGameDays(modelBuilder);
+        ConfigureRegistrations(modelBuilder);
+        ConfigureRegistrationPlayers(modelBuilder);
+    }
+
+    private static void ConfigureFactions(ModelBuilder modelBuilder)
+    {
+        var faction = modelBuilder.Entity<FactionEntity>();
+        faction.ToTable("factions");
+        faction.HasKey(row => row.Id);
+        faction.Property(row => row.Id).HasColumnName("id");
+        faction.Property(row => row.Name).HasColumnName("name").IsRequired();
+        faction.Property(row => row.Group).HasColumnName("group").IsRequired();
+        faction.Property(row => row.ParentId).HasColumnName("parent_id");
+        faction.Property(row => row.SortOrder).HasColumnName("sort_order");
+        faction.HasOne<FactionEntity>().WithMany().HasForeignKey(row => row.ParentId).OnDelete(DeleteBehavior.Restrict);
+        faction.HasData(ReferenceDataSeed.Factions());
+    }
+
+    private static void ConfigureFactionAliases(ModelBuilder modelBuilder)
+    {
+        var alias = modelBuilder.Entity<FactionAliasEntity>();
+        alias.ToTable("faction_aliases");
+        alias.HasKey(row => row.Id);
+        alias.Property(row => row.Id)
+            .HasColumnName("id")
+            .UseIdentityByDefaultColumn()
+            .HasIdentityOptions(startValue: ReferenceDataSeed.FactionAliases().Max(row => row.Id) + 1);
+        alias.Property(row => row.FactionId).HasColumnName("faction_id").IsRequired();
+        alias.Property(row => row.Alias).HasColumnName("alias").IsRequired();
+        alias.HasOne<FactionEntity>().WithMany().HasForeignKey(row => row.FactionId).OnDelete(DeleteBehavior.Cascade);
+        alias.HasIndex(row => new { row.FactionId, row.Alias }).IsUnique();
+        alias.HasData(ReferenceDataSeed.FactionAliases());
+    }
+
+    private static void ConfigureGameSystems(ModelBuilder modelBuilder)
+    {
+        var system = modelBuilder.Entity<GameSystemEntity>();
+        system.ToTable("game_systems");
+        system.HasKey(row => row.Id);
+        system.Property(row => row.Id).HasColumnName("id");
+        system.Property(row => row.Name).HasColumnName("name").IsRequired();
+        system.Property(row => row.SortOrder).HasColumnName("sort_order");
+        system.HasData(ReferenceDataSeed.GameSystems());
+    }
+
+    private static void ConfigureSystemAliases(ModelBuilder modelBuilder)
+    {
+        var alias = modelBuilder.Entity<SystemAliasEntity>();
+        alias.ToTable("system_aliases");
+        alias.HasKey(row => row.Id);
+        alias.Property(row => row.Id)
+            .HasColumnName("id")
+            .UseIdentityByDefaultColumn()
+            .HasIdentityOptions(startValue: ReferenceDataSeed.SystemAliases().Max(row => row.Id) + 1);
+        alias.Property(row => row.SystemId).HasColumnName("system_id").IsRequired();
+        alias.Property(row => row.Alias).HasColumnName("alias").IsRequired();
+        alias.HasOne<GameSystemEntity>().WithMany().HasForeignKey(row => row.SystemId).OnDelete(DeleteBehavior.Cascade);
+        alias.HasIndex(row => new { row.SystemId, row.Alias }).IsUnique();
+        alias.HasData(ReferenceDataSeed.SystemAliases());
+    }
+
+    private static void ConfigureGameWeekdays(ModelBuilder modelBuilder)
+    {
+        var weekdayNames = string.Join(", ", Enum.GetNames<DayOfWeek>().Select(name => $"'{name}'"));
+
+        var weekday = modelBuilder.Entity<GameWeekdayEntity>();
+        weekday.ToTable("game_weekdays", table => table.HasCheckConstraint("CK_game_weekdays_id", $"id IN ({weekdayNames})"));
+        weekday.HasKey(row => row.Id);
+        weekday.Property(row => row.Id).HasColumnName("id");
+        weekday.Property(row => row.Name).HasColumnName("name").IsRequired();
+        weekday.Property(row => row.SortOrder).HasColumnName("sort_order");
+        weekday.HasData(ReferenceDataSeed.GameWeekdays());
+    }
+
+    private static void ConfigureWeekdayAliases(ModelBuilder modelBuilder)
+    {
+        var alias = modelBuilder.Entity<WeekdayAliasEntity>();
+        alias.ToTable("weekday_aliases");
+        alias.HasKey(row => row.Id);
+        alias.Property(row => row.Id)
+            .HasColumnName("id")
+            .UseIdentityByDefaultColumn()
+            .HasIdentityOptions(startValue: ReferenceDataSeed.WeekdayAliases().Max(row => row.Id) + 1);
+        alias.Property(row => row.WeekdayId).HasColumnName("weekday_id").IsRequired();
+        alias.Property(row => row.Alias).HasColumnName("alias").IsRequired();
+        alias.HasOne<GameWeekdayEntity>().WithMany().HasForeignKey(row => row.WeekdayId).OnDelete(DeleteBehavior.Cascade);
+        alias.HasIndex(row => new { row.WeekdayId, row.Alias }).IsUnique();
+        alias.HasData(ReferenceDataSeed.WeekdayAliases());
+    }
+
+    private static void ConfigureMessageStatuses(ModelBuilder modelBuilder)
+    {
+        var status = modelBuilder.Entity<MessageStatusEntity>();
+        status.ToTable("message_statuses");
+        status.HasKey(row => row.Id);
+        status.Property(row => row.Id).HasColumnName("id").HasConversion<string>();
+        status.Property(row => row.Name).HasColumnName("name").IsRequired();
+        status.Property(row => row.Description).HasColumnName("description").IsRequired();
+        status.HasData(ReferenceDataSeed.MessageStatuses());
+    }
+
+    private static void ConfigureMessages(ModelBuilder modelBuilder)
+    {
+        var message = modelBuilder.Entity<MessageEntity>();
+        message.ToTable("messages");
+        message.HasKey(row => row.Id);
+        message.Property(row => row.Id).HasColumnName("id");
+        message.Property(row => row.TelegramMessageId).HasColumnName("telegram_message_id");
+        message.Property(row => row.AuthorTelegramId).HasColumnName("author_telegram_id");
+        message.Property(row => row.AuthorName).HasColumnName("author_name");
+        message.Property(row => row.AuthorUsername).HasColumnName("author_username");
+        message.Property(row => row.SentAt).HasColumnName("sent_at");
+        message.Property(row => row.Text).HasColumnName("text").IsRequired();
+
+        message.Property(row => row.Status).HasColumnName("status").HasConversion<string>().IsRequired();
+        message.HasOne<MessageStatusEntity>().WithMany().HasForeignKey(row => row.Status).OnDelete(DeleteBehavior.Restrict);
+
+        message.Property(row => row.Attempts).HasColumnName("attempts");
+        message.Property(row => row.Problems).HasColumnName("problems");
+        message.Property(row => row.ModelAnswers).HasColumnName("model_answers").HasColumnType("jsonb");
+        message.Property(row => row.Error).HasColumnName("error");
+        message.Property(row => row.ReceivedAt).HasColumnName("received_at").HasDefaultValueSql("now()");
+        message.Property(row => row.ProcessingStartedAt).HasColumnName("processing_started_at");
+        message.Property(row => row.ProcessedAt).HasColumnName("processed_at");
+
+        message.HasIndex(row => row.TelegramMessageId).IsUnique();
+
+        message.HasIndex(row => row.Status);
+    }
+
+    private static void ConfigureGameDays(ModelBuilder modelBuilder)
+    {
+        var gameDay = modelBuilder.Entity<GameDayEntity>();
+        gameDay.ToTable("game_days");
+        gameDay.HasKey(row => row.Date);
+        gameDay.Property(row => row.Date).HasColumnName("date");
+        gameDay.Property(row => row.IsCancelled).HasColumnName("is_cancelled").HasDefaultValue(false);
+        gameDay.Property(row => row.Comment).HasColumnName("comment");
+    }
+
+    private static void ConfigureRegistrations(ModelBuilder modelBuilder)
+    {
+        var registration = modelBuilder.Entity<RegistrationEntity>();
+        registration.ToTable("registrations");
+        registration.HasKey(row => row.Id);
+        registration.Property(row => row.Id).HasColumnName("id");
+        registration.Property(row => row.MessageId).HasColumnName("message_id");
+        registration.Property(row => row.GameDate).HasColumnName("game_date");
+        registration.Property(row => row.TableNumber).HasColumnName("table_number");
+        registration.Property(row => row.SystemId).HasColumnName("system_id");
+        registration.Property(row => row.Points).HasColumnName("points");
+
+        registration.HasOne<MessageEntity>().WithMany().HasForeignKey(row => row.MessageId).OnDelete(DeleteBehavior.Cascade);
+        registration.HasOne<GameDayEntity>().WithMany().HasForeignKey(row => row.GameDate).OnDelete(DeleteBehavior.Restrict);
+        registration.HasOne<GameSystemEntity>().WithMany().HasForeignKey(row => row.SystemId).OnDelete(DeleteBehavior.Restrict);
+
+        registration.HasIndex(row => new { row.GameDate, row.TableNumber });
+    }
+
+    private static void ConfigureRegistrationPlayers(ModelBuilder modelBuilder)
+    {
+        var player = modelBuilder.Entity<RegistrationPlayerEntity>();
+        player.ToTable("registration_players");
+        player.HasKey(row => row.Id);
+        player.Property(row => row.Id).HasColumnName("id");
+        player.Property(row => row.RegistrationId).HasColumnName("registration_id");
+        player.Property(row => row.Name).HasColumnName("name").IsRequired();
+        player.Property(row => row.Side).HasColumnName("side");
+        player.Property(row => row.FactionId).HasColumnName("faction_id");
+        player.Property(row => row.FactionQuote).HasColumnName("faction_quote");
+
+        player.HasOne<RegistrationEntity>().WithMany().HasForeignKey(row => row.RegistrationId).OnDelete(DeleteBehavior.Cascade);
+        player.HasOne<FactionEntity>().WithMany().HasForeignKey(row => row.FactionId).OnDelete(DeleteBehavior.Restrict);
+    }
+}

@@ -1,0 +1,9 @@
+bin/
+obj/
+models/
+tools/
+data/result.json
+.vs/
+*.user
+TestResults/
+.env
