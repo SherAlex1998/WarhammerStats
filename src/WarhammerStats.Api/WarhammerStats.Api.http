@@ -28,3 +28,6 @@ POST {{api}}/messages/1/reject
 
 ### Админ: обработать ещё раз
 POST {{api}}/messages/1/retry
+
+### Игры с сегодняшнего дня: принятые и ждущие проверки
+GET {{api}}/registrations/upcoming

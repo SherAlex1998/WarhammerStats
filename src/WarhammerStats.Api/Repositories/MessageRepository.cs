@@ -27,6 +27,17 @@ public sealed class MessageRepository
             .SingleAsync(cancellationToken);
     }
 
+    public async Task<Dictionary<long, string?>> GetAuthorNamesByIdAsync(
+        List<long> messageIds, CancellationToken cancellationToken)
+    {
+        return await _db.Messages
+            .Where(row => messageIds.Contains(row.Id))
+            .ToDictionaryAsync(
+                row => row.Id,
+                row => row.AuthorUsername is null ? row.AuthorName : $"@{row.AuthorUsername}",
+                cancellationToken);
+    }
+
     public async Task<bool> ExistsAsync(long messageId, CancellationToken cancellationToken)
     {
         return await _db.Messages.AnyAsync(row => row.Id == messageId, cancellationToken);

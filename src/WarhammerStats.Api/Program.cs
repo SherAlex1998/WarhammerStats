@@ -26,6 +26,7 @@ builder.Services.AddScoped<MessageRepository>();
 builder.Services.AddScoped<RegistrationRepository>();
 builder.Services.AddScoped<ReferenceDataRepository>();
 
+builder.Services.AddScoped<RegistrationResponseBuilder>();
 builder.Services.AddScoped<MessageResponseBuilder>();
 
 builder.Services.AddScoped<ReceiveMessage>();
@@ -34,6 +35,7 @@ builder.Services.AddScoped<GetMessage>();
 builder.Services.AddScoped<ConfirmMessage>();
 builder.Services.AddScoped<RejectMessage>();
 builder.Services.AddScoped<RetryMessage>();
+builder.Services.AddScoped<GetUpcomingRegistrations>();
 
 builder.Services
     .AddControllers()

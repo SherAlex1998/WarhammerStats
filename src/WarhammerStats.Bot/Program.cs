@@ -35,6 +35,7 @@ builder.Services.AddSingleton<ITelegramBotClient>(new TelegramBotClient(telegram
 builder.Services.AddSingleton(statsApi);
 
 builder.Services.AddSingleton<ForwardMessage>();
+builder.Services.AddSingleton<ShowRegistrations>();
 
 builder.Services.AddHostedService<Worker>();
 

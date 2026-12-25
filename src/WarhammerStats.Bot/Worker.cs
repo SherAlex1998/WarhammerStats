@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging;
 using Telegram.Bot;
 using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
+using WarhammerStats.Bot.Services;
 using WarhammerStats.Bot.UseCases;
 
 namespace WarhammerStats.Bot;
@@ -16,17 +17,20 @@ public sealed class Worker : BackgroundService
 
     private readonly ITelegramBotClient _telegram;
     private readonly ForwardMessage _forwardMessage;
+    private readonly ShowRegistrations _showRegistrations;
     private readonly TelegramSettings _settings;
     private readonly ILogger<Worker> _logger;
 
     public Worker(
         ITelegramBotClient telegram,
         ForwardMessage forwardMessage,
+        ShowRegistrations showRegistrations,
         TelegramSettings settings,
         ILogger<Worker> logger)
     {
         _telegram = telegram;
         _forwardMessage = forwardMessage;
+        _showRegistrations = showRegistrations;
         _settings = settings;
         _logger = logger;
     }
@@ -35,6 +39,7 @@ public sealed class Worker : BackgroundService
     {
         var bot = await RepeatUntilDoneAsync("Telegram", () => _telegram.GetMe(stoppingToken), stoppingToken);
         ReportStart(bot);
+        await RepeatUntilDoneAsync("Telegram", () => RegisterCommandsAsync(stoppingToken), stoppingToken);
 
         var nextUpdateId = 0;
 
@@ -51,16 +56,31 @@ public sealed class Worker : BackgroundService
 
             foreach (var update in updates)
             {
-                await RepeatUntilDoneAsync("API", () => ForwardAsync(update, stoppingToken), stoppingToken);
+                await RepeatUntilDoneAsync("API", () => HandleAsync(update, bot.Username, stoppingToken), stoppingToken);
                 nextUpdateId = update.Id + 1;
             }
         }
     }
 
-    private async Task<bool> ForwardAsync(Update update, CancellationToken cancellationToken)
+    private async Task<bool> RegisterCommandsAsync(CancellationToken cancellationToken)
+    {
+        BotCommand[] commands = [new BotCommand(GamesCommand.Name, GamesCommand.Description)];
+        await _telegram.SetMyCommands(commands, cancellationToken: cancellationToken);
+        return true;
+    }
+
+    private async Task<bool> HandleAsync(Update update, string? botUsername, CancellationToken cancellationToken)
     {
         var message = update.Message ?? update.EditedMessage;
         if (message is null) return false;
+
+        if (GamesCommand.IsWrittenIn(message.Text, botUsername))
+        {
+            var isEdited = update.EditedMessage is not null;
+            if (isEdited) return false;
+
+            return await _showRegistrations.ExecuteAsync(message, cancellationToken);
+        }
 
         return await _forwardMessage.ExecuteAsync(message, cancellationToken);
     }

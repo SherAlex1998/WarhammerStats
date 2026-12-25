@@ -26,6 +26,14 @@ public sealed class StatsApiClient : IDisposable
         return null;
     }
 
+    public async Task<UpcomingRegistrations> GetUpcomingRegistrationsAsync(CancellationToken cancellationToken)
+    {
+        var registrations = await _http.GetFromJsonAsync<UpcomingRegistrations>(
+            "/api/registrations/upcoming", cancellationToken);
+
+        return registrations ?? throw new HttpRequestException("API returned an empty list of games");
+    }
+
     public void Dispose()
     {
         _http.Dispose();
