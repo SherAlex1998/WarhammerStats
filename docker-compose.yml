@@ -41,7 +41,7 @@ services:
     environment:
       Telegram__BotToken: ${TELEGRAM_BOT_TOKEN:-}
       Telegram__GroupId: ${TELEGRAM_GROUP_ID:--1001200024628}
-      Telegram__TopicId: ${TELEGRAM_TOPIC_ID:-447673}
+      Telegram__TopicId: ${TELEGRAM_TOPIC_ID:-}
       Api__Endpoint: http://api:5080
     depends_on:
       api:

@@ -26,7 +26,7 @@ public sealed class ForwardMessage
                 "Skipped message from another chat {ChatId}, topic {TopicId}", message.Chat.Id, message.MessageThreadId);
             return false;
         }
-        if (message.MessageThreadId != _settings.TopicId) return false;
+        if (!IsFromNeededTopic(message)) return false;
 
         var text = message.Text ?? message.Caption;
         if (string.IsNullOrWhiteSpace(text)) return false;
@@ -40,6 +40,12 @@ public sealed class ForwardMessage
 
         _logger.LogError("API rejected message {MessageId}: {Refusal}", message.Id, refusal);
         return false;
+    }
+
+    private bool IsFromNeededTopic(Message message)
+    {
+        if (_settings.TopicId is null) return true;
+        return message.MessageThreadId == _settings.TopicId;
     }
 
     private static TopicMessage ToTopicMessage(Message message, string text)

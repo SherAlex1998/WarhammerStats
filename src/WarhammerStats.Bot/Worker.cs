@@ -16,12 +16,18 @@ public sealed class Worker : BackgroundService
 
     private readonly ITelegramBotClient _telegram;
     private readonly ForwardMessage _forwardMessage;
+    private readonly TelegramSettings _settings;
     private readonly ILogger<Worker> _logger;
 
-    public Worker(ITelegramBotClient telegram, ForwardMessage forwardMessage, ILogger<Worker> logger)
+    public Worker(
+        ITelegramBotClient telegram,
+        ForwardMessage forwardMessage,
+        TelegramSettings settings,
+        ILogger<Worker> logger)
     {
         _telegram = telegram;
         _forwardMessage = forwardMessage;
+        _settings = settings;
         _logger = logger;
     }
 
@@ -88,6 +94,9 @@ public sealed class Worker : BackgroundService
     private void ReportStart(BotFullInfo bot)
     {
         _logger.LogInformation("Bot @{Username} started", bot.Username);
+        _logger.LogInformation(
+            "Reading group {GroupId}, topic: {TopicId}", _settings.GroupId, _settings.TopicId?.ToString() ?? "all");
+
         if (bot.CanReadAllGroupMessages) return;
 
         _logger.LogWarning(

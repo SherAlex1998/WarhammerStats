@@ -1,0 +1,60 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, warhammer]
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: /opt/warhammer-stats
+    steps:
+      - name: Update the code
+        run: |
+          git fetch origin main
+          git reset --hard "$GITHUB_SHA"
+
+      - name: Write the settings
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          TELEGRAM_GROUP_ID: ${{ vars.TELEGRAM_GROUP_ID }}
+          TELEGRAM_TOPIC_ID: ${{ vars.TELEGRAM_TOPIC_ID }}
+          LLAMA_THREADS: ${{ vars.LLAMA_THREADS }}
+        run: |
+          umask 077
+          for name in TELEGRAM_BOT_TOKEN POSTGRES_PASSWORD TELEGRAM_GROUP_ID TELEGRAM_TOPIC_ID LLAMA_THREADS; do
+            value="${!name//[[:space:]]/}"
+            if [ -z "$value" ] && [ "$name" != TELEGRAM_TOPIC_ID ]; then
+              echo "::error::$name is not set in GitHub: Settings > Secrets and variables > Actions"
+              exit 1
+            fi
+            echo "$name='$value'"
+          done > .env.new
+          mv .env.new .env
+
+      - name: Build the images
+        run: |
+          for service in api processor bot; do
+            docker compose build "$service"
+          done
+
+      - name: Restart the services
+        run: docker compose up -d --wait --wait-timeout 300
+
+      - name: Remove old images
+        run: docker image prune -f
+
+      - name: Show the services
+        if: always()
+        run: docker compose ps
