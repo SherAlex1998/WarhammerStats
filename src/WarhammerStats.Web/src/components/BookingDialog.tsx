@@ -1,9 +1,11 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { describeGame, factionsOf, systems, teamSystems } from '../api/referenceData'
 import type { Faction, Player, Registration, SideSize } from '../api/types'
+import { findAccountByName, useAccount } from '../auth/session'
 import { dayAndMonth, weekday, weekdayAccusative } from '../lib/dates'
 import { bookTable, joinGame } from '../store'
 import { FactionOptions } from './FactionOptions'
+import { Field } from './Field'
 
 export type BookingTarget = {
   gameDate: string
@@ -28,6 +30,7 @@ const formats: { label: string; hosts: SideSize; opponents: SideSize }[] = [
 
 export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps) {
   const { gameDate, tableNumber, game } = target
+  const account = useAccount()!
   const dialog = useRef<HTMLDialogElement>(null)
   const [systemId, setSystemId] = useState(game?.systemId ?? 'WH40K')
   const [points, setPoints] = useState(2000)
@@ -50,10 +53,15 @@ export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps)
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const text = (name: string) => String(form.get(name) ?? '').trim()
-    const readPlayer = (id: string, side: Player['side']): Player => ({ name: text(id), side, factionId: text(`${id}Faction`) || null })
+    const readPlayer = (id: string, side: Player['side']): Player => ({
+      name: text(id),
+      side,
+      factionId: text(`${id}Faction`) || null,
+      accountId: findAccountByName(text(id))?.id,
+    })
 
     const mySide = game ? 2 : 1
-    const us: Player[] = [{ ...readPlayer('me', mySide), isMine: true }]
+    const us: Player[] = [{ ...readPlayer('me', mySide), name: account.name, accountId: account.id }]
     if (hasPartner) us.push(readPlayer('partner', mySide))
 
     if (game) {
@@ -145,7 +153,13 @@ export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps)
           </fieldset>
         )}
 
-        <PlayerFields id="me" nameLabel="Ваше имя или ник" factionLabel="Ваша фракция" factions={factions} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <p className="mb-1.5 text-sm text-muted">Игрок</p>
+            <p className="flex min-h-11 items-center font-medium wrap-anywhere">{account.name}</p>
+          </div>
+          <FactionField key={systemId} id="me" label="Ваша фракция" factions={factions} favourite={account.favouriteFactions[systemId]} />
+        </div>
         {hasPartner && <PlayerFields id="partner" nameLabel="Имя или ник напарника" factionLabel="Фракция напарника" factions={factions} />}
 
         {!game && (
@@ -174,17 +188,6 @@ export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps)
   )
 }
 
-function Field({ label, id, children }: { label: string; id: string; children: ReactNode }) {
-  return (
-    <div className="min-w-0">
-      <label htmlFor={id} className="mb-1.5 block text-sm text-muted">
-        {label}
-      </label>
-      {children}
-    </div>
-  )
-}
-
 type PlayerLabels = {
   id: string
   nameLabel: string
@@ -204,21 +207,33 @@ type PlayerFieldsProps = PlayerLabels & {
 }
 
 function PlayerFields({ id, nameLabel, factionLabel, factions }: PlayerFieldsProps) {
-  const factionId = `${id}Faction`
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label={nameLabel} id={id}>
         <input id={id} name={id} required maxLength={40} autoComplete="off" className="field" />
       </Field>
-      {factions.length > 0 && (
-        <Field label={factionLabel} id={factionId}>
-          <select id={factionId} name={factionId} defaultValue="" className="field">
-            <option value="">Не выбрана</option>
-            <FactionOptions factions={factions} />
-          </select>
-        </Field>
-      )}
+      <FactionField id={id} label={factionLabel} factions={factions} />
     </div>
+  )
+}
+
+type FactionFieldProps = {
+  id: string
+  label: string
+  factions: Faction[]
+  favourite?: string
+}
+
+function FactionField({ id, label, factions, favourite = '' }: FactionFieldProps) {
+  const factionId = `${id}Faction`
+  if (factions.length === 0) return null
+  return (
+    <Field label={label} id={factionId}>
+      <select id={factionId} name={factionId} defaultValue={favourite} className="field">
+        <option value="">Не выбрана</option>
+        <FactionOptions factions={factions} />
+      </select>
+    </Field>
   )
 }
 

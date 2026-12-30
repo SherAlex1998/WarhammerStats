@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { useOutletContext } from 'react-router'
 import { findFaction } from '../api/referenceData'
 import type { Registration } from '../api/types'
@@ -15,6 +14,7 @@ import {
 import { GameDayColumns } from './GameDayColumns'
 import { Matchups } from './Matchups'
 import { RankedBars } from './RankedBars'
+import { Section } from './Section'
 
 const SYSTEM_ID = 'WH40K'
 
@@ -142,15 +142,5 @@ function Figure({ label, value }: { label: string; value: number }) {
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="font-display text-5xl leading-none font-extrabold">{value.toLocaleString('ru-RU', { maximumFractionDigits: 1 })}</dd>
     </div>
-  )
-}
-
-function Section({ title, note, children }: { title: string; note?: string; children: ReactNode }) {
-  return (
-    <section className="min-w-0 border-t-4 border-accent pt-4">
-      <h2 className="text-3xl">{title}</h2>
-      {note && <p className="mt-1 text-sm text-muted">{note}</p>}
-      <div className="mt-5">{children}</div>
-    </section>
   )
 }

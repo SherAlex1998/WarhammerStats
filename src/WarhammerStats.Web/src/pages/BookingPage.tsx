@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { tables, upcomingDays } from '../api/mock'
-import { describeGame } from '../api/referenceData'
 import type { ClubTable, Registration } from '../api/types'
+import { can } from '../auth/roles'
+import { useAccount } from '../auth/session'
 import { Board } from '../components/Board'
 import { BoardLegend } from '../components/BoardLegend'
 import { BookingDialog, type BookingTarget } from '../components/BookingDialog'
 import { DayPicker } from '../components/DayPicker'
-import { PlayerNames } from '../components/PlayerNames'
-import { cancelMine, isMine, isSeekingOpponent, useRegistrations } from '../store'
+import { GameDetails } from '../components/GameDetails'
+import { cancelGame, isPlaying, isSeekingOpponent, leaveGame, useRegistrations } from '../store'
 
 const filters = [
   { id: 'all', label: 'Все' },
@@ -74,7 +75,7 @@ export function BookingPage() {
       </div>
 
       {visibleTables.length > 0 ? (
-        <ul className="mt-6 grid gap-x-10 gap-y-6 border-t-4 border-accent pt-6 lg:grid-cols-2">
+        <ul className="mt-6 grid grid-cols-1 gap-x-10 gap-y-6 border-t-4 border-accent pt-6 lg:grid-cols-2">
           {visibleTables.map((table) => (
             <TableRow
               key={table.number}
@@ -120,8 +121,8 @@ type TableRowProps = {
 
 function TableRow({ table, game, onSelect }: TableRowProps) {
   return (
-    <li className="flex items-center gap-3 min-[22.5rem]:gap-4">
-      <Board table={table} game={game} className="w-20 shrink-0 min-[22.5rem]:w-28 sm:w-40 lg:w-32 xl:w-40" />
+    <li className="flex items-center gap-3 min-[24rem]:gap-4">
+      <Board table={table} game={game} className="w-20 shrink-0 min-[24rem]:w-28 sm:w-40 lg:w-32 xl:w-40" />
       <div className="min-w-0 flex-1">
         <span className="sr-only">Стол {table.number}</span>
         {game ? <GameDetails game={game} /> : <p className="font-semibold text-free min-[22.5rem]:text-lg">Свободен</p>}
@@ -131,25 +132,10 @@ function TableRow({ table, game, onSelect }: TableRowProps) {
   )
 }
 
-function GameDetails({ game }: { game: Registration }) {
-  return (
-    <>
-      <PlayerNames players={game.players.filter((player) => player.side === 1)} />
-      {isSeekingOpponent(game) ? (
-        <p className="text-accent">
-          {game.players.length > 1 ? 'Ищут' : 'Ищет'} {game.opponentsNeeded > 1 ? 'соперников' : 'соперника'}
-        </p>
-      ) : (
-        <PlayerNames players={game.players.filter((player) => player.side === 2)} />
-      )}
-      <p className="mt-0.5 text-sm text-muted">{describeGame(game)}</p>
-    </>
-  )
-}
-
-const tableButton = 'button-quiet w-26 shrink-0 px-0'
+const tableButton = 'button-quiet w-22 shrink-0 px-0 text-sm min-[24rem]:w-26 min-[24rem]:text-base'
 
 function TableAction({ table: { number: tableNumber }, game, onSelect }: TableRowProps) {
+  const account = useAccount()!
   if (!game) {
     return (
       <button type="button" onClick={onSelect} aria-label={`Занять стол ${tableNumber}`} className={tableButton}>
@@ -157,19 +143,25 @@ function TableAction({ table: { number: tableNumber }, game, onSelect }: TableRo
       </button>
     )
   }
-  if (isMine(game)) {
-    return (
-      <button type="button" onClick={() => cancelMine(game)} aria-label={`Отменить запись на стол ${tableNumber}`} className={tableButton}>
-        Отменить
-      </button>
-    )
-  }
-  if (isSeekingOpponent(game)) {
-    return (
-      <button type="button" onClick={onSelect} aria-label={`Сыграть за столом ${tableNumber}`} className={tableButton}>
-        Сыграть
-      </button>
-    )
-  }
-  return null
+
+  const isMine = isPlaying(game, account)
+  return (
+    <div className="grid shrink-0 gap-2">
+      {!isMine && isSeekingOpponent(game) && (
+        <button type="button" onClick={onSelect} aria-label={`Сыграть за столом ${tableNumber}`} className={tableButton}>
+          Сыграть
+        </button>
+      )}
+      {(isMine || can(account, 'cancelAnyGame')) && (
+        <button
+          type="button"
+          onClick={() => (isMine ? leaveGame(game, account) : cancelGame(game))}
+          aria-label={isMine ? `Отменить запись на стол ${tableNumber}` : `Отменить игру за столом ${tableNumber}`}
+          className={tableButton}
+        >
+          Отменить
+        </button>
+      )}
+    </div>
+  )
 }

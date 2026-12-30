@@ -54,6 +54,12 @@ export function countByGameDay(games: Registration[]): { date: string; count: nu
     .sort((a, b) => a.date.localeCompare(b.date))
 }
 
+export function summarizePlayer(games: Registration[], accountId: number): { factionId: string | null; rival: string | null } {
+  const factionIds = allPlayers(games).flatMap((player) => (player.accountId === accountId && player.factionId) || [])
+  const rivals = games.filter(isDuel).flatMap((game) => game.players.filter((player) => player.accountId !== accountId).map((player) => player.name))
+  return { factionId: countBy(factionIds)[0]?.id ?? null, rival: countBy(rivals)[0]?.id ?? null }
+}
+
 export function mostActivePlayers(games: Registration[], limit: number): PlayerActivity[] {
   const players = allPlayers(games)
   return countBy(players.map((player) => player.name))
