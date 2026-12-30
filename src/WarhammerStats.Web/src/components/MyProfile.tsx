@@ -1,15 +1,16 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { tables } from '../api/mock'
 import { findFaction } from '../api/referenceData'
 import type { Account, Registration } from '../api/types'
+import { displayName } from '../auth/names'
 import { updateAccount, useAccount } from '../auth/session'
 import { dayAndMonth, weekday } from '../lib/dates'
 import { plural } from '../lib/plural'
 import { summarizePlayer } from '../lib/stats'
-import { isPlaying, leaveGame, useHistory, useRegistrations } from '../store'
+import { isPlaying, leaveGame, useGameDays, useHistory, useRegistrations, useTables } from '../store'
 import { Board } from './Board'
 import { GameDetails } from './GameDetails'
+import { PlayerLink } from './PlayerLink'
 import { ProfileForm } from './ProfileForm'
 import { Section } from './Section'
 
@@ -22,7 +23,7 @@ export function MyProfile() {
 
   return (
     <div className="mt-10 grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <title>{`${account.name} | Warhammer Tashkent`}</title>
+      <title>{`${displayName(account)} | Warhammer Tashkent`}</title>
       <div className="grid content-start gap-y-12">
         <Section title="Ближайшие игры">
           {upcoming.length > 0 ? (
@@ -54,7 +55,8 @@ export function MyProfile() {
 }
 
 function UpcomingGame({ game, account }: { game: Registration; account: Account }) {
-  const table = tables.find((item) => item.number === game.tableNumber)!
+  const table = useTables().find((item) => item.number === game.tableNumber)!
+  const day = useGameDays().find((item) => item.date === game.gameDate)
   return (
     <li className="grid grid-cols-[5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 sm:grid-cols-[8rem_minmax(0,1fr)_auto]">
       <Board table={table} game={game} className="w-full" />
@@ -62,6 +64,9 @@ function UpcomingGame({ game, account }: { game: Registration; account: Account 
         <p className="mb-1 font-semibold first-letter:uppercase">
           {weekday(game.gameDate)}, {dayAndMonth(game.gameDate)}
         </p>
+        {day?.isCancelled && (
+          <p className="mb-1 wrap-anywhere text-accent">Игродень отменён{day.comment && `: ${day.comment}`}</p>
+        )}
         <GameDetails game={game} />
       </div>
       <button
@@ -85,16 +90,16 @@ function PlayedGames({ games, account }: { games: Registration[]; account: Accou
       <dl className="grid gap-y-3">
         <Fact label="Всего" value={plural(games.length, ['игра', 'игры', 'игр'])} />
         {factionId && <Fact label="Чаще всего за" value={findFaction(factionId)?.name ?? factionId} />}
-        {rival && <Fact label="Чаще всего против" value={rival} />}
+        {rival && <Fact label="Чаще всего против" value={<PlayerLink player={rival} />} />}
       </dl>
-      <Link to={`/stats/games?${new URLSearchParams({ period: 'all', q: account.name })}`} className="button-quiet mt-6">
+      <Link to={`/players/${account.id}`} className="button-quiet mt-6">
         Все мои игры
       </Link>
     </>
   )
 }
 
-function Fact({ label, value }: { label: string; value: string }) {
+function Fact({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className="grid grid-cols-[10rem_minmax(0,1fr)]">
       <dt className="text-muted">{label}</dt>
@@ -109,6 +114,7 @@ function ProfileSettings({ account }: { account: Account }) {
     <div onChange={() => setIsSaved(false)}>
       <ProfileForm
         profile={account}
+        signIns={account.signIns}
         accountId={account.id}
         submitLabel="Сохранить"
         onSubmit={(profile) => {

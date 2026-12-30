@@ -2,15 +2,16 @@ import { useState } from 'react'
 import { demoAdmin, demoPlayer } from '../api/mock'
 import type { Account } from '../api/types'
 import type { Identity, SignInProps } from './methods'
+import { displayName } from './names'
 
-function toIdentity({ name, signIns }: Account): Identity {
-  return { ...signIns[0]!, name }
+function toIdentity({ firstName, lastName, signIns }: Account): Identity {
+  return { ...signIns[0]!, firstName, lastName }
 }
 
 const demoUsers: { label: string; identity: Identity }[] = [
-  { label: `${demoPlayer.name}, игрок`, identity: toIdentity(demoPlayer) },
+  { label: `${displayName(demoPlayer)}, пользователь`, identity: toIdentity(demoPlayer) },
   { label: 'Администратор клуба', identity: toIdentity(demoAdmin) },
-  { label: 'Новый человек', identity: { method: 'telegram', login: '@demo_new', name: '' } },
+  { label: 'Новый человек', identity: { method: 'telegram', externalId: 'demo-new', nick: '@demo_new', firstName: 'Бахром', lastName: 'Каримов' } },
 ]
 
 export function TelegramSignIn({ onSignedIn }: SignInProps) {
@@ -29,7 +30,7 @@ export function TelegramSignIn({ onSignedIn }: SignInProps) {
       <p className="text-muted">Здесь откроется Telegram и спросит разрешение на вход. Пока это заглушка, выберите, кем войти:</p>
       <div className="mt-4 grid gap-2">
         {demoUsers.map(({ label, identity }) => (
-          <button key={identity.login} type="button" onClick={() => onSignedIn(identity)} className="button-quiet">
+          <button key={identity.externalId} type="button" onClick={() => onSignedIn(identity)} className="button-quiet">
             {label}
           </button>
         ))}

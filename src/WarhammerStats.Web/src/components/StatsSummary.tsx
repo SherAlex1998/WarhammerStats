@@ -13,6 +13,7 @@ import {
 } from '../lib/stats'
 import { GameDayColumns } from './GameDayColumns'
 import { Matchups } from './Matchups'
+import { PlayerLink } from './PlayerLink'
 import { RankedBars } from './RankedBars'
 import { Section } from './Section'
 
@@ -102,11 +103,13 @@ export function StatsSummary() {
               </tr>
             </thead>
             <tbody>
-              {mostActivePlayers(games, 8).map((player) => (
+              {mostActivePlayers(games, 8).map(({ player, games: count, favouriteFactionId }) => (
                 <tr key={player.name} className="odd:bg-raised">
-                  <td className="px-3 py-2.5 font-medium">{player.name}</td>
-                  <td className="px-3 py-2.5 text-muted">{findFaction(player.favouriteFactionId)?.name ?? 'Не указана'}</td>
-                  <td className="px-3 py-2.5 text-right tabular-nums">{player.games}</td>
+                  <td className="px-3 py-2.5 font-medium">
+                    <PlayerLink player={player} />
+                  </td>
+                  <td className="px-3 py-2.5 text-muted">{findFaction(favouriteFactionId)?.name ?? 'Не указана'}</td>
+                  <td className="px-3 py-2.5 text-right tabular-nums">{count}</td>
                 </tr>
               ))}
             </tbody>
@@ -122,9 +125,11 @@ export function StatsSummary() {
               </tr>
             </thead>
             <tbody>
-              {frequentRivals(games, 8).map(({ players, games: count }) => (
-                <tr key={players.join()} className="odd:bg-raised">
-                  <td className="px-3 py-2.5 font-medium">{players.join(' и ')}</td>
+              {frequentRivals(games, 8).map(({ players: [first, second], games: count }) => (
+                <tr key={`${first!.name}, ${second!.name}`} className="odd:bg-raised">
+                  <td className="px-3 py-2.5 font-medium">
+                    <PlayerLink player={first!} /> и <PlayerLink player={second!} />
+                  </td>
                   <td className="px-3 py-2.5 text-right tabular-nums">{count}</td>
                 </tr>
               ))}

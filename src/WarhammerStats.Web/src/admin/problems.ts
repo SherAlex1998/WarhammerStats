@@ -1,0 +1,33 @@
+import { findFaction } from '../api/referenceData'
+
+function factionNames(ids: string): string {
+  return ids.split('|').map((id) => findFaction(id)?.name ?? id).join(', ')
+}
+
+function quoted(detail: string): string {
+  return detail.match(/«(.*?)»/)?.[0] ?? `«${detail}»`
+}
+
+const descriptions: Record<string, (detail: string) => string> = {
+  votes_disagree: () => 'Несколько попыток разбора дали разные ответы',
+  invalid_json: () => 'Модель ответила неразборчиво',
+  empty_but_looks_like_registration: () => 'Похоже на запись, но игры в сообщении не нашлось',
+  table_not_in_text: (table) => `Бот указал стол ${table}, в сообщении его нет`,
+  points_not_in_text: (points) => `Бот указал ${points} очков, в сообщении такого числа нет`,
+  players: () => 'Не получилось разделить игроков на две стороны',
+  name_not_in_text: (name) => `Бот указал игрока ${quoted(name)}, в сообщении его нет`,
+  player_is_faction: (name) => `${quoted(name)} похоже на фракцию, а не на игрока`,
+  no_quote: (name) => `Непонятно, откуда взялась фракция игрока ${quoted(name)}`,
+  quote_not_in_text: (quote) => `Слов ${quoted(quote)} в сообщении нет`,
+  unknown_alias: (quote) => `Фракции ${quoted(quote)} нет в словаре`,
+  dict_conflict: (quote) => `${quoted(quote)} может быть другой фракцией`,
+  dict_sees_more: (ids) => `Пропущена фракция: ${factionNames(ids)}`,
+  faction_of_other_game: (ids) => `Фракции из другой игры: ${factionNames(ids)}`,
+  several_days: () => 'Названо несколько дней',
+}
+
+// The codes come from AnswerChecker.cs and RegistrationParser.cs.
+export function describeProblem(problem: string): string {
+  const [code = '', ...detail] = problem.split(':')
+  return descriptions[code]?.(detail.join(':')) ?? problem
+}

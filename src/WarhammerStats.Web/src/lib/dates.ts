@@ -14,6 +14,15 @@ export function addDays(iso: string, days: number): string {
   return new Date(toDate(iso).getTime() + days * DAY_MS).toISOString().slice(0, 10)
 }
 
+export function endOfNextMonth(iso: string): string {
+  const date = toDate(iso)
+  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 2, 0)).toISOString().slice(0, 10)
+}
+
+export function monthAndYear(iso: string): string {
+  return `${format(iso, { month: 'long' })} ${iso.slice(0, 4)}`
+}
+
 export function isSaturday(iso: string): boolean {
   return toDate(iso).getUTCDay() === SATURDAY
 }

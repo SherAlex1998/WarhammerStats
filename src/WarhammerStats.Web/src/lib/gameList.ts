@@ -1,7 +1,7 @@
 import { findFaction, groupNames, systemName } from '../api/referenceData'
 import type { Registration } from '../api/types'
 
-export type GameDay = { date: string; games: Registration[] }
+export type DayGames = { date: string; games: Registration[] }
 
 function simplify(text: string): string {
   return text.toLocaleLowerCase('ru-RU').replaceAll('ё', 'е')
@@ -12,7 +12,7 @@ function searchText(game: Registration): string {
     const faction = findFaction(player.factionId)
     return faction ? [player.name, faction.name, groupNames[faction.group]] : [player.name]
   })
-  return simplify([...words, systemName(game.systemId)].join(' '))
+  return simplify([...words, game.systemId ? systemName(game.systemId) : ''].join(' '))
 }
 
 export function searchGames(games: Registration[], query: string): Registration[] {
@@ -24,7 +24,7 @@ export function searchGames(games: Registration[], query: string): Registration[
   })
 }
 
-export function groupByDay(games: Registration[]): GameDay[] {
+export function groupByDay(games: Registration[]): DayGames[] {
   const days = new Map<string, Registration[]>()
   for (const game of games) days.set(game.gameDate, [...(days.get(game.gameDate) ?? []), game])
   return [...days]
@@ -33,8 +33,8 @@ export function groupByDay(games: Registration[]): GameDay[] {
 }
 
 // A page takes whole days until it has enough games, so no day is torn between two pages.
-export function splitIntoPages(days: GameDay[], gamesPerPage: number): GameDay[][] {
-  const pages: GameDay[][] = []
+export function splitIntoPages(days: DayGames[], gamesPerPage: number): DayGames[][] {
+  const pages: DayGames[][] = []
   let gamesOnPage = gamesPerPage
   for (const day of days) {
     if (gamesOnPage >= gamesPerPage) {

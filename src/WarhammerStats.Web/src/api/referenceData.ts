@@ -117,7 +117,7 @@ export function factionsOf(systemId: string): Faction[] {
 export function describeGame({ systemId, points, opponentsNeeded, players }: Registration): string {
   const hosts = players.filter((player) => player.side === 1).length
   const isTeamGame = hosts > 1 || opponentsNeeded > 1
-  const parts = [systemName(systemId)]
+  const parts = [systemId ? systemName(systemId) : 'Игра не указана']
   if (isTeamGame) parts.push(`${hosts}\u00a0на\u00a0${opponentsNeeded}`)
   if (points !== null) parts.push(`${points.toLocaleString('ru-RU')}\u00a0очков${isTeamGame ? ' на сторону' : ''}`)
   return parts.join(', ')

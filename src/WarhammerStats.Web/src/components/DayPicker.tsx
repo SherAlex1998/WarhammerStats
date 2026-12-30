@@ -1,10 +1,11 @@
 import { type ReactNode, useEffect, useRef } from 'react'
+import type { GameDay } from '../api/types'
 import { dayAndMonth, weekday } from '../lib/dates'
 import { Chevron } from './Chevron'
 
 type DayPickerProps = {
   heading: ReactNode
-  days: string[]
+  days: GameDay[]
   selected: string
   freeTables: (day: string) => number
   onSelect: (day: string) => void
@@ -50,18 +51,19 @@ export function DayPicker({ heading, days, selected, freeTables, onSelect }: Day
         aria-label="День игры"
         className="-mx-1 mt-5 flex snap-x snap-mandatory scroll-px-1 gap-2 overflow-x-auto scroll-smooth p-1 [scrollbar-width:none] motion-reduce:scroll-auto"
       >
-        {days.map((day) => (
+        {days.map(({ date, title, isBookingOpen }) => (
           <button
-            key={day}
-            ref={day === selected ? selectedDay : undefined}
+            key={date}
+            ref={date === selected ? selectedDay : undefined}
             type="button"
-            aria-pressed={day === selected}
-            onClick={() => onSelect(day)}
-            className="choice shrink-0 basis-[44%] snap-start py-3 text-left sm:basis-[30%] md:basis-[calc((100%-1.5rem)/4)]"
+            aria-pressed={date === selected}
+            onClick={() => onSelect(date)}
+            className={`choice flex shrink-0 basis-[44%] snap-start flex-col items-start py-3 text-left sm:basis-[30%] md:basis-[calc((100%-1.5rem)/4)] ${title ? 'border-t-4 border-t-accent pt-[calc(0.75rem-3px)]' : ''}`}
           >
-            <span className="block text-sm first-letter:uppercase">{weekday(day)}</span>
-            <span className="block font-display text-3xl leading-tight font-extrabold text-ink">{dayAndMonth(day)}</span>
-            <span className="block text-sm text-accent">Свободно: {freeTables(day)}</span>
+            <span className="block text-sm first-letter:uppercase">{weekday(date)}</span>
+            <span className="block font-display text-3xl leading-tight font-extrabold text-ink">{dayAndMonth(date)}</span>
+            {title && <span className="line-clamp-2 font-semibold wrap-anywhere text-accent">{title}</span>}
+            <span className="block text-sm text-accent">{isBookingOpen ? `Свободно: ${freeTables(date)}` : 'Записи нет'}</span>
           </button>
         ))}
       </div>

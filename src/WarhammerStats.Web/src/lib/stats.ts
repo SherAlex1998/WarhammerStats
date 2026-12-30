@@ -2,14 +2,18 @@ import type { Player, Registration } from '../api/types'
 
 export type Count = { id: string; count: number }
 
-export type PlayerActivity = { name: string; games: number; favouriteFactionId: string | null }
+export type PlayerActivity = { player: Player; games: number; favouriteFactionId: string | null }
 
-export type Rivalry = { players: [string, string]; games: number }
+export type Rivalry = { players: Player[]; games: number }
 
 function countBy(ids: string[]): Count[] {
   const counts = new Map<string, number>()
   for (const id of ids) counts.set(id, (counts.get(id) ?? 0) + 1)
   return [...counts].map(([id, count]) => ({ id, count })).sort((a, b) => b.count - a.count || a.id.localeCompare(b.id))
+}
+
+function playersByName(games: Registration[]): Map<string, Player> {
+  return new Map(allPlayers(games).map((player) => [player.name, player]))
 }
 
 function allPlayers(games: Registration[]): Player[] {
@@ -54,25 +58,27 @@ export function countByGameDay(games: Registration[]): { date: string; count: nu
     .sort((a, b) => a.date.localeCompare(b.date))
 }
 
-export function summarizePlayer(games: Registration[], accountId: number): { factionId: string | null; rival: string | null } {
+export function summarizePlayer(games: Registration[], accountId: number): { factionId: string | null; rival: Player | null } {
   const factionIds = allPlayers(games).flatMap((player) => (player.accountId === accountId && player.factionId) || [])
   const rivals = games.filter(isDuel).flatMap((game) => game.players.filter((player) => player.accountId !== accountId).map((player) => player.name))
-  return { factionId: countBy(factionIds)[0]?.id ?? null, rival: countBy(rivals)[0]?.id ?? null }
+  return { factionId: countBy(factionIds)[0]?.id ?? null, rival: playersByName(games).get(countBy(rivals)[0]?.id ?? '') ?? null }
 }
 
 export function mostActivePlayers(games: Registration[], limit: number): PlayerActivity[] {
   const players = allPlayers(games)
+  const byName = playersByName(games)
   return countBy(players.map((player) => player.name))
     .slice(0, limit)
     .map(({ id: name, count }) => {
       const factionIds = players.flatMap((player) => (player.name === name && player.factionId) || [])
-      return { name, games: count, favouriteFactionId: countBy(factionIds)[0]?.id ?? null }
+      return { player: byName.get(name)!, games: count, favouriteFactionId: countBy(factionIds)[0]?.id ?? null }
     })
 }
 
 export function frequentRivals(games: Registration[], limit: number): Rivalry[] {
   const pairs = games.filter(isDuel).map((game) => JSON.stringify(game.players.map((player) => player.name).sort()))
+  const byName = playersByName(games)
   return countBy(pairs)
     .slice(0, limit)
-    .map(({ id, count }) => ({ players: JSON.parse(id) as [string, string], games: count }))
+    .map(({ id, count }) => ({ players: (JSON.parse(id) as string[]).map((name) => byName.get(name)!), games: count }))
 }

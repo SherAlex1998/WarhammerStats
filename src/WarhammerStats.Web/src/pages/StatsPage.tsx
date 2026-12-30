@@ -1,5 +1,6 @@
-import { NavLink, Outlet, useSearchParams } from 'react-router'
+import { Outlet, useSearchParams } from 'react-router'
 import { PeriodPicker } from '../components/PeriodPicker'
+import { Tabs } from '../components/Tabs'
 import { todayInTashkent } from '../lib/dates'
 import { isInPeriod, type Period, readPeriod, writePeriod } from '../lib/period'
 import { useHistory } from '../store'
@@ -30,18 +31,7 @@ export function StatsPage() {
         <PeriodPicker period={period} firstDay={history[0]?.gameDate ?? today} lastDay={today} onChange={changePeriod} />
       </div>
 
-      <nav aria-label="Вид статистики" className="mt-6 flex border-b-4 border-accent">
-        {views.map((view) => (
-          <NavLink
-            key={view.to}
-            end
-            to={{ pathname: view.to, search: writePeriod(period).toString() }}
-            className="flex min-h-12 items-center border-b-4 border-transparent px-4 text-lg font-medium text-muted hover:text-ink aria-[current=page]:border-accent aria-[current=page]:text-ink"
-          >
-            {view.label}
-          </NavLink>
-        ))}
-      </nav>
+      <Tabs label="Вид статистики" tabs={views.map(({ to, label }) => ({ to: `${to}?${writePeriod(period)}`, label }))} />
 
       <Outlet context={games} />
     </div>

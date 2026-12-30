@@ -1,4 +1,4 @@
-import { addDays, gameDaysBetween, isSaturday, todayInTashkent } from '../lib/dates'
+import { addDays, endOfNextMonth, gameDaysBetween, isSaturday, todayInTashkent } from '../lib/dates'
 import paintingImage from '../assets/news/painting.svg'
 import terrainImage from '../assets/news/terrain.svg'
 import tournamentImage from '../assets/news/tournament.svg'
@@ -11,17 +11,17 @@ import table6 from '../assets/tables/6.webp'
 import table7 from '../assets/tables/7.webp'
 import table8 from '../assets/tables/8.webp'
 import { teamSystems } from './referenceData'
-import type { Account, ClubTable, NewsPost, Player, Registration, SideSize } from './types'
+import type { Account, ClubTable, GameDay, NewsPost, Player, Registration, ReviewMessage, SideSize } from './types'
 
-export const tables: ClubTable[] = [table1, table2, table3, table4, table5, table6, table7, table8].map((imageUrl, index) => ({
+export const mockTables: ClubTable[] = [table1, table2, table3, table4, table5, table6, table7, table8].map((imageUrl, index) => ({
   number: index + 1,
   imageUrl,
+  isHidden: false,
 }))
 
 // Everything below is invented data for the prototype. The same seed gives the same games after every reload.
 
 const HISTORY_WEEKS = 26
-const BOOKING_DAYS = 30
 
 type MockPlayer = { name: string; factions: string[]; killTeam: string; race: string; activity: number }
 
@@ -49,19 +49,29 @@ const players: MockPlayer[] = [
 ]
 
 export const mockAccounts: Account[] = [
-  ...players.map(
-    ({ name, factions, killTeam, race }, index): Account => ({
+  ...players.map(({ name }, index): Account => {
+    const [firstName = '', lastName = ''] = name.split(' ')
+    const hasNick = name !== 'Гриша'
+    return {
       id: index + 1,
-      name,
-      role: 'player',
-      favouriteFactions: { WH40K: factions[0]!, KillTeam: killTeam, StarCraft: race },
-      signIns: [{ method: 'telegram', login: `@demo_player_${index + 1}` }],
-    }),
-  ),
-  { id: 100, name: 'Администратор', role: 'admin', favouriteFactions: {}, signIns: [{ method: 'telegram', login: '@demo_admin' }] },
+      firstName,
+      lastName,
+      showsNick: hasNick && index % 2 === 0,
+      role: 'user',
+      signIns: [{ method: 'telegram', externalId: `demo-${index + 1}`, nick: hasNick ? `@demo_player_${index + 1}` : null }],
+    }
+  }),
+  {
+    id: 100,
+    firstName: 'Администратор',
+    lastName: '',
+    showsNick: false,
+    role: 'admin',
+    signIns: [{ method: 'telegram', externalId: 'demo-admin', nick: '@demo_admin' }],
+  },
 ]
 
-export const demoPlayer = mockAccounts.find((account) => account.name === 'Тимур')!
+export const demoPlayer = mockAccounts.find((account) => account.firstName === 'Тимур')!
 export const demoAdmin = mockAccounts.find((account) => account.role === 'admin')!
 
 const systemWeights: [string, number][] = [
@@ -99,7 +109,7 @@ function pickWeighted<T>(items: T[], weightOf: (item: T) => number): T {
 }
 
 function pickTables(count: number): number[] {
-  const numbers = tables.map((table) => table.number)
+  const numbers = mockTables.map((table) => table.number)
   for (let index = numbers.length - 1; index > 0; index--) {
     const other = randomInt(0, index)
     ;[numbers[index], numbers[other]] = [numbers[other]!, numbers[index]!]
@@ -163,11 +173,33 @@ function createGameDay(gameDate: string, gameCount: number, seekingCount = 0, fi
 
 const today = todayInTashkent()
 
-export const upcomingDays = gameDaysBetween(today, addDays(today, BOOKING_DAYS))
+export function plainGameDay(date: string): GameDay {
+  return { date, isCancelled: false, comment: null, title: null, description: null, isBookingOpen: true }
+}
+
+const upcomingDays = gameDaysBetween(today, endOfNextMonth(today))
+
+function createGameDays(): GameDay[] {
+  const special: Record<number, Partial<GameDay>> = {
+    3: {
+      title: 'Вечер покраски',
+      description: 'Приносите миниатюры, кисти и краски. Поможем новичкам с первым отрядом. Столы для игр тоже свободны.',
+    },
+    6: {
+      title: 'Турнир',
+      description: 'Warhammer 40,000, 2 000 очков, три игры за день. Начало в 11:00. Все столы заняты турниром.',
+      isBookingOpen: false,
+    },
+    7: { isCancelled: true, comment: 'Помещение занято' },
+  }
+  return upcomingDays.map((date, index) => ({ ...plainGameDay(date), ...special[index] }))
+}
+
+export const mockGameDays = createGameDays()
 
 function createHistory(): Registration[] {
   return gameDaysBetween(addDays(today, -7 * HISTORY_WEEKS), addDays(today, -1)).flatMap((day) =>
-    createGameDay(day, isSaturday(day) ? randomInt(4, tables.length) : randomInt(1, 4)),
+    createGameDay(day, isSaturday(day) ? randomInt(4, mockTables.length) : randomInt(1, 4)),
   )
 }
 
@@ -184,6 +216,85 @@ function createUpcoming(): Registration[] {
 
 export const history = createHistory()
 export const upcoming = createUpcoming()
+
+function mockPlayer(name: string, side: 1 | 2, factionId: string | null = null): Player {
+  return { name, side, factionId, accountId: players.findIndex((player) => player.name === name) + 1 }
+}
+
+function createReviewMessages(): ReviewMessage[] {
+  const [firstDay = '', secondDay = '', thirdDay = ''] = upcomingDays
+  const takenOn = (day: string) => upcoming.filter((game) => game.gameDate === day).map((game) => game.tableNumber)
+  const freeOn = (day: string) => mockTables.map((table) => table.number).filter((number) => !takenOn(day).includes(number))
+  const killTeamTable = freeOn(firstDay)[0]!
+  const takenTable = takenOn(secondDay)[0]!
+  const [teamTable = 1, unclearTable = 2] = freeOn(thirdDay)
+
+  return [
+    {
+      id: 501,
+      authorName: 'Александр Ша',
+      authorUsername: '@demo_player_1',
+      sentAt: addDays(today, -1),
+      text: `Стол ${killTeamTable} Александр Ша vs Тимур килтим, орки vs некроны`,
+      problems: ['faction_of_other_game:orks|necrons'],
+      registrations: [
+        { id: createId(), gameDate: firstDay, tableNumber: killTeamTable, systemId: 'KillTeam', points: null, opponentsNeeded: 1, players: [mockPlayer('Александр Ша', 1), mockPlayer('Тимур', 2)] },
+      ],
+    },
+    {
+      id: 502,
+      authorName: 'Адлер',
+      authorUsername: '@demo_player_4',
+      sentAt: addDays(today, -1),
+      text: `Стол ${takenTable} Адлер vs Эмиль Death Guard - World Eaters 40к 2000`,
+      problems: ['dict_sees_more:world_eaters'],
+      registrations: [
+        { id: createId(), gameDate: secondDay, tableNumber: takenTable, systemId: 'WH40K', points: 2000, opponentsNeeded: 1, players: [mockPlayer('Адлер', 1), mockPlayer('Эмиль', 2, 'death_guard')] },
+      ],
+    },
+    {
+      id: 503,
+      authorName: 'Катя',
+      authorUsername: null,
+      sentAt: addDays(today, -2),
+      text: `${teamTable} стол: Катя и Антон vs Далер и Ибрагим 2х2, ваха`,
+      problems: ['points_not_in_text:2000'],
+      registrations: [
+        {
+          id: createId(),
+          gameDate: thirdDay,
+          tableNumber: teamTable,
+          systemId: 'WH40K',
+          points: 2000,
+          opponentsNeeded: 2,
+          players: [mockPlayer('Катя', 1), mockPlayer('Антон', 1), mockPlayer('Далер', 2), mockPlayer('Ибрагим', 2)],
+        },
+      ],
+    },
+    {
+      id: 504,
+      authorName: 'Джасур',
+      authorUsername: '@demo_player_14',
+      sentAt: addDays(today, -2),
+      text: `Стол ${unclearTable} Джасур (Space Wolves) vs Таймаз (тау), в субботу или в воскресенье`,
+      problems: ['several_days:Saturday|Sunday', 'votes_disagree:2/3'],
+      registrations: [
+        { id: createId(), gameDate: thirdDay, tableNumber: unclearTable, systemId: null, points: null, opponentsNeeded: 1, players: [mockPlayer('Джасур', 1, 'space_wolves'), mockPlayer('Таймаз', 2, 'tau_empire')] },
+      ],
+    },
+    {
+      id: 505,
+      authorName: 'Гриша',
+      authorUsername: null,
+      sentAt: addDays(today, -3),
+      text: 'Ребят, а стол 4 кто-нибудь уже занимал?',
+      problems: ['empty_but_looks_like_registration'],
+      registrations: [],
+    },
+  ]
+}
+
+export const reviewMessages = createReviewMessages()
 
 export const news: NewsPost[] = [
   {

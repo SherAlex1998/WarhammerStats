@@ -21,7 +21,8 @@ export function LoginPage() {
           <h1 className="text-5xl">Регистрация</h1>
           <p className="mt-3 mb-6 text-muted">Создайте профиль для возможности использовать сайт</p>
           <ProfileForm
-            profile={{ name: newcomer.name, favouriteFactions: {} }}
+            profile={{ firstName: newcomer.firstName, lastName: newcomer.lastName, showsNick: false }}
+            signIns={[newcomer]}
             submitLabel="Зарегистрироваться"
             onSubmit={(profile) => register(newcomer, profile)}
           />
@@ -36,8 +37,9 @@ export function LoginPage() {
       <div className="mx-auto max-w-md">
         <h1 className="text-5xl">Вход и регистрация</h1>
         <p className="mt-3 mb-6 text-muted">
-          {next.startsWith('/booking') && 'Для записи необходимо авторизоваться. '}
-          Если вы здесь впервые, заодно зарегистрируем вас.
+          {next.startsWith('/booking')
+            ? 'Для записи необходимо авторизоваться'
+            : 'Для использования всех возможностей сайта необходимо авторизоваться'}
         </p>
         <div className="grid gap-3">
           {authMethods.map(({ id, SignIn }) => (

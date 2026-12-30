@@ -1,3 +1,5 @@
+import type { Role } from '../auth/roles'
+
 // Field names match the JSON of WarhammerStats.Api (RegistrationResponse, PlayerResponse).
 
 export type FactionGroup = 'Imperium' | 'Chaos' | 'Xenos' | 'StarCraft'
@@ -17,6 +19,18 @@ export type GameSystem = {
 export type ClubTable = {
   number: number
   imageUrl: string | null
+  isHidden: boolean
+}
+
+export type GameDay = {
+  date: string
+  isCancelled: boolean
+  // Why the day is cancelled.
+  comment: string | null
+  // A day with a title is a special event.
+  title: string | null
+  description: string | null
+  isBookingOpen: boolean
 }
 
 export type SideSize = 1 | 2
@@ -29,16 +43,19 @@ export type Player = {
   accountId?: number
 }
 
-export type Role = 'player' | 'admin'
-
-export type SignIn = { method: string; login: string }
+export type SignIn = {
+  method: string
+  // Never changes, unlike the nick.
+  externalId: string
+  nick: string | null
+}
 
 export type Account = {
   id: number
-  name: string
+  firstName: string
+  lastName: string
+  showsNick: boolean
   role: Role
-  // The key is a system id.
-  favouriteFactions: Record<string, string>
   signIns: SignIn[]
 }
 
@@ -47,11 +64,24 @@ export type Registration = {
   id: number
   gameDate: string
   tableNumber: number
-  systemId: string
+  // Null when a message does not name the game.
+  systemId: string | null
   // Per side, not per player.
   points: number | null
   opponentsNeeded: SideSize
   players: Player[]
+}
+
+// A message from Telegram that the bot is not sure about.
+export type ReviewMessage = {
+  id: number
+  authorName: string
+  authorUsername: string | null
+  sentAt: string
+  text: string
+  problems: string[]
+  registrations: Registration[]
+  isCorrected?: boolean
 }
 
 export type NewsPost = {

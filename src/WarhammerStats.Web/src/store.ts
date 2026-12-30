@@ -1,24 +1,19 @@
-import { useSyncExternalStore } from 'react'
-import { createId, history, upcoming } from './api/mock'
-import type { Account, Player, Registration } from './api/types'
+import { createId, history, mockGameDays, mockTables, plainGameDay, upcoming } from './api/mock'
+import type { Account, ClubTable, GameDay, Player, Registration } from './api/types'
+import { displayName } from './auth/names'
 import { useAccounts } from './auth/session'
+import { createStore } from './lib/createStore'
+import { addDays, todayInTashkent } from './lib/dates'
 
-// Bookings live in memory until the site talks to the API, so a reload resets them.
-let registrations = upcoming
-const listeners = new Set<() => void>()
+const BOOKING_DAYS = 30
 
-function update(next: Registration[]) {
-  registrations = next
-  listeners.forEach((listener) => listener())
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+// Until the site talks to the API, all this lives in memory, so a reload resets it.
+const registrationStore = createStore(upcoming)
+const tableStore = createStore(mockTables)
+const gameDayStore = createStore(mockGameDays)
 
 function withCurrentNames(games: Registration[], accounts: Account[]): Registration[] {
-  const names = new Map(accounts.map((account) => [account.id, account.name]))
+  const names = new Map(accounts.map((account) => [account.id, displayName(account)]))
   return games.map((game) => ({
     ...game,
     players: game.players.map((player) => ({ ...player, name: names.get(player.accountId ?? 0) ?? player.name })),
@@ -26,8 +21,7 @@ function withCurrentNames(games: Registration[], accounts: Account[]): Registrat
 }
 
 export function useRegistrations(): Registration[] {
-  const games = useSyncExternalStore(subscribe, () => registrations)
-  return withCurrentNames(games, useAccounts())
+  return withCurrentNames(registrationStore.use(), useAccounts())
 }
 
 export function useHistory(): Registration[] {
@@ -35,22 +29,22 @@ export function useHistory(): Registration[] {
 }
 
 export function bookTable(booking: Omit<Registration, 'id'>) {
-  update([...registrations, { ...booking, id: createId() }])
+  registrationStore.set([...registrationStore.get(), { ...booking, id: createId() }])
 }
 
 export function joinGame(id: number, side: Player[]) {
-  update(registrations.map((game) => (game.id === id ? { ...game, players: [...game.players, ...side] } : game)))
+  registrationStore.set(registrationStore.get().map((game) => (game.id === id ? { ...game, players: [...game.players, ...side] } : game)))
 }
 
 export function cancelGame(game: Registration) {
-  update(registrations.filter((item) => item.id !== game.id))
+  registrationStore.set(registrationStore.get().filter((item) => item.id !== game.id))
 }
 
 export function leaveGame(game: Registration, account: Account) {
   const hosts = game.players.filter((player) => player.side === 1)
   const isHost = hosts.some((player) => player.accountId === account.id)
   if (isHost) cancelGame(game)
-  else update(registrations.map((item) => (item.id === game.id ? { ...item, players: hosts } : item)))
+  else registrationStore.set(registrationStore.get().map((item) => (item.id === game.id ? { ...item, players: hosts } : item)))
 }
 
 export function isPlaying(game: Registration, account: Account): boolean {
@@ -59,4 +53,39 @@ export function isPlaying(game: Registration, account: Account): boolean {
 
 export function isSeekingOpponent(game: Registration): boolean {
   return !game.players.some((player) => player.side === 2)
+}
+
+// On the server a later message replaces an earlier game at the same table.
+export function acceptGame(game: Registration) {
+  const others = registrationStore.get().filter((item) => item.gameDate !== game.gameDate || item.tableNumber !== game.tableNumber)
+  registrationStore.set([...others, game])
+}
+
+export function useGameDays(): GameDay[] {
+  return gameDayStore.use()
+}
+
+export function useUpcomingDays(): GameDay[] {
+  const lastDay = addDays(todayInTashkent(), BOOKING_DAYS)
+  return useGameDays().filter((day) => !day.isCancelled && day.date <= lastDay)
+}
+
+export function addGameDay(date: string) {
+  gameDayStore.set([...gameDayStore.get(), plainGameDay(date)].sort((a, b) => a.date.localeCompare(b.date)))
+}
+
+export function updateGameDay(date: string, changes: Partial<GameDay>) {
+  gameDayStore.set(gameDayStore.get().map((day) => (day.date === date ? { ...day, ...changes } : day)))
+}
+
+export function useTables(): ClubTable[] {
+  return tableStore.use()
+}
+
+export function addTable(table: ClubTable) {
+  tableStore.set([...tableStore.get(), table].sort((a, b) => a.number - b.number))
+}
+
+export function updateTable(number: number, changes: Partial<ClubTable>) {
+  tableStore.set(tableStore.get().map((table) => (table.number === number ? { ...table, ...changes } : table)))
 }

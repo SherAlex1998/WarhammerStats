@@ -1,17 +1,15 @@
-import { useSyncExternalStore } from 'react'
 import { mockAccounts } from '../api/mock'
-import type { Account } from '../api/types'
+import type { Account, SignIn } from '../api/types'
+import { createStore } from '../lib/createStore'
 import type { Identity } from './methods'
+import { displayName } from './names'
 
 type State = { accounts: Account[]; currentId: number | null }
 
-export type Profile = Pick<Account, 'name' | 'favouriteFactions'>
+export type Profile = Pick<Account, 'firstName' | 'lastName' | 'showsNick'>
 
 // Until the site talks to the API, accounts live in the browser tab and survive a reload.
-const STORAGE_KEY = 'prototype-session'
-
-let state = restore()
-const listeners = new Set<() => void>()
+const STORAGE_KEY = 'prototype-session-3'
 
 function restore(): State {
   try {
@@ -23,56 +21,52 @@ function restore(): State {
   return { accounts: mockAccounts, currentId: null }
 }
 
+const store = createStore(restore())
+
 function update(next: State) {
-  state = next
-  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state))
-  listeners.forEach((listener) => listener())
-}
-
-function subscribe(listener: () => void) {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
-
-function useSession(): State {
-  return useSyncExternalStore(subscribe, () => state)
+  store.set(next)
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next))
 }
 
 export function useAccounts(): Account[] {
-  return useSession().accounts
+  return store.use().accounts
 }
 
 export function useAccount(): Account | null {
-  const { accounts, currentId } = useSession()
+  const { accounts, currentId } = store.use()
   return accounts.find((account) => account.id === currentId) ?? null
 }
 
 export function findAccountByName(name: string): Account | undefined {
   const wanted = name.trim().toLocaleLowerCase('ru-RU')
-  return state.accounts.find((account) => account.name.toLocaleLowerCase('ru-RU') === wanted)
+  return store.get().accounts.find((account) => displayName(account).toLocaleLowerCase('ru-RU') === wanted)
 }
 
 // Returns false for a person without an account: they have to register first.
-export function signIn(identity: Identity): boolean {
-  const account = state.accounts.find(({ signIns }) =>
-    signIns.some((item) => item.method === identity.method && item.login === identity.login),
-  )
+export function signIn({ method, externalId, nick }: Identity): boolean {
+  const isSame = (item: SignIn) => item.method === method && item.externalId === externalId
+  const account = store.get().accounts.find(({ signIns }) => signIns.some(isSame))
   if (!account) return false
 
-  update({ ...state, currentId: account.id })
+  const signIns = account.signIns.map((item) => (isSame(item) ? { ...item, nick } : item))
+  update({ accounts: withChanges(account.id, { signIns }), currentId: account.id })
   return true
 }
 
-export function register({ method, login }: Identity, profile: Profile) {
-  const id = Math.max(...state.accounts.map((account) => account.id)) + 1
-  const account: Account = { id, ...profile, role: 'player', signIns: [{ method, login }] }
-  update({ accounts: [...state.accounts, account], currentId: id })
+export function register({ method, externalId, nick }: Identity, profile: Profile) {
+  const id = Math.max(...store.get().accounts.map((account) => account.id)) + 1
+  const account: Account = { id, ...profile, role: 'user', signIns: [{ method, externalId, nick }] }
+  update({ accounts: [...store.get().accounts, account], currentId: id })
 }
 
 export function signOut() {
-  update({ ...state, currentId: null })
+  update({ ...store.get(), currentId: null })
+}
+
+function withChanges(id: number, changes: Partial<Account>): Account[] {
+  return store.get().accounts.map((account) => (account.id === id ? { ...account, ...changes } : account))
 }
 
 export function updateAccount(id: number, changes: Partial<Account>) {
-  update({ ...state, accounts: state.accounts.map((account) => (account.id === id ? { ...account, ...changes } : account)) })
+  update({ ...store.get(), accounts: withChanges(id, changes) })
 }

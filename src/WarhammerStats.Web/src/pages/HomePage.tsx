@@ -1,11 +1,15 @@
 import { Link } from 'react-router'
-import { news, upcomingDays } from '../api/mock'
+import { news } from '../api/mock'
 import logo from '../assets/logo.svg'
+import { EventText } from '../components/EventText'
 import { NewsFeed } from '../components/NewsFeed'
 import { dayAndMonth, weekday } from '../lib/dates'
+import { useUpcomingDays } from '../store'
 
 export function HomePage() {
-  const nextDay = upcomingDays[0]!
+  const days = useUpcomingDays()
+  const [nextDay] = days
+  const bookingDay = days.find((day) => day.isBookingOpen)
 
   return (
     <>
@@ -15,12 +19,15 @@ export function HomePage() {
           <img src={logo} alt="Логотип клуба" className="size-40 md:order-last md:size-full md:max-w-104 md:justify-self-end" />
           <div>
             <h1 className="text-[min(3rem,12.5vw)] lg:text-7xl xl:text-[5.5rem]">
-              Ближайший игродень:{' '}
-              <span className="block first-letter:uppercase">
-                {weekday(nextDay)}, {dayAndMonth(nextDay)}
-              </span>
+              {nextDay ? 'Ближайший игродень:' : 'Игродней пока нет'}
+              {nextDay && (
+                <span className="block first-letter:uppercase">
+                  {weekday(nextDay.date)}, {dayAndMonth(nextDay.date)}
+                </span>
+              )}
             </h1>
-            <Link to={`/booking?date=${nextDay}`} className="button-primary mt-8 px-7 text-lg">
+            {nextDay && <EventText day={nextDay} className="mt-6 max-w-xl" />}
+            <Link to={`/booking${bookingDay ? `?date=${bookingDay.date}` : ''}`} className="button-primary mt-8 px-7 text-lg">
               Записаться на игру
             </Link>
           </div>

@@ -1,17 +1,20 @@
-import type { Account, Role } from '../api/types'
+import type { Account } from '../api/types'
 
-export type Permission = 'book' | 'cancelAnyGame' | 'manageRoles'
+export type Permission = 'book' | 'cancelAnyGame' | 'reviewMessages' | 'manageGameDays' | 'manageTables' | 'manageRoles'
 
-const permissions: Record<Role, Permission[]> = {
-  player: ['book'],
-  admin: ['book', 'cancelAnyGame', 'manageRoles'],
+function defineRoles<Id extends string>(roles: Record<Id, { name: string; permissions: Permission[] }>) {
+  return roles
 }
 
-export const roleNames: Record<Role, string> = {
-  player: 'Игрок',
-  admin: 'Администратор',
-}
+export const roles = defineRoles({
+  user: { name: 'Пользователь', permissions: ['book'] },
+  admin: { name: 'Администратор', permissions: ['book', 'cancelAnyGame', 'reviewMessages', 'manageGameDays', 'manageTables', 'manageRoles'] },
+})
+
+export type Role = keyof typeof roles
+
+export const roleIds = Object.keys(roles) as Role[]
 
 export function can(account: Account | null, permission: Permission): boolean {
-  return account !== null && permissions[account.role].includes(permission)
+  return account !== null && roles[account.role].permissions.includes(permission)
 }
