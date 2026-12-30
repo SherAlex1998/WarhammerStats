@@ -27,15 +27,15 @@ public sealed class RegistrationParser
         }
 
         var systemGuard = new SystemGuard(referenceData.Systems);
+        var factionMatcher = AliasMatcher.ForFactions(referenceData.Factions);
         var cleanedAnswers = new List<ParsedMessage?>();
         foreach (var modelAnswer in modelAnswers)
         {
-            cleanedAnswers.Add(AnswerCleaner.Clean(message.Text, modelAnswer.Parsed, systemGuard));
+            cleanedAnswers.Add(AnswerCleaner.Clean(message.Text, modelAnswer.Parsed, systemGuard, factionMatcher));
         }
 
         var vote = AnswerVoting.FindMajority(cleanedAnswers);
 
-        var factionMatcher = AliasMatcher.ForFactions(referenceData.Factions);
         var problems = AnswerChecker.Check(message.Text, vote, factionMatcher);
 
         var weekdayMatcher = AliasMatcher.ForWeekdays(referenceData.Weekdays);

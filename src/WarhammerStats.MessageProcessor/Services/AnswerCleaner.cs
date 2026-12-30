@@ -4,9 +4,13 @@ namespace WarhammerStats.MessageProcessor.Services;
 
 public static class AnswerCleaner
 {
-    public static ParsedMessage? Clean(string text, ParsedMessage? answer, SystemGuard systemGuard)
+    public static ParsedMessage? Clean(
+        string text, ParsedMessage? answer, SystemGuard systemGuard, AliasMatcher factionMatcher)
     {
         if (answer?.Registrations is null) return answer;
+
+        var isOneGame = answer.Registrations.Count == 1;
+        var factionPair = isOneGame ? FactionPair.Find(text, factionMatcher) : null;
 
         var registrations = new List<ParsedRegistration>();
         foreach (var registration in answer.Registrations)
@@ -16,7 +20,7 @@ public static class AnswerCleaner
                 Table = registration.Table,
                 System = CleanSystem(text, registration.System, systemGuard),
                 Points = registration.Points,
-                Players = CleanPlayers(text, registration.Players),
+                Players = ApplyFactionPair(CleanPlayers(text, registration.Players), factionPair, factionMatcher),
             });
         }
         return new ParsedMessage { Registrations = registrations };
@@ -41,6 +45,23 @@ public static class AnswerCleaner
             cleaned.Add(CleanPlayer(player, mentions, textWithoutNicks));
         }
         return cleaned;
+    }
+
+    private static List<ParsedPlayer>? ApplyFactionPair(
+        List<ParsedPlayer>? players, FactionPair? factionPair, AliasMatcher factionMatcher)
+    {
+        if (players is null || factionPair is null) return players;
+
+        var people = players.Where(player => !factionMatcher.IsWholeAlias(player.Name)).ToList();
+        var isDuel = people.Count == 2 && people.Any(player => player.Side == 1) && people.Any(player => player.Side == 2);
+        if (!isDuel) return players;
+
+        return people.Select(player => WithFaction(player, player.Side == 1 ? factionPair.First : factionPair.Second)).ToList();
+    }
+
+    private static ParsedPlayer WithFaction(ParsedPlayer player, AliasMatch faction)
+    {
+        return player with { Faction = faction.Id, FactionQuote = faction.Quote };
     }
 
     private static ParsedPlayer CleanPlayer(ParsedPlayer player, IReadOnlyList<string> mentions, string textWithoutNicks)

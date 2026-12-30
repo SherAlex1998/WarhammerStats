@@ -45,7 +45,7 @@ public static partial class AnswerChecker
             CheckSides(players, flags);
             foreach (var player in players)
             {
-                CheckName(text, player, flags);
+                CheckName(text, player, factionMatcher, flags);
                 CheckFaction(text, player, factionMatcher, flags);
             }
         }
@@ -86,11 +86,12 @@ public static partial class AnswerChecker
         flags.Add($"players:{firstSide}v{secondSide}");
     }
 
-    private static void CheckName(string text, ParsedPlayer player, List<string> flags)
+    private static void CheckName(string text, ParsedPlayer player, AliasMatcher factionMatcher, List<string> flags)
     {
-        if (IsNameWritten(text, player.Name)) return;
+        if (!IsNameWritten(text, player.Name)) flags.Add($"name_not_in_text:{player.Name}");
 
-        flags.Add($"name_not_in_text:{player.Name}");
+        var isNick = player.Name.TrimStart().StartsWith('@');
+        if (!isNick && factionMatcher.IsWholeAlias(player.Name)) flags.Add($"player_is_faction:{player.Name}");
     }
 
     private static bool IsNameWritten(string text, string name)

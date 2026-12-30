@@ -48,6 +48,37 @@ public sealed class AliasMatcher
         return ids;
     }
 
+    public AliasMatch? MatchAtStart(string text)
+    {
+        return FindLongest(text, (hit, wordCount) => hit.Start == 0);
+    }
+
+    public AliasMatch? MatchAtEnd(string text)
+    {
+        return FindLongest(text, (hit, wordCount) => hit.End == wordCount);
+    }
+
+    public bool IsWholeAlias(string text)
+    {
+        return FindLongest(text, (hit, wordCount) => hit.Start == 0 && hit.End == wordCount) is not null;
+    }
+
+    private AliasMatch? FindLongest(string text, Func<Hit, int, bool> isInPlace)
+    {
+        var words = Text.Words(text);
+        var longest = FindHits(words)
+            .Where(hit => isInPlace(hit, words.Length))
+            .GroupBy(hit => hit.End - hit.Start)
+            .MaxBy(group => group.Key);
+        if (longest is null) return null;
+
+        var isAmbiguous = longest.Select(hit => hit.Id).Distinct().Count() > 1;
+        if (isAmbiguous) return null;
+
+        var best = longest.First();
+        return new AliasMatch { Id = best.Id, Quote = string.Join(' ', words[best.Start..best.End]) };
+    }
+
     private void Add(string id, IEnumerable<string> spellings)
     {
         foreach (var spelling in spellings)
@@ -152,4 +183,11 @@ public sealed class AliasMatcher
         public required int Start { get; init; }
         public required int End { get; init; }
     }
+}
+
+public sealed record AliasMatch
+{
+    public required string Id { get; init; }
+
+    public required string Quote { get; init; }
 }
