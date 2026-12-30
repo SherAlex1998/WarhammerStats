@@ -3,6 +3,9 @@
 	root * /srv
 	encode zstd gzip
 
+	# While the data is invented, search engines should not collect it.
+	header X-Robots-Tag noindex
+
 	# File names here change with their content, so browsers may keep them forever.
 	handle /assets/* {
 		@exists file
@@ -12,6 +15,7 @@
 
 	# The pages exist only in the browser, so every other address gets index.html.
 	handle {
+		header Cache-Control no-cache
 		try_files {path} /index.html
 		file_server
 	}
