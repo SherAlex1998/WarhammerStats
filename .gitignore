@@ -7,3 +7,5 @@ obj/
 *.user
 TestResults/
 .env
+/.claude/
+/CLAUDE.md
