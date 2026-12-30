@@ -74,11 +74,10 @@ jobs:
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           TELEGRAM_GROUP_ID: ${{ vars.TELEGRAM_GROUP_ID }}
           TELEGRAM_TOPIC_ID: ${{ vars.TELEGRAM_TOPIC_ID }}
-          LLAMA_ENDPOINT: ${{ vars.LLAMA_ENDPOINT }}
         run: >
           bash .github/scripts/write-env.sh
           COMPOSE_FILE IMAGE_TAG TELEGRAM_BOT_TOKEN POSTGRES_PASSWORD TELEGRAM_GROUP_ID
-          'TELEGRAM_TOPIC_ID?' LLAMA_ENDPOINT
+          'TELEGRAM_TOPIC_ID?'
 
       - name: Download the images
         env:
@@ -124,8 +123,7 @@ jobs:
         env:
           COMPOSE_FILE: docker-compose.yml:docker-compose.model.yml
           LLAMA_THREADS: ${{ vars.LLAMA_THREADS }}
-          LLAMA_BIND: ${{ vars.LLAMA_BIND }}
-        run: bash .github/scripts/write-env.sh COMPOSE_FILE LLAMA_THREADS LLAMA_BIND
+        run: bash .github/scripts/write-env.sh COMPOSE_FILE LLAMA_THREADS
 
       - name: Restart the services
         run: docker compose up -d --wait --wait-timeout 300

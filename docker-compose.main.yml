@@ -29,7 +29,10 @@ services:
   processor:
     image: ghcr.io/sheralex1998/warhammer-stats-processor:${IMAGE_TAG}
     environment:
-      Llama__Endpoint: ${LLAMA_ENDPOINT:?the address of the model in the private network}
+      # The tunnel to the model ends on this server, see deploy/model-tunnel.service.
+      Llama__Endpoint: http://host.docker.internal:5290
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     logging: *logging
 
   web:

@@ -1,0 +1,17 @@
+# Tunnel from the server in Uzbekistan to the model. See docs/deploy.md.
+# Containers reach the model at 172.17.0.1:5290, the address of this server in the Docker network.
+[Unit]
+Description=Warhammer Stats: tunnel to the model
+Wants=network-online.target
+After=network-online.target docker.service
+StartLimitIntervalSec=0
+
+[Service]
+User=warhammer
+# "model-server" is described in /home/warhammer/.ssh/config.
+ExecStart=/usr/bin/ssh -N -T -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 -o ServerAliveCountMax=3 -L 172.17.0.1:5290:127.0.0.1:8080 model-server
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

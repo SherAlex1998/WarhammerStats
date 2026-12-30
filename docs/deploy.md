@@ -1,14 +1,13 @@
 # Два сервера
 
-Почему сделано так: [ADR 0008](adr/0008-two-servers.md) и [ADR 0009](adr/0009-shared-server.md).
+Почему сделано так: [ADR 0008](adr/0008-two-servers.md), [ADR 0009](adr/0009-shared-server.md) и [ADR 0010](adr/0010-ssh-tunnel-to-model.md).
 
 | | Сервер в Узбекистане | Сервер с моделью, США |
 |---|---|---|
 | Что работает | `web`, `api`, `bot`, `processor`, `postgres`, `dozzle` | `llama`, `dozzle` |
 | Файлы | `docker-compose.yml` + `docker-compose.main.yml` | `docker-compose.yml` + `docker-compose.model.yml` |
 | Метка GitHub runner | `warhammer-main` | `warhammer` |
-| Адрес в закрытой сети | `10.77.0.2` | `10.77.0.1` |
-| Открытые порты | TCP 5270, это сайт | UDP 51820 |
+| Открытые порты | 5270, это сайт | Только SSH |
 
 Код на обоих серверах лежит в `/opt/warhammer-stats`. Какие файлы compose брать, сервер узнаёт из `COMPOSE_FILE` в своём `.env`, поэтому обычные команды вроде `docker compose ps` работают без лишних параметров.
 
@@ -29,6 +28,7 @@
 | API | `127.0.0.1:5280` |
 | База | `127.0.0.1:5532` |
 | Dozzle | `127.0.0.1:9999` |
+| Туннель к модели | `172.17.0.1:5290`, виден только контейнерам |
 
 API наружу не открыт: в нём нет авторизации.
 
@@ -64,12 +64,7 @@ nginx -t && systemctl reload nginx
 
 **Сначала безопасность.** Репозиторий открытый, а runner работает на наших серверах. В Settings → Actions → General для запусков из чужих pull request выбрать «Require approval for all external contributors» и не одобрять их, не прочитав изменения. Иначе чужой код может выполниться на сервере.
 
-Settings → Secrets and variables → Actions. Секреты и старые переменные остаются как есть, добавляются две новые переменные:
-
-| Переменная | Значение |
-|---|---|
-| `LLAMA_BIND` | `10.77.0.1` |
-| `LLAMA_ENDPOINT` | `http://10.77.0.1:8080` |
+Секреты и переменные в Settings → Secrets and variables → Actions остаются как есть, новых не нужно.
 
 ## Подготовка
 
@@ -90,58 +85,40 @@ sudo -u warhammer git clone https://github.com/SherAlex1998/WarhammerStats.git /
 
 2. Поставить GitHub runner под этим пользователем с меткой `warhammer-main`. Метку `warhammer` ему не давать, иначе он возьмёт задание другого сервера. Команды с одноразовым ключом показывает GitHub: Settings → Actions → Runners → New self-hosted runner.
 
-### 2. Закрытый канал
+### 2. Туннель к модели
 
-На обоих серверах поставить WireGuard и создать ключи. Команда печатает открытый ключ, он нужен другому серверу:
+Сервер в Узбекистане держит SSH-соединение с сервером модели. WireGuard между ними не работает: через 13–16 пакетов связь обрывается.
 
-```bash
-sudo apt install wireguard
-sudo sh -c 'umask 077; wg genkey | tee /etc/wireguard/private.key | wg pubkey'
-```
-
-`/etc/wireguard/wg0.conf` на сервере с моделью:
-
-```ini
-[Interface]
-Address = 10.77.0.1/24
-ListenPort = 51820
-PrivateKey = <закрытый ключ этого сервера>
-
-[Peer]
-PublicKey = <открытый ключ сервера в Узбекистане>
-AllowedIPs = 10.77.0.2/32
-```
-
-`/etc/wireguard/wg0.conf` на сервере в Узбекистане:
-
-```ini
-[Interface]
-Address = 10.77.0.2/24
-PrivateKey = <закрытый ключ этого сервера>
-
-[Peer]
-PublicKey = <открытый ключ сервера с моделью>
-Endpoint = <внешний IP сервера с моделью>:51820
-AllowedIPs = 10.77.0.1/32
-PersistentKeepalive = 25
-```
-
-Включить на обоих:
+1. На сервере в Узбекистане создать ключ под пользователем `warhammer`:
 
 ```bash
-sudo chmod 600 /etc/wireguard/wg0.conf
-sudo systemctl enable --now wg-quick@wg0
+ssh-keygen -t ed25519 -N "" -C warhammer-model-tunnel -f ~/.ssh/model_tunnel
 ```
 
-Проверить с сервера в Узбекистане: `ping 10.77.0.1`.
+2. На сервере с моделью добавить открытый ключ одной строкой в `~/.ssh/authorized_keys` пользователя `deploy`. Ограничения в начале строки обязательны: с ними ключ открывает только порт модели.
 
-На сервере с моделью Docker должен запускаться после WireGuard, иначе после перезагрузки адреса `10.77.0.1` ещё не будет и модель не поднимется. `sudo systemctl edit docker`, вписать:
-
-```ini
-[Unit]
-Wants=wg-quick@wg0.service
-After=wg-quick@wg0.service
 ```
+restrict,port-forwarding,permitopen="127.0.0.1:8080",command="/usr/sbin/nologin" ssh-ed25519 <открытый ключ> warhammer-model-tunnel
+```
+
+3. На сервере в Узбекистане описать соединение в `/home/warhammer/.ssh/config` и добавить ключ сервера с моделью в `known_hosts`, сверив отпечаток:
+
+```
+Host model-server
+    HostName <IP сервера с моделью>
+    User deploy
+    IdentityFile ~/.ssh/model_tunnel
+    IdentitiesOnly yes
+```
+
+4. Скопировать [deploy/model-tunnel.service](../deploy/model-tunnel.service) в `/etc/systemd/system/warhammer-model-tunnel.service` и включить:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now warhammer-model-tunnel
+```
+
+Модель начнёт отвечать через туннель после первого деплоя на её сервер.
 
 ## Переезд
 
@@ -165,7 +142,6 @@ docker compose stop postgres
 ```ini
 COMPOSE_FILE='docker-compose.yml:docker-compose.main.yml'
 IMAGE_TAG='none'
-LLAMA_ENDPOINT='http://10.77.0.1:8080'
 POSTGRES_PASSWORD='...'
 ```
 
@@ -180,13 +156,13 @@ docker compose exec -T postgres pg_restore -U warhammer -d warhammer_stats --no-
 git checkout main
 ```
 
-4. Выключить показ прототипа, если он включён. Добавить переменные в GitHub и влить ветку в `main`. Деплой обновит оба сервера.
+4. Выключить показ прототипа, если он включён. Влить ветку в `main`. Деплой обновит оба сервера.
 
 5. Проверить на новом сервере:
 
 ```bash
 docker compose ps
-curl http://10.77.0.1:8080/health
+curl http://172.17.0.1:5290/health
 docker compose logs --tail 50 bot processor
 ```
 

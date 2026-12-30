@@ -4,8 +4,8 @@
 services:
   llama:
     ports:
-      # Only the address in the private network: llama-server has no password.
-      - "${LLAMA_BIND:?the address of this server in the private network}:8080:8080"
+      # Only this server: llama-server has no password. The other server comes here through an SSH tunnel.
+      - "127.0.0.1:8080:8080"
 
   # These work on the other server. The profile keeps them from starting here.
   postgres:
