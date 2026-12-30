@@ -28,6 +28,7 @@ public sealed record RegistrationResponse
     public string? SystemId { get; init; }
     public string? SystemName { get; init; }
     public int? Points { get; init; }
+    public int? OpponentsNeeded { get; init; }
     public required List<PlayerResponse> Players { get; init; }
 }
 

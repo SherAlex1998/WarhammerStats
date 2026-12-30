@@ -53,6 +53,7 @@ public sealed class RegistrationEntity
     public string? SystemId { get; set; }
 
     public int? Points { get; set; }
+    public int? OpponentsNeeded { get; set; }
 }
 
 public sealed class RegistrationPlayerEntity

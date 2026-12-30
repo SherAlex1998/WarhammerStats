@@ -11,7 +11,6 @@ const CUSTOM_ID = 'dates'
 
 export const periodOptions = [...presets, { id: CUSTOM_ID, label: 'Выбрать даты' }]
 
-// An empty date means there is no limit on that side.
 export type Period = { id: string; from: string; to: string }
 
 export function isCustom(period: Period): boolean {
@@ -23,7 +22,6 @@ function readDate(params: URLSearchParams, name: string): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) ? value : ''
 }
 
-// The period lives in the address: "?period=30" or "?period=dates&from=2026-10-01&to=2026-10-31".
 export function readPeriod(params: URLSearchParams, today: string): Period {
   const id = params.get('period')
   if (id === CUSTOM_ID) return { id, from: readDate(params, 'from'), to: readDate(params, 'to') }
@@ -32,7 +30,6 @@ export function readPeriod(params: URLSearchParams, today: string): Period {
   return { id: preset.id, from: Number.isFinite(preset.days) ? addDays(today, -preset.days) : '', to: '' }
 }
 
-// Only what the address needs: the default period adds nothing to it.
 export function writePeriod(period: Period): URLSearchParams {
   const params = new URLSearchParams()
   if (period.id !== DEFAULT_ID) params.set('period', period.id)

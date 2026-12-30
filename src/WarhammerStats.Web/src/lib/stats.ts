@@ -1,6 +1,5 @@
 import type { Player, Registration } from '../api/types'
 
-// Only what the current registrations can tell. Win rates need game results, which nobody records yet.
 export type Count = { id: string; count: number }
 
 export type PlayerActivity = { name: string; games: number; favouriteFactionId: string | null }
@@ -26,11 +25,15 @@ export function countGamesWithFaction(games: Registration[], factionId: string):
   return games.filter((game) => game.players.some((player) => player.factionId === factionId)).length
 }
 
-export function withKnownFactions(games: Registration[]): Registration[] {
-  return games.filter((game) => game.players.length === 2 && game.players.every((player) => player.factionId))
+// In a team game nobody can tell who fought whom.
+function isDuel(game: Registration): boolean {
+  return [1, 2].every((side) => game.players.filter((player) => player.side === side).length === 1)
 }
 
-// The factions that the given one has met. It meets itself in a mirror match.
+export function duelsWithKnownFactions(games: Registration[]): Registration[] {
+  return games.filter((game) => isDuel(game) && game.players.every((player) => player.factionId))
+}
+
 export function countOpponents(games: Registration[], factionId: string): Count[] {
   return countBy(
     games.flatMap((game) => {
@@ -41,15 +44,10 @@ export function countOpponents(games: Registration[], factionId: string): Count[
   )
 }
 
-export function countSystems(games: Registration[]): Count[] {
-  return countBy(games.map((game) => game.systemId))
-}
-
 export function countUniquePlayers(games: Registration[]): number {
   return new Set(allPlayers(games).map((player) => player.name)).size
 }
 
-// Oldest day first. Days without games are not here.
 export function countByGameDay(games: Registration[]): { date: string; count: number }[] {
   return countBy(games.map((game) => game.gameDate))
     .map(({ id, count }) => ({ date: id, count }))
@@ -67,11 +65,7 @@ export function mostActivePlayers(games: Registration[], limit: number): PlayerA
 }
 
 export function frequentRivals(games: Registration[], limit: number): Rivalry[] {
-  const pairs = games.flatMap((game) => {
-    const [first, second] = game.players
-    if (game.players.length !== 2 || !first || !second) return []
-    return JSON.stringify([first.name, second.name].sort())
-  })
+  const pairs = games.filter(isDuel).map((game) => JSON.stringify(game.players.map((player) => player.name).sort()))
   return countBy(pairs)
     .slice(0, limit)
     .map(({ id, count }) => ({ players: JSON.parse(id) as [string, string], games: count }))

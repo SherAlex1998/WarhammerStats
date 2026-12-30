@@ -1,39 +1,41 @@
 namespace WarhammerStats.Database;
 
-public static class ReferenceDataSeed
+public static partial class ReferenceDataSeed
 {
     public static FactionEntity[] Factions()
     {
         return
         [
-            new FactionEntity { Id = "space_marines", Name = "Space Marines", Group = "Imperium", ParentId = null, SortOrder = 1 },
-            new FactionEntity { Id = "blood_angels", Name = "Blood Angels", Group = "Imperium", ParentId = "space_marines", SortOrder = 2 },
-            new FactionEntity { Id = "dark_angels", Name = "Dark Angels", Group = "Imperium", ParentId = "space_marines", SortOrder = 3 },
-            new FactionEntity { Id = "space_wolves", Name = "Space Wolves", Group = "Imperium", ParentId = "space_marines", SortOrder = 4 },
-            new FactionEntity { Id = "black_templars", Name = "Black Templars", Group = "Imperium", ParentId = "space_marines", SortOrder = 5 },
-            new FactionEntity { Id = "deathwatch", Name = "Deathwatch", Group = "Imperium", ParentId = "space_marines", SortOrder = 6 },
-            new FactionEntity { Id = "grey_knights", Name = "Grey Knights", Group = "Imperium", ParentId = null, SortOrder = 7 },
-            new FactionEntity { Id = "adeptus_custodes", Name = "Adeptus Custodes", Group = "Imperium", ParentId = null, SortOrder = 8 },
-            new FactionEntity { Id = "adepta_sororitas", Name = "Adepta Sororitas", Group = "Imperium", ParentId = null, SortOrder = 9 },
-            new FactionEntity { Id = "adeptus_mechanicus", Name = "Adeptus Mechanicus", Group = "Imperium", ParentId = null, SortOrder = 10 },
-            new FactionEntity { Id = "astra_militarum", Name = "Astra Militarum", Group = "Imperium", ParentId = null, SortOrder = 11 },
-            new FactionEntity { Id = "imperial_knights", Name = "Imperial Knights", Group = "Imperium", ParentId = null, SortOrder = 12 },
-            new FactionEntity { Id = "imperial_agents", Name = "Imperial Agents", Group = "Imperium", ParentId = null, SortOrder = 13 },
-            new FactionEntity { Id = "chaos_space_marines", Name = "Chaos Space Marines", Group = "Chaos", ParentId = null, SortOrder = 14 },
-            new FactionEntity { Id = "death_guard", Name = "Death Guard", Group = "Chaos", ParentId = null, SortOrder = 15 },
-            new FactionEntity { Id = "thousand_sons", Name = "Thousand Sons", Group = "Chaos", ParentId = null, SortOrder = 16 },
-            new FactionEntity { Id = "world_eaters", Name = "World Eaters", Group = "Chaos", ParentId = null, SortOrder = 17 },
-            new FactionEntity { Id = "emperors_children", Name = "Emperor's Children", Group = "Chaos", ParentId = null, SortOrder = 18 },
-            new FactionEntity { Id = "chaos_daemons", Name = "Chaos Daemons", Group = "Chaos", ParentId = null, SortOrder = 19 },
-            new FactionEntity { Id = "chaos_knights", Name = "Chaos Knights", Group = "Chaos", ParentId = null, SortOrder = 20 },
-            new FactionEntity { Id = "aeldari", Name = "Aeldari", Group = "Xenos", ParentId = null, SortOrder = 21 },
-            new FactionEntity { Id = "drukhari", Name = "Drukhari", Group = "Xenos", ParentId = null, SortOrder = 22 },
-            new FactionEntity { Id = "necrons", Name = "Necrons", Group = "Xenos", ParentId = null, SortOrder = 23 },
-            new FactionEntity { Id = "orks", Name = "Orks", Group = "Xenos", ParentId = null, SortOrder = 24 },
-            new FactionEntity { Id = "tau_empire", Name = "T'au Empire", Group = "Xenos", ParentId = null, SortOrder = 25 },
-            new FactionEntity { Id = "tyranids", Name = "Tyranids", Group = "Xenos", ParentId = null, SortOrder = 26 },
-            new FactionEntity { Id = "genestealer_cults", Name = "Genestealer Cults", Group = "Xenos", ParentId = null, SortOrder = 27 },
-            new FactionEntity { Id = "leagues_of_votann", Name = "Leagues of Votann", Group = "Xenos", ParentId = null, SortOrder = 28 },
+            new FactionEntity { Id = "space_marines", SystemId = "WH40K", Name = "Space Marines", Group = "Imperium", ParentId = null, SortOrder = 1 },
+            new FactionEntity { Id = "blood_angels", SystemId = "WH40K", Name = "Blood Angels", Group = "Imperium", ParentId = "space_marines", SortOrder = 2 },
+            new FactionEntity { Id = "dark_angels", SystemId = "WH40K", Name = "Dark Angels", Group = "Imperium", ParentId = "space_marines", SortOrder = 3 },
+            new FactionEntity { Id = "space_wolves", SystemId = "WH40K", Name = "Space Wolves", Group = "Imperium", ParentId = "space_marines", SortOrder = 4 },
+            new FactionEntity { Id = "black_templars", SystemId = "WH40K", Name = "Black Templars", Group = "Imperium", ParentId = "space_marines", SortOrder = 5 },
+            new FactionEntity { Id = "deathwatch", SystemId = "WH40K", Name = "Deathwatch", Group = "Imperium", ParentId = "space_marines", SortOrder = 6 },
+            new FactionEntity { Id = "grey_knights", SystemId = "WH40K", Name = "Grey Knights", Group = "Imperium", ParentId = null, SortOrder = 7 },
+            new FactionEntity { Id = "adeptus_custodes", SystemId = "WH40K", Name = "Adeptus Custodes", Group = "Imperium", ParentId = null, SortOrder = 8 },
+            new FactionEntity { Id = "adepta_sororitas", SystemId = "WH40K", Name = "Adepta Sororitas", Group = "Imperium", ParentId = null, SortOrder = 9 },
+            new FactionEntity { Id = "adeptus_mechanicus", SystemId = "WH40K", Name = "Adeptus Mechanicus", Group = "Imperium", ParentId = null, SortOrder = 10 },
+            new FactionEntity { Id = "astra_militarum", SystemId = "WH40K", Name = "Astra Militarum", Group = "Imperium", ParentId = null, SortOrder = 11 },
+            new FactionEntity { Id = "imperial_knights", SystemId = "WH40K", Name = "Imperial Knights", Group = "Imperium", ParentId = null, SortOrder = 12 },
+            new FactionEntity { Id = "imperial_agents", SystemId = "WH40K", Name = "Imperial Agents", Group = "Imperium", ParentId = null, SortOrder = 13 },
+            new FactionEntity { Id = "chaos_space_marines", SystemId = "WH40K", Name = "Chaos Space Marines", Group = "Chaos", ParentId = null, SortOrder = 14 },
+            new FactionEntity { Id = "death_guard", SystemId = "WH40K", Name = "Death Guard", Group = "Chaos", ParentId = null, SortOrder = 15 },
+            new FactionEntity { Id = "thousand_sons", SystemId = "WH40K", Name = "Thousand Sons", Group = "Chaos", ParentId = null, SortOrder = 16 },
+            new FactionEntity { Id = "world_eaters", SystemId = "WH40K", Name = "World Eaters", Group = "Chaos", ParentId = null, SortOrder = 17 },
+            new FactionEntity { Id = "emperors_children", SystemId = "WH40K", Name = "Emperor's Children", Group = "Chaos", ParentId = null, SortOrder = 18 },
+            new FactionEntity { Id = "chaos_daemons", SystemId = "WH40K", Name = "Chaos Daemons", Group = "Chaos", ParentId = null, SortOrder = 19 },
+            new FactionEntity { Id = "chaos_knights", SystemId = "WH40K", Name = "Chaos Knights", Group = "Chaos", ParentId = null, SortOrder = 20 },
+            new FactionEntity { Id = "aeldari", SystemId = "WH40K", Name = "Aeldari", Group = "Xenos", ParentId = null, SortOrder = 21 },
+            new FactionEntity { Id = "drukhari", SystemId = "WH40K", Name = "Drukhari", Group = "Xenos", ParentId = null, SortOrder = 22 },
+            new FactionEntity { Id = "necrons", SystemId = "WH40K", Name = "Necrons", Group = "Xenos", ParentId = null, SortOrder = 23 },
+            new FactionEntity { Id = "orks", SystemId = "WH40K", Name = "Orks", Group = "Xenos", ParentId = null, SortOrder = 24 },
+            new FactionEntity { Id = "tau_empire", SystemId = "WH40K", Name = "T'au Empire", Group = "Xenos", ParentId = null, SortOrder = 25 },
+            new FactionEntity { Id = "tyranids", SystemId = "WH40K", Name = "Tyranids", Group = "Xenos", ParentId = null, SortOrder = 26 },
+            new FactionEntity { Id = "genestealer_cults", SystemId = "WH40K", Name = "Genestealer Cults", Group = "Xenos", ParentId = null, SortOrder = 27 },
+            new FactionEntity { Id = "leagues_of_votann", SystemId = "WH40K", Name = "Leagues of Votann", Group = "Xenos", ParentId = null, SortOrder = 28 },
+            ..KillTeamFactions(),
+            ..StarCraftFactions(),
         ];
     }
 
@@ -247,6 +249,8 @@ public static class ReferenceDataSeed
             new FactionAliasEntity { Id = 205, FactionId = "leagues_of_votann", Alias = "сквоты" },
             new FactionAliasEntity { Id = 206, FactionId = "leagues_of_votann", Alias = "скваты" },
             new FactionAliasEntity { Id = 207, FactionId = "leagues_of_votann", Alias = "гномы" },
+            ..KillTeamFactionAliases(),
+            ..StarCraftFactionAliases(),
         ];
     }
 
@@ -258,7 +262,8 @@ public static class ReferenceDataSeed
             new GameSystemEntity { Id = "KillTeam", Name = "Kill Team", SortOrder = 2 },
             new GameSystemEntity { Id = "AoS", Name = "Age of Sigmar", SortOrder = 3 },
             new GameSystemEntity { Id = "HorusHeresy", Name = "Horus Heresy", SortOrder = 4 },
-            new GameSystemEntity { Id = "Other", Name = "Другая игра", SortOrder = 5 },
+            new GameSystemEntity { Id = "StarCraft", Name = "StarCraft", SortOrder = 5 },
+            new GameSystemEntity { Id = "Other", Name = "Другая игра", SortOrder = 6 },
         ];
     }
 
@@ -309,8 +314,15 @@ public static class ReferenceDataSeed
             new SystemAliasEntity { Id = 27, SystemId = "Other", Alias = "necromunda" },
             new SystemAliasEntity { Id = 28, SystemId = "Other", Alias = "blood bowl" },
             new SystemAliasEntity { Id = 29, SystemId = "Other", Alias = "блад боул" },
-            new SystemAliasEntity { Id = 30, SystemId = "Other", Alias = "starcraft" },
-            new SystemAliasEntity { Id = 31, SystemId = "Other", Alias = "старкрафт" },
+            new SystemAliasEntity { Id = 30, SystemId = "StarCraft", Alias = "starcraft" },
+            new SystemAliasEntity { Id = 31, SystemId = "StarCraft", Alias = "старкрафт" },
+            new SystemAliasEntity { Id = 32, SystemId = "StarCraft", Alias = "star craft" },
+            new SystemAliasEntity { Id = 33, SystemId = "StarCraft", Alias = "terran" },
+            new SystemAliasEntity { Id = 34, SystemId = "StarCraft", Alias = "zerg" },
+            new SystemAliasEntity { Id = 35, SystemId = "StarCraft", Alias = "protoss" },
+            new SystemAliasEntity { Id = 36, SystemId = "StarCraft", Alias = "терран" },
+            new SystemAliasEntity { Id = 37, SystemId = "StarCraft", Alias = "зерг" },
+            new SystemAliasEntity { Id = 38, SystemId = "StarCraft", Alias = "протос" },
         ];
     }
 

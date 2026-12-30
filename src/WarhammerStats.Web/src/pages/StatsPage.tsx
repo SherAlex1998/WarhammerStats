@@ -1,18 +1,18 @@
 import { NavLink, Outlet, useSearchParams } from 'react-router'
-import { history } from '../api/mock'
 import { PeriodPicker } from '../components/PeriodPicker'
 import { todayInTashkent } from '../lib/dates'
 import { isInPeriod, type Period, readPeriod, writePeriod } from '../lib/period'
+import { useHistory } from '../store'
 
 const views = [
-  { to: '/stats', label: 'Сводка' },
+  { to: '/stats', label: 'Сводка Wh40k' },
   { to: '/stats/games', label: 'Все игры' },
 ]
 
-// The period belongs to both views, so it lives in the address and survives switching between them.
 export function StatsPage() {
   const [params, setParams] = useSearchParams()
   const today = todayInTashkent()
+  const history = useHistory()
   const period = readPeriod(params, today)
   const games = history.filter((game) => isInPeriod(game.gameDate, period))
 

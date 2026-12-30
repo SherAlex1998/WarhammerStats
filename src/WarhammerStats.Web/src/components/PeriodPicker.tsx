@@ -3,14 +3,12 @@ import { isCustom, type Period, periodOptions } from '../lib/period'
 
 type PeriodPickerProps = {
   period: Period
-  // The days that can have games, for the calendar and for the first look at the date fields.
   firstDay: string
   lastDay: string
   onChange: (period: Period) => void
 }
 
 export function PeriodPicker({ period, firstDay, lastDay, onChange }: PeriodPickerProps) {
-  // The date fields start from the period on the screen, so opening them changes nothing in the list.
   function select(id: string) {
     onChange({ id, from: period.from || firstDay, to: period.to || lastDay })
   }

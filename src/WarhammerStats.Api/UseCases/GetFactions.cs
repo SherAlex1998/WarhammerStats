@@ -17,7 +17,13 @@ public sealed class GetFactions
         var factions = await _referenceData.GetFactionsAsync(cancellationToken);
 
         return factions
-            .Select(faction => new FactionResponse { Id = faction.Id, Name = faction.Name, Group = faction.Group })
+            .Select(faction => new FactionResponse
+            {
+                Id = faction.Id,
+                SystemId = faction.SystemId,
+                Name = faction.Name,
+                Group = faction.Group,
+            })
             .ToList();
     }
 }

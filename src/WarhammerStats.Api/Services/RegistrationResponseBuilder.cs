@@ -45,6 +45,7 @@ public sealed class RegistrationResponseBuilder
             SystemId = row.SystemId,
             SystemName = FindName(systemNames, row.SystemId),
             Points = row.Points,
+            OpponentsNeeded = row.OpponentsNeeded,
             Players = playersByRegistration[row.Id].ToList(),
         };
     }

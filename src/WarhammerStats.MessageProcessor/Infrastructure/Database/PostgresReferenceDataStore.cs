@@ -37,6 +37,7 @@ public sealed class PostgresReferenceDataStore : IReferenceDataStore
         return new Faction
         {
             Id = row.Id,
+            SystemId = row.SystemId,
             Name = row.Name,
             Group = row.Group,
             Parent = row.ParentId,

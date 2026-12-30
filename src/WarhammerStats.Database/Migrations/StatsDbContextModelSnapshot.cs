@@ -31,7 +31,7 @@ namespace WarhammerStats.Database.Migrations
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<int>("Id"), 210L, null, null, null, null, null);
+                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<int>("Id"), 355L, null, null, null, null, null);
 
                     b.Property<string>("Alias")
                         .IsRequired()
@@ -1286,6 +1286,876 @@ namespace WarhammerStats.Database.Migrations
                             Id = 207,
                             Alias = "гномы",
                             FactionId = "leagues_of_votann"
+                        },
+                        new
+                        {
+                            Id = 210,
+                            Alias = "angel of death",
+                            FactionId = "kt_angels_of_death"
+                        },
+                        new
+                        {
+                            Id = 211,
+                            Alias = "aod",
+                            FactionId = "kt_angels_of_death"
+                        },
+                        new
+                        {
+                            Id = 212,
+                            Alias = "intercessors",
+                            FactionId = "kt_angels_of_death"
+                        },
+                        new
+                        {
+                            Id = 213,
+                            Alias = "ангелы смерти",
+                            FactionId = "kt_angels_of_death"
+                        },
+                        new
+                        {
+                            Id = 214,
+                            Alias = "интерцессоры",
+                            FactionId = "kt_angels_of_death"
+                        },
+                        new
+                        {
+                            Id = 215,
+                            Alias = "battle clade",
+                            FactionId = "kt_battleclade"
+                        },
+                        new
+                        {
+                            Id = 216,
+                            Alias = "баттлклейд",
+                            FactionId = "kt_battleclade"
+                        },
+                        new
+                        {
+                            Id = 217,
+                            Alias = "celestians",
+                            FactionId = "kt_celestian_insidiants"
+                        },
+                        new
+                        {
+                            Id = 218,
+                            Alias = "insidiants",
+                            FactionId = "kt_celestian_insidiants"
+                        },
+                        new
+                        {
+                            Id = 219,
+                            Alias = "целестианки",
+                            FactionId = "kt_celestian_insidiants"
+                        },
+                        new
+                        {
+                            Id = 220,
+                            Alias = "инсидианты",
+                            FactionId = "kt_celestian_insidiants"
+                        },
+                        new
+                        {
+                            Id = 221,
+                            Alias = "death korps of krieg",
+                            FactionId = "kt_death_korps"
+                        },
+                        new
+                        {
+                            Id = 222,
+                            Alias = "krieg",
+                            FactionId = "kt_death_korps"
+                        },
+                        new
+                        {
+                            Id = 223,
+                            Alias = "dkok",
+                            FactionId = "kt_death_korps"
+                        },
+                        new
+                        {
+                            Id = 224,
+                            Alias = "корпус смерти",
+                            FactionId = "kt_death_korps"
+                        },
+                        new
+                        {
+                            Id = 225,
+                            Alias = "криг",
+                            FactionId = "kt_death_korps"
+                        },
+                        new
+                        {
+                            Id = 226,
+                            Alias = "криговцы",
+                            FactionId = "kt_death_korps"
+                        },
+                        new
+                        {
+                            Id = 227,
+                            Alias = "death watch",
+                            FactionId = "kt_deathwatch"
+                        },
+                        new
+                        {
+                            Id = 228,
+                            Alias = "dw",
+                            FactionId = "kt_deathwatch"
+                        },
+                        new
+                        {
+                            Id = 229,
+                            Alias = "караул смерти",
+                            FactionId = "kt_deathwatch"
+                        },
+                        new
+                        {
+                            Id = 230,
+                            Alias = "дезвотч",
+                            FactionId = "kt_deathwatch"
+                        },
+                        new
+                        {
+                            Id = 231,
+                            Alias = "детвотч",
+                            FactionId = "kt_deathwatch"
+                        },
+                        new
+                        {
+                            Id = 232,
+                            Alias = "starstriders",
+                            FactionId = "kt_elucidian_starstriders"
+                        },
+                        new
+                        {
+                            Id = 233,
+                            Alias = "rogue trader",
+                            FactionId = "kt_elucidian_starstriders"
+                        },
+                        new
+                        {
+                            Id = 234,
+                            Alias = "старстрайдеры",
+                            FactionId = "kt_elucidian_starstriders"
+                        },
+                        new
+                        {
+                            Id = 235,
+                            Alias = "вольный торговец",
+                            FactionId = "kt_elucidian_starstriders"
+                        },
+                        new
+                        {
+                            Id = 236,
+                            Alias = "adeptus arbites",
+                            FactionId = "kt_exaction_squad"
+                        },
+                        new
+                        {
+                            Id = 237,
+                            Alias = "arbites",
+                            FactionId = "kt_exaction_squad"
+                        },
+                        new
+                        {
+                            Id = 238,
+                            Alias = "арбитры",
+                            FactionId = "kt_exaction_squad"
+                        },
+                        new
+                        {
+                            Id = 239,
+                            Alias = "арбитес",
+                            FactionId = "kt_exaction_squad"
+                        },
+                        new
+                        {
+                            Id = 240,
+                            Alias = "skitarii",
+                            FactionId = "kt_hunter_clade"
+                        },
+                        new
+                        {
+                            Id = 241,
+                            Alias = "скитарии",
+                            FactionId = "kt_hunter_clade"
+                        },
+                        new
+                        {
+                            Id = 242,
+                            Alias = "хантер клейд",
+                            FactionId = "kt_hunter_clade"
+                        },
+                        new
+                        {
+                            Id = 243,
+                            Alias = "navy breachers",
+                            FactionId = "kt_imperial_navy_breachers"
+                        },
+                        new
+                        {
+                            Id = 244,
+                            Alias = "breachers",
+                            FactionId = "kt_imperial_navy_breachers"
+                        },
+                        new
+                        {
+                            Id = 245,
+                            Alias = "имперский флот",
+                            FactionId = "kt_imperial_navy_breachers"
+                        },
+                        new
+                        {
+                            Id = 246,
+                            Alias = "бричеры",
+                            FactionId = "kt_imperial_navy_breachers"
+                        },
+                        new
+                        {
+                            Id = 247,
+                            Alias = "inquisition",
+                            FactionId = "kt_inquisitorial_agents"
+                        },
+                        new
+                        {
+                            Id = 248,
+                            Alias = "инквизиция",
+                            FactionId = "kt_inquisitorial_agents"
+                        },
+                        new
+                        {
+                            Id = 249,
+                            Alias = "агенты инквизиции",
+                            FactionId = "kt_inquisitorial_agents"
+                        },
+                        new
+                        {
+                            Id = 250,
+                            Alias = "касркин",
+                            FactionId = "kt_kasrkin"
+                        },
+                        new
+                        {
+                            Id = 251,
+                            Alias = "каскрин",
+                            FactionId = "kt_kasrkin"
+                        },
+                        new
+                        {
+                            Id = 252,
+                            Alias = "lotd",
+                            FactionId = "kt_legion_of_the_damned"
+                        },
+                        new
+                        {
+                            Id = 253,
+                            Alias = "легион проклятых",
+                            FactionId = "kt_legion_of_the_damned"
+                        },
+                        new
+                        {
+                            Id = 254,
+                            Alias = "новициатки",
+                            FactionId = "kt_novitiates"
+                        },
+                        new
+                        {
+                            Id = 255,
+                            Alias = "послушницы",
+                            FactionId = "kt_novitiates"
+                        },
+                        new
+                        {
+                            Id = 256,
+                            Alias = "phobos",
+                            FactionId = "kt_phobos_strike_team"
+                        },
+                        new
+                        {
+                            Id = 257,
+                            Alias = "фобос",
+                            FactionId = "kt_phobos_strike_team"
+                        },
+                        new
+                        {
+                            Id = 258,
+                            Alias = "ратлинги",
+                            FactionId = "kt_ratlings"
+                        },
+                        new
+                        {
+                            Id = 259,
+                            Alias = "санктифаеры",
+                            FactionId = "kt_sanctifiers"
+                        },
+                        new
+                        {
+                            Id = 260,
+                            Alias = "scouts",
+                            FactionId = "kt_scout_squad"
+                        },
+                        new
+                        {
+                            Id = 261,
+                            Alias = "скауты",
+                            FactionId = "kt_scout_squad"
+                        },
+                        new
+                        {
+                            Id = 262,
+                            Alias = "spectres",
+                            FactionId = "kt_spectre_squad"
+                        },
+                        new
+                        {
+                            Id = 263,
+                            Alias = "спектры",
+                            FactionId = "kt_spectre_squad"
+                        },
+                        new
+                        {
+                            Id = 264,
+                            Alias = "aquilons",
+                            FactionId = "kt_tempestus_aquilons"
+                        },
+                        new
+                        {
+                            Id = 265,
+                            Alias = "аквилоны",
+                            FactionId = "kt_tempestus_aquilons"
+                        },
+                        new
+                        {
+                            Id = 266,
+                            Alias = "волчьи скауты",
+                            FactionId = "kt_wolf_scouts"
+                        },
+                        new
+                        {
+                            Id = 267,
+                            Alias = "traitor guard",
+                            FactionId = "kt_blooded"
+                        },
+                        new
+                        {
+                            Id = 268,
+                            Alias = "блудед",
+                            FactionId = "kt_blooded"
+                        },
+                        new
+                        {
+                            Id = 269,
+                            Alias = "гвардия предателей",
+                            FactionId = "kt_blooded"
+                        },
+                        new
+                        {
+                            Id = 270,
+                            Alias = "cultists",
+                            FactionId = "kt_chaos_cult"
+                        },
+                        new
+                        {
+                            Id = 271,
+                            Alias = "культ хаоса",
+                            FactionId = "kt_chaos_cult"
+                        },
+                        new
+                        {
+                            Id = 272,
+                            Alias = "культисты",
+                            FactionId = "kt_chaos_cult"
+                        },
+                        new
+                        {
+                            Id = 273,
+                            Alias = "fellgor",
+                            FactionId = "kt_fellgor_ravagers"
+                        },
+                        new
+                        {
+                            Id = 274,
+                            Alias = "beastmen",
+                            FactionId = "kt_fellgor_ravagers"
+                        },
+                        new
+                        {
+                            Id = 275,
+                            Alias = "феллгоры",
+                            FactionId = "kt_fellgor_ravagers"
+                        },
+                        new
+                        {
+                            Id = 276,
+                            Alias = "зверолюды",
+                            FactionId = "kt_fellgor_ravagers"
+                        },
+                        new
+                        {
+                            Id = 277,
+                            Alias = "gellerpox",
+                            FactionId = "kt_gellerpox_infected"
+                        },
+                        new
+                        {
+                            Id = 278,
+                            Alias = "геллерпокс",
+                            FactionId = "kt_gellerpox_infected"
+                        },
+                        new
+                        {
+                            Id = 279,
+                            Alias = "горемонгеры",
+                            FactionId = "kt_goremongers"
+                        },
+                        new
+                        {
+                            Id = 280,
+                            Alias = "legionary",
+                            FactionId = "kt_legionaries"
+                        },
+                        new
+                        {
+                            Id = 281,
+                            Alias = "легионеры",
+                            FactionId = "kt_legionaries"
+                        },
+                        new
+                        {
+                            Id = 282,
+                            Alias = "murder wing",
+                            FactionId = "kt_murderwing"
+                        },
+                        new
+                        {
+                            Id = 283,
+                            Alias = "мердервинг",
+                            FactionId = "kt_murderwing"
+                        },
+                        new
+                        {
+                            Id = 284,
+                            Alias = "night lords",
+                            FactionId = "kt_nemesis_claw"
+                        },
+                        new
+                        {
+                            Id = 285,
+                            Alias = "повелители ночи",
+                            FactionId = "kt_nemesis_claw"
+                        },
+                        new
+                        {
+                            Id = 286,
+                            Alias = "немезис кло",
+                            FactionId = "kt_nemesis_claw"
+                        },
+                        new
+                        {
+                            Id = 287,
+                            Alias = "чумные десантники",
+                            FactionId = "kt_plague_marines"
+                        },
+                        new
+                        {
+                            Id = 288,
+                            Alias = "плаг марины",
+                            FactionId = "kt_plague_marines"
+                        },
+                        new
+                        {
+                            Id = 289,
+                            Alias = "плагмарины",
+                            FactionId = "kt_plague_marines"
+                        },
+                        new
+                        {
+                            Id = 290,
+                            Alias = "warp coven",
+                            FactionId = "kt_warpcoven"
+                        },
+                        new
+                        {
+                            Id = 291,
+                            Alias = "thousand sons",
+                            FactionId = "kt_warpcoven"
+                        },
+                        new
+                        {
+                            Id = 292,
+                            Alias = "тысяча сынов",
+                            FactionId = "kt_warpcoven"
+                        },
+                        new
+                        {
+                            Id = 293,
+                            Alias = "варпковен",
+                            FactionId = "kt_warpcoven"
+                        },
+                        new
+                        {
+                            Id = 294,
+                            Alias = "aspect warriors",
+                            FactionId = "kt_blades_of_khaine"
+                        },
+                        new
+                        {
+                            Id = 295,
+                            Alias = "клинки кхейна",
+                            FactionId = "kt_blades_of_khaine"
+                        },
+                        new
+                        {
+                            Id = 296,
+                            Alias = "аспектные воины",
+                            FactionId = "kt_blades_of_khaine"
+                        },
+                        new
+                        {
+                            Id = 297,
+                            Alias = "corsairs",
+                            FactionId = "kt_corsair_voidscarred"
+                        },
+                        new
+                        {
+                            Id = 298,
+                            Alias = "voidscarred",
+                            FactionId = "kt_corsair_voidscarred"
+                        },
+                        new
+                        {
+                            Id = 299,
+                            Alias = "корсары",
+                            FactionId = "kt_corsair_voidscarred"
+                        },
+                        new
+                        {
+                            Id = 300,
+                            Alias = "exodites",
+                            FactionId = "kt_exodite_dragon_masters"
+                        },
+                        new
+                        {
+                            Id = 301,
+                            Alias = "dragon masters",
+                            FactionId = "kt_exodite_dragon_masters"
+                        },
+                        new
+                        {
+                            Id = 302,
+                            Alias = "экзодиты",
+                            FactionId = "kt_exodite_dragon_masters"
+                        },
+                        new
+                        {
+                            Id = 303,
+                            Alias = "kabalites",
+                            FactionId = "kt_hand_of_the_archon"
+                        },
+                        new
+                        {
+                            Id = 304,
+                            Alias = "рука архонта",
+                            FactionId = "kt_hand_of_the_archon"
+                        },
+                        new
+                        {
+                            Id = 305,
+                            Alias = "кабалиты",
+                            FactionId = "kt_hand_of_the_archon"
+                        },
+                        new
+                        {
+                            Id = 306,
+                            Alias = "мандрейки",
+                            FactionId = "kt_mandrakes"
+                        },
+                        new
+                        {
+                            Id = 307,
+                            Alias = "мандрагоры",
+                            FactionId = "kt_mandrakes"
+                        },
+                        new
+                        {
+                            Id = 308,
+                            Alias = "void dancers",
+                            FactionId = "kt_void_dancer_troupe"
+                        },
+                        new
+                        {
+                            Id = 309,
+                            Alias = "harlequins",
+                            FactionId = "kt_void_dancer_troupe"
+                        },
+                        new
+                        {
+                            Id = 310,
+                            Alias = "арлекины",
+                            FactionId = "kt_void_dancer_troupe"
+                        },
+                        new
+                        {
+                            Id = 311,
+                            Alias = "братья по выводку",
+                            FactionId = "kt_brood_brothers"
+                        },
+                        new
+                        {
+                            Id = 312,
+                            Alias = "вирмблейд",
+                            FactionId = "kt_wyrmblade"
+                        },
+                        new
+                        {
+                            Id = 313,
+                            Alias = "hearthkyn",
+                            FactionId = "kt_hearthkyn_salvagers"
+                        },
+                        new
+                        {
+                            Id = 314,
+                            Alias = "salvagers",
+                            FactionId = "kt_hearthkyn_salvagers"
+                        },
+                        new
+                        {
+                            Id = 315,
+                            Alias = "hernkyn",
+                            FactionId = "kt_hernkyn_yaegirs"
+                        },
+                        new
+                        {
+                            Id = 316,
+                            Alias = "yaegirs",
+                            FactionId = "kt_hernkyn_yaegirs"
+                        },
+                        new
+                        {
+                            Id = 317,
+                            Alias = "егеря",
+                            FactionId = "kt_hernkyn_yaegirs"
+                        },
+                        new
+                        {
+                            Id = 318,
+                            Alias = "canoptek",
+                            FactionId = "kt_canoptek_circle"
+                        },
+                        new
+                        {
+                            Id = 319,
+                            Alias = "каноптек",
+                            FactionId = "kt_canoptek_circle"
+                        },
+                        new
+                        {
+                            Id = 320,
+                            Alias = "hierotek",
+                            FactionId = "kt_hierotek_circle"
+                        },
+                        new
+                        {
+                            Id = 321,
+                            Alias = "иеротек",
+                            FactionId = "kt_hierotek_circle"
+                        },
+                        new
+                        {
+                            Id = 322,
+                            Alias = "хиеротек",
+                            FactionId = "kt_hierotek_circle"
+                        },
+                        new
+                        {
+                            Id = 323,
+                            Alias = "commandos",
+                            FactionId = "kt_kommandos"
+                        },
+                        new
+                        {
+                            Id = 324,
+                            Alias = "коммандос",
+                            FactionId = "kt_kommandos"
+                        },
+                        new
+                        {
+                            Id = 325,
+                            Alias = "nobz",
+                            FactionId = "kt_nobz_mob"
+                        },
+                        new
+                        {
+                            Id = 326,
+                            Alias = "нобы",
+                            FactionId = "kt_nobz_mob"
+                        },
+                        new
+                        {
+                            Id = 327,
+                            Alias = "wrecka",
+                            FactionId = "kt_wrecka_krew"
+                        },
+                        new
+                        {
+                            Id = 328,
+                            Alias = "врека",
+                            FactionId = "kt_wrecka_krew"
+                        },
+                        new
+                        {
+                            Id = 329,
+                            Alias = "farstalkers",
+                            FactionId = "kt_farstalker_kinband"
+                        },
+                        new
+                        {
+                            Id = 330,
+                            Alias = "kroot",
+                            FactionId = "kt_farstalker_kinband"
+                        },
+                        new
+                        {
+                            Id = 331,
+                            Alias = "кроот",
+                            FactionId = "kt_farstalker_kinband"
+                        },
+                        new
+                        {
+                            Id = 332,
+                            Alias = "фарсталкеры",
+                            FactionId = "kt_farstalker_kinband"
+                        },
+                        new
+                        {
+                            Id = 333,
+                            Alias = "патфайндеры",
+                            FactionId = "kt_pathfinders"
+                        },
+                        new
+                        {
+                            Id = 334,
+                            Alias = "следопыты",
+                            FactionId = "kt_pathfinders"
+                        },
+                        new
+                        {
+                            Id = 335,
+                            Alias = "vespid",
+                            FactionId = "kt_vespid_stingwings"
+                        },
+                        new
+                        {
+                            Id = 336,
+                            Alias = "веспиды",
+                            FactionId = "kt_vespid_stingwings"
+                        },
+                        new
+                        {
+                            Id = 337,
+                            Alias = "stealth battlesuits",
+                            FactionId = "kt_xv26_stealth_battlesuits"
+                        },
+                        new
+                        {
+                            Id = 338,
+                            Alias = "stealth suits",
+                            FactionId = "kt_xv26_stealth_battlesuits"
+                        },
+                        new
+                        {
+                            Id = 339,
+                            Alias = "xv26",
+                            FactionId = "kt_xv26_stealth_battlesuits"
+                        },
+                        new
+                        {
+                            Id = 340,
+                            Alias = "стелсы",
+                            FactionId = "kt_xv26_stealth_battlesuits"
+                        },
+                        new
+                        {
+                            Id = 341,
+                            Alias = "равенеры",
+                            FactionId = "kt_raveners"
+                        },
+                        new
+                        {
+                            Id = 342,
+                            Alias = "терраны",
+                            FactionId = "sc_terran"
+                        },
+                        new
+                        {
+                            Id = 343,
+                            Alias = "raynor's raiders",
+                            FactionId = "sc_terran"
+                        },
+                        new
+                        {
+                            Id = 344,
+                            Alias = "рейдеры рейнора",
+                            FactionId = "sc_terran"
+                        },
+                        new
+                        {
+                            Id = 345,
+                            Alias = "зерги",
+                            FactionId = "sc_zerg"
+                        },
+                        new
+                        {
+                            Id = 346,
+                            Alias = "kerrigan's swarm",
+                            FactionId = "sc_zerg"
+                        },
+                        new
+                        {
+                            Id = 347,
+                            Alias = "рой керриган",
+                            FactionId = "sc_zerg"
+                        },
+                        new
+                        {
+                            Id = 348,
+                            Alias = "протоссы",
+                            FactionId = "sc_protoss"
+                        },
+                        new
+                        {
+                            Id = 349,
+                            Alias = "тоссы",
+                            FactionId = "sc_protoss"
+                        },
+                        new
+                        {
+                            Id = 350,
+                            Alias = "daelaam",
+                            FactionId = "sc_protoss"
+                        },
+                        new
+                        {
+                            Id = 351,
+                            Alias = "tal'darim",
+                            FactionId = "sc_protoss"
+                        },
+                        new
+                        {
+                            Id = 352,
+                            Alias = "талдарим",
+                            FactionId = "sc_protoss"
+                        },
+                        new
+                        {
+                            Id = 353,
+                            Alias = "nerazim",
+                            FactionId = "sc_protoss"
+                        },
+                        new
+                        {
+                            Id = 354,
+                            Alias = "неразим",
+                            FactionId = "sc_protoss"
                         });
                 });
 
@@ -1313,9 +2183,16 @@ namespace WarhammerStats.Database.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("sort_order");
 
+                    b.Property<string>("SystemId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("system_id");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ParentId");
+
+                    b.HasIndex("SystemId");
 
                     b.ToTable("factions", (string)null);
 
@@ -1325,7 +2202,8 @@ namespace WarhammerStats.Database.Migrations
                             Id = "space_marines",
                             Group = "Imperium",
                             Name = "Space Marines",
-                            SortOrder = 1
+                            SortOrder = 1,
+                            SystemId = "WH40K"
                         },
                         new
                         {
@@ -1333,7 +2211,8 @@ namespace WarhammerStats.Database.Migrations
                             Group = "Imperium",
                             Name = "Blood Angels",
                             ParentId = "space_marines",
-                            SortOrder = 2
+                            SortOrder = 2,
+                            SystemId = "WH40K"
                         },
                         new
                         {
@@ -1341,7 +2220,8 @@ namespace WarhammerStats.Database.Migrations
                             Group = "Imperium",
                             Name = "Dark Angels",
                             ParentId = "space_marines",
-                            SortOrder = 3
+                            SortOrder = 3,
+                            SystemId = "WH40K"
                         },
                         new
                         {
@@ -1349,7 +2229,8 @@ namespace WarhammerStats.Database.Migrations
                             Group = "Imperium",
                             Name = "Space Wolves",
                             ParentId = "space_marines",
-                            SortOrder = 4
+                            SortOrder = 4,
+                            SystemId = "WH40K"
                         },
                         new
                         {
@@ -1357,7 +2238,8 @@ namespace WarhammerStats.Database.Migrations
                             Group = "Imperium",
                             Name = "Black Templars",
                             ParentId = "space_marines",
-                            SortOrder = 5
+                            SortOrder = 5,
+                            SystemId = "WH40K"
                         },
                         new
                         {
@@ -1365,161 +2247,608 @@ namespace WarhammerStats.Database.Migrations
                             Group = "Imperium",
                             Name = "Deathwatch",
                             ParentId = "space_marines",
-                            SortOrder = 6
+                            SortOrder = 6,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "grey_knights",
                             Group = "Imperium",
                             Name = "Grey Knights",
-                            SortOrder = 7
+                            SortOrder = 7,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "adeptus_custodes",
                             Group = "Imperium",
                             Name = "Adeptus Custodes",
-                            SortOrder = 8
+                            SortOrder = 8,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "adepta_sororitas",
                             Group = "Imperium",
                             Name = "Adepta Sororitas",
-                            SortOrder = 9
+                            SortOrder = 9,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "adeptus_mechanicus",
                             Group = "Imperium",
                             Name = "Adeptus Mechanicus",
-                            SortOrder = 10
+                            SortOrder = 10,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "astra_militarum",
                             Group = "Imperium",
                             Name = "Astra Militarum",
-                            SortOrder = 11
+                            SortOrder = 11,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "imperial_knights",
                             Group = "Imperium",
                             Name = "Imperial Knights",
-                            SortOrder = 12
+                            SortOrder = 12,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "imperial_agents",
                             Group = "Imperium",
                             Name = "Imperial Agents",
-                            SortOrder = 13
+                            SortOrder = 13,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "chaos_space_marines",
                             Group = "Chaos",
                             Name = "Chaos Space Marines",
-                            SortOrder = 14
+                            SortOrder = 14,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "death_guard",
                             Group = "Chaos",
                             Name = "Death Guard",
-                            SortOrder = 15
+                            SortOrder = 15,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "thousand_sons",
                             Group = "Chaos",
                             Name = "Thousand Sons",
-                            SortOrder = 16
+                            SortOrder = 16,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "world_eaters",
                             Group = "Chaos",
                             Name = "World Eaters",
-                            SortOrder = 17
+                            SortOrder = 17,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "emperors_children",
                             Group = "Chaos",
                             Name = "Emperor's Children",
-                            SortOrder = 18
+                            SortOrder = 18,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "chaos_daemons",
                             Group = "Chaos",
                             Name = "Chaos Daemons",
-                            SortOrder = 19
+                            SortOrder = 19,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "chaos_knights",
                             Group = "Chaos",
                             Name = "Chaos Knights",
-                            SortOrder = 20
+                            SortOrder = 20,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "aeldari",
                             Group = "Xenos",
                             Name = "Aeldari",
-                            SortOrder = 21
+                            SortOrder = 21,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "drukhari",
                             Group = "Xenos",
                             Name = "Drukhari",
-                            SortOrder = 22
+                            SortOrder = 22,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "necrons",
                             Group = "Xenos",
                             Name = "Necrons",
-                            SortOrder = 23
+                            SortOrder = 23,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "orks",
                             Group = "Xenos",
                             Name = "Orks",
-                            SortOrder = 24
+                            SortOrder = 24,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "tau_empire",
                             Group = "Xenos",
                             Name = "T'au Empire",
-                            SortOrder = 25
+                            SortOrder = 25,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "tyranids",
                             Group = "Xenos",
                             Name = "Tyranids",
-                            SortOrder = 26
+                            SortOrder = 26,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "genestealer_cults",
                             Group = "Xenos",
                             Name = "Genestealer Cults",
-                            SortOrder = 27
+                            SortOrder = 27,
+                            SystemId = "WH40K"
                         },
                         new
                         {
                             Id = "leagues_of_votann",
                             Group = "Xenos",
                             Name = "Leagues of Votann",
-                            SortOrder = 28
+                            SortOrder = 28,
+                            SystemId = "WH40K"
+                        },
+                        new
+                        {
+                            Id = "kt_angels_of_death",
+                            Group = "Imperium",
+                            Name = "Angels of Death",
+                            SortOrder = 29,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_battleclade",
+                            Group = "Imperium",
+                            Name = "Battleclade",
+                            SortOrder = 30,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_celestian_insidiants",
+                            Group = "Imperium",
+                            Name = "Celestian Insidiants",
+                            SortOrder = 31,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_death_korps",
+                            Group = "Imperium",
+                            Name = "Death Korps",
+                            SortOrder = 32,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_deathwatch",
+                            Group = "Imperium",
+                            Name = "Deathwatch",
+                            SortOrder = 33,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_elucidian_starstriders",
+                            Group = "Imperium",
+                            Name = "Elucidian Starstriders",
+                            SortOrder = 34,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_exaction_squad",
+                            Group = "Imperium",
+                            Name = "Exaction Squad",
+                            SortOrder = 35,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_hunter_clade",
+                            Group = "Imperium",
+                            Name = "Hunter Clade",
+                            SortOrder = 36,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_imperial_navy_breachers",
+                            Group = "Imperium",
+                            Name = "Imperial Navy Breachers",
+                            SortOrder = 37,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_inquisitorial_agents",
+                            Group = "Imperium",
+                            Name = "Inquisitorial Agents",
+                            SortOrder = 38,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_kasrkin",
+                            Group = "Imperium",
+                            Name = "Kasrkin",
+                            SortOrder = 39,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_legion_of_the_damned",
+                            Group = "Imperium",
+                            Name = "Legion of the Damned",
+                            SortOrder = 40,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_novitiates",
+                            Group = "Imperium",
+                            Name = "Novitiates",
+                            SortOrder = 41,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_phobos_strike_team",
+                            Group = "Imperium",
+                            Name = "Phobos Strike Team",
+                            SortOrder = 42,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_ratlings",
+                            Group = "Imperium",
+                            Name = "Ratlings",
+                            SortOrder = 43,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_sanctifiers",
+                            Group = "Imperium",
+                            Name = "Sanctifiers",
+                            SortOrder = 44,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_scout_squad",
+                            Group = "Imperium",
+                            Name = "Scout Squad",
+                            SortOrder = 45,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_spectre_squad",
+                            Group = "Imperium",
+                            Name = "Spectre Squad",
+                            SortOrder = 46,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_tempestus_aquilons",
+                            Group = "Imperium",
+                            Name = "Tempestus Aquilons",
+                            SortOrder = 47,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_wolf_scouts",
+                            Group = "Imperium",
+                            Name = "Wolf Scouts",
+                            SortOrder = 48,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_blooded",
+                            Group = "Chaos",
+                            Name = "Blooded",
+                            SortOrder = 49,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_chaos_cult",
+                            Group = "Chaos",
+                            Name = "Chaos Cult",
+                            SortOrder = 50,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_fellgor_ravagers",
+                            Group = "Chaos",
+                            Name = "Fellgor Ravagers",
+                            SortOrder = 51,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_gellerpox_infected",
+                            Group = "Chaos",
+                            Name = "Gellerpox Infected",
+                            SortOrder = 52,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_goremongers",
+                            Group = "Chaos",
+                            Name = "Goremongers",
+                            SortOrder = 53,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_legionaries",
+                            Group = "Chaos",
+                            Name = "Legionaries",
+                            SortOrder = 54,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_murderwing",
+                            Group = "Chaos",
+                            Name = "Murderwing",
+                            SortOrder = 55,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_nemesis_claw",
+                            Group = "Chaos",
+                            Name = "Nemesis Claw",
+                            SortOrder = 56,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_plague_marines",
+                            Group = "Chaos",
+                            Name = "Plague Marines",
+                            SortOrder = 57,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_warpcoven",
+                            Group = "Chaos",
+                            Name = "Warpcoven",
+                            SortOrder = 58,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_blades_of_khaine",
+                            Group = "Xenos",
+                            Name = "Blades of Khaine",
+                            SortOrder = 59,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_corsair_voidscarred",
+                            Group = "Xenos",
+                            Name = "Corsair Voidscarred",
+                            SortOrder = 60,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_exodite_dragon_masters",
+                            Group = "Xenos",
+                            Name = "Exodite Dragon Masters",
+                            SortOrder = 61,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_hand_of_the_archon",
+                            Group = "Xenos",
+                            Name = "Hand of the Archon",
+                            SortOrder = 62,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_mandrakes",
+                            Group = "Xenos",
+                            Name = "Mandrakes",
+                            SortOrder = 63,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_void_dancer_troupe",
+                            Group = "Xenos",
+                            Name = "Void-Dancer Troupe",
+                            SortOrder = 64,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_brood_brothers",
+                            Group = "Xenos",
+                            Name = "Brood Brothers",
+                            SortOrder = 65,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_wyrmblade",
+                            Group = "Xenos",
+                            Name = "Wyrmblade",
+                            SortOrder = 66,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_hearthkyn_salvagers",
+                            Group = "Xenos",
+                            Name = "Hearthkyn Salvagers",
+                            SortOrder = 67,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_hernkyn_yaegirs",
+                            Group = "Xenos",
+                            Name = "Hernkyn Yaegirs",
+                            SortOrder = 68,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_canoptek_circle",
+                            Group = "Xenos",
+                            Name = "Canoptek Circle",
+                            SortOrder = 69,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_hierotek_circle",
+                            Group = "Xenos",
+                            Name = "Hierotek Circle",
+                            SortOrder = 70,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_kommandos",
+                            Group = "Xenos",
+                            Name = "Kommandos",
+                            SortOrder = 71,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_nobz_mob",
+                            Group = "Xenos",
+                            Name = "Nobz Mob",
+                            SortOrder = 72,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_wrecka_krew",
+                            Group = "Xenos",
+                            Name = "Wrecka Krew",
+                            SortOrder = 73,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_farstalker_kinband",
+                            Group = "Xenos",
+                            Name = "Farstalker Kinband",
+                            SortOrder = 74,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_pathfinders",
+                            Group = "Xenos",
+                            Name = "Pathfinders",
+                            SortOrder = 75,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_vespid_stingwings",
+                            Group = "Xenos",
+                            Name = "Vespid Stingwings",
+                            SortOrder = 76,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_xv26_stealth_battlesuits",
+                            Group = "Xenos",
+                            Name = "XV26 Stealth Battlesuits",
+                            SortOrder = 77,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "kt_raveners",
+                            Group = "Xenos",
+                            Name = "Raveners",
+                            SortOrder = 78,
+                            SystemId = "KillTeam"
+                        },
+                        new
+                        {
+                            Id = "sc_terran",
+                            Group = "StarCraft",
+                            Name = "Terran",
+                            SortOrder = 79,
+                            SystemId = "StarCraft"
+                        },
+                        new
+                        {
+                            Id = "sc_zerg",
+                            Group = "StarCraft",
+                            Name = "Zerg",
+                            SortOrder = 80,
+                            SystemId = "StarCraft"
+                        },
+                        new
+                        {
+                            Id = "sc_protoss",
+                            Group = "StarCraft",
+                            Name = "Protoss",
+                            SortOrder = 81,
+                            SystemId = "StarCraft"
                         });
                 });
 
@@ -1590,9 +2919,15 @@ namespace WarhammerStats.Database.Migrations
                         },
                         new
                         {
+                            Id = "StarCraft",
+                            Name = "StarCraft",
+                            SortOrder = 5
+                        },
+                        new
+                        {
                             Id = "Other",
                             Name = "Другая игра",
-                            SortOrder = 5
+                            SortOrder = 6
                         });
                 });
 
@@ -1801,6 +3136,10 @@ namespace WarhammerStats.Database.Migrations
                         .HasColumnType("bigint")
                         .HasColumnName("message_id");
 
+                    b.Property<int?>("OpponentsNeeded")
+                        .HasColumnType("integer")
+                        .HasColumnName("opponents_needed");
+
                     b.Property<int?>("Points")
                         .HasColumnType("integer")
                         .HasColumnName("points");
@@ -1871,7 +3210,7 @@ namespace WarhammerStats.Database.Migrations
                         .HasColumnName("id");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
-                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<int>("Id"), 32L, null, null, null, null, null);
+                    NpgsqlPropertyBuilderExtensions.HasIdentityOptions(b.Property<int>("Id"), 39L, null, null, null, null, null);
 
                     b.Property<string>("Alias")
                         .IsRequired()
@@ -2063,13 +3402,55 @@ namespace WarhammerStats.Database.Migrations
                         {
                             Id = 30,
                             Alias = "starcraft",
-                            SystemId = "Other"
+                            SystemId = "StarCraft"
                         },
                         new
                         {
                             Id = 31,
                             Alias = "старкрафт",
-                            SystemId = "Other"
+                            SystemId = "StarCraft"
+                        },
+                        new
+                        {
+                            Id = 32,
+                            Alias = "star craft",
+                            SystemId = "StarCraft"
+                        },
+                        new
+                        {
+                            Id = 33,
+                            Alias = "terran",
+                            SystemId = "StarCraft"
+                        },
+                        new
+                        {
+                            Id = 34,
+                            Alias = "zerg",
+                            SystemId = "StarCraft"
+                        },
+                        new
+                        {
+                            Id = 35,
+                            Alias = "protoss",
+                            SystemId = "StarCraft"
+                        },
+                        new
+                        {
+                            Id = 36,
+                            Alias = "терран",
+                            SystemId = "StarCraft"
+                        },
+                        new
+                        {
+                            Id = 37,
+                            Alias = "зерг",
+                            SystemId = "StarCraft"
+                        },
+                        new
+                        {
+                            Id = 38,
+                            Alias = "протос",
+                            SystemId = "StarCraft"
                         });
                 });
 
@@ -2166,6 +3547,12 @@ namespace WarhammerStats.Database.Migrations
                         .WithMany()
                         .HasForeignKey("ParentId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WarhammerStats.Database.GameSystemEntity", null)
+                        .WithMany()
+                        .HasForeignKey("SystemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("WarhammerStats.Database.MessageEntity", b =>

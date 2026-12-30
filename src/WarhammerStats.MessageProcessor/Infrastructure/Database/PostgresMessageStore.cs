@@ -113,6 +113,9 @@ public sealed class PostgresMessageStore : IMessageStore
     private static async Task AddRegistrationAsync(
         StatsDbContext db, long messageId, DateOnly gameDate, ParsedRegistration registration, CancellationToken cancellationToken)
     {
+        var players = registration.Players ?? [];
+        var opponents = players.Count(player => player.Side == 2);
+
         var registrationRow = new RegistrationEntity
         {
             MessageId = messageId,
@@ -120,12 +123,13 @@ public sealed class PostgresMessageStore : IMessageStore
             TableNumber = registration.Table,
             SystemId = registration.System,
             Points = registration.Points,
+            OpponentsNeeded = opponents > 0 ? opponents : null,
         };
         db.Registrations.Add(registrationRow);
 
         await db.SaveChangesAsync(cancellationToken);
 
-        foreach (var player in registration.Players ?? [])
+        foreach (var player in players)
         {
             db.RegistrationPlayers.Add(new RegistrationPlayerEntity
             {

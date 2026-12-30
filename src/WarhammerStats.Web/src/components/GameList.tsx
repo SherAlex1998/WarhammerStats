@@ -1,5 +1,5 @@
 import { useOutletContext, useSearchParams } from 'react-router'
-import { describeSystem } from '../api/referenceData'
+import { describeGame } from '../api/referenceData'
 import type { Registration } from '../api/types'
 import { dayMonthYear, weekday } from '../lib/dates'
 import { type GameDay, groupByDay, searchGames, splitIntoPages } from '../lib/gameList'
@@ -62,7 +62,6 @@ export function GameList() {
   )
 }
 
-// On a phone every row folds into three lines: a player, an opponent, a table with a system.
 function GameTable({ days }: { days: GameDay[] }) {
   return (
     <table className="mt-4 w-full table-fixed text-left max-md:block">
@@ -102,14 +101,14 @@ function GameRow({ game }: { game: Registration }) {
       </td>
       <td className="px-3 py-2.5 max-md:block max-md:p-0">
         {isSeekingOpponent(game) ? (
-          <p className="text-muted">Соперник не указан</p>
+          <p className="text-muted">{game.opponentsNeeded > 1 ? 'Соперники не указаны' : 'Соперник не указан'}</p>
         ) : (
           <PlayerNames players={game.players.filter((player) => player.side === 2)} />
         )}
       </td>
       <td className="px-3 py-2.5 text-muted max-md:mt-0.5 max-md:block max-md:p-0 max-md:text-sm">
         <span className="md:hidden">Стол {game.tableNumber}. </span>
-        {describeSystem(game.systemId, game.points)}
+        {describeGame(game)}
       </td>
     </tr>
   )

@@ -3,6 +3,7 @@ namespace WarhammerStats.Database;
 public sealed class FactionEntity
 {
     public string Id { get; set; } = "";
+    public string SystemId { get; set; } = "";
     public string Name { get; set; } = "";
 
     public string Group { get; set; } = "";

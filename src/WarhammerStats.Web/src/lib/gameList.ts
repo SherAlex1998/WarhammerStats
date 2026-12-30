@@ -15,7 +15,6 @@ function searchText(game: Registration): string {
   return simplify([...words, systemName(game.systemId)].join(' '))
 }
 
-// Every word of the query must be somewhere in the game: «Тимур Necrons» finds Timur's games with Necrons.
 export function searchGames(games: Registration[], query: string): Registration[] {
   const words = simplify(query).split(/\s+/).filter(Boolean)
   if (words.length === 0) return games
@@ -25,7 +24,6 @@ export function searchGames(games: Registration[], query: string): Registration[
   })
 }
 
-// Newest day first, tables in order.
 export function groupByDay(games: Registration[]): GameDay[] {
   const days = new Map<string, Registration[]>()
   for (const game of games) days.set(game.gameDate, [...(days.get(game.gameDate) ?? []), game])

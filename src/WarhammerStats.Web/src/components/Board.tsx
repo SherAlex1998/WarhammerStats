@@ -6,6 +6,7 @@ export const groupColors: Record<FactionGroup, string> = {
   Imperium: 'var(--color-imperium)',
   Chaos: 'var(--color-chaos)',
   Xenos: 'var(--color-xenos)',
+  StarCraft: 'var(--color-starcraft)',
 }
 
 type BoardProps = {
@@ -14,7 +15,6 @@ type BoardProps = {
   className?: string
 }
 
-// The real table from above. In a booked game the short sides show who plays: a strip in the color of the faction.
 export function Board({ table, game, className }: BoardProps) {
   return (
     <svg viewBox="0 0 60 44" className={className} aria-hidden="true">
@@ -63,9 +63,9 @@ function Zone({ x, players }: { x: number; players: Registration['players'] }) {
     const faction = findFaction(player.factionId)
     const y = index * height
     return faction ? (
-      <rect key={player.name} x={x} y={y} width={ZONE_WIDTH} height={height} fill={groupColors[faction.group]} />
+      <rect key={index} x={x} y={y} width={ZONE_WIDTH} height={height} fill={groupColors[faction.group]} />
     ) : (
-      <HatchedZone key={player.name} x={x} y={y} height={height} />
+      <HatchedZone key={index} x={x} y={y} height={height} />
     )
   })
 }

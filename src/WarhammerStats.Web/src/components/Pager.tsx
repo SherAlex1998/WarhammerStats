@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { Chevron } from './Chevron'
 
-// The page number lives in the address: "?page=2". A wrong number opens the nearest page.
 export function usePage(pageCount: number) {
   const [params] = useSearchParams()
   const requestedPage = params.get('page')
@@ -42,7 +42,6 @@ export function Pager({ label, page, pageCount }: PagerProps) {
     (number) => number === 1 || number === pageCount || Math.abs(number - page) <= 1,
   )
 
-  // Other parameters stay in the address, so turning a page keeps the period and the search.
   function addressOf(number: number): string {
     const next = new URLSearchParams(params)
     next.set('page', String(number))
@@ -52,7 +51,7 @@ export function Pager({ label, page, pageCount }: PagerProps) {
   return (
     <nav aria-label={label} className="mt-12 flex items-center justify-center md:mt-14 md:gap-1">
       <PageStep to={addressOf(page - 1)} isAvailable={page > 1}>
-        <Chevron path="M10 3 5 8l5 5" />
+        <Chevron to="left" />
         <span className="max-md:sr-only">Новее</span>
       </PageStep>
       {numbers.map((number, index) => (
@@ -70,7 +69,7 @@ export function Pager({ label, page, pageCount }: PagerProps) {
       ))}
       <PageStep to={addressOf(page + 1)} isAvailable={page < pageCount}>
         <span className="max-md:sr-only">Старее</span>
-        <Chevron path="m6 3 5 5-5 5" />
+        <Chevron to="right" />
       </PageStep>
     </nav>
   )
@@ -84,13 +83,5 @@ function PageStep({ to, isAvailable, children }: { to: string; isAvailable: bool
     >
       {children}
     </Link>
-  )
-}
-
-function Chevron({ path }: { path: string }) {
-  return (
-    <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-      <path d={path} />
-    </svg>
   )
 }

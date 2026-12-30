@@ -22,9 +22,9 @@ function isSunday(iso: string): boolean {
   return toDate(iso).getUTCDay() === 0
 }
 
-export function nextGameDays(from: string, count: number): string[] {
+export function gameDaysBetween(from: string, to: string): string[] {
   const days: string[] = []
-  for (let day = from; days.length < count; day = addDays(day, 1)) {
+  for (let day = from; day <= to; day = addDays(day, 1)) {
     if (isSaturday(day) || isSunday(day)) days.push(day)
   }
   return days
@@ -38,7 +38,6 @@ export function weekday(iso: string): string {
   return format(iso, { weekday: 'long' })
 }
 
-// The form after «на»: «на субботу», «на воскресенье».
 export function weekdayAccusative(iso: string): string {
   return weekday(iso).replace(/а$/, 'у')
 }
@@ -47,7 +46,6 @@ export function dayAndMonth(iso: string): string {
   return format(iso, { day: 'numeric', month: 'long' }).replace(' ', '\u00a0')
 }
 
-// The year is added only when it is not the current one.
 export function dayMonthYear(iso: string): string {
   const year = iso.slice(0, 4)
   return year === todayInTashkent().slice(0, 4) ? dayAndMonth(iso) : `${dayAndMonth(iso)} ${year}`

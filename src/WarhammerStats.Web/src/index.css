@@ -21,8 +21,12 @@
   --color-imperium: #b8922c;
   --color-chaos: #cc3a40;
   --color-xenos: #4a7fd6;
+  --color-starcraft: #3fb3a8;
   /* Only for hatching: as a solid fill this gray looks like the Imperium ochre. */
   --color-unknown: #858270;
+
+  /* A free table. */
+  --color-free: #a3d65c;
 }
 
 :root {
@@ -100,7 +104,6 @@ select {
   }
 }
 
-/* One of several options. The selected one gets a cream outline. */
 @utility choice {
   min-height: 2.75rem;
   border: 1px solid color-mix(in srgb, var(--color-muted) 50%, transparent);

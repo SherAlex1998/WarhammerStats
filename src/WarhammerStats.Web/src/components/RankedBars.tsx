@@ -1,7 +1,6 @@
 type RankedBarsProps = {
   rows: { id: string; label: string; count: number }[]
   formatCount: (count: number) => string
-  // Splits a long list in two on wide screens. Both halves keep one scale.
   twoColumns?: boolean
 }
 

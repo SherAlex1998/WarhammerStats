@@ -10,6 +10,7 @@ public sealed record ReferenceData
 public sealed record Faction
 {
     public required string Id { get; init; }
+    public required string SystemId { get; init; }
     public required string Name { get; init; }
     public required string Group { get; init; }
     public string? Parent { get; init; }

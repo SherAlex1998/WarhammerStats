@@ -1,4 +1,4 @@
-import { addDays, isSaturday, nextGameDays, todayInTashkent } from '../lib/dates'
+import { addDays, gameDaysBetween, isSaturday, todayInTashkent } from '../lib/dates'
 import paintingImage from '../assets/news/painting.svg'
 import terrainImage from '../assets/news/terrain.svg'
 import tournamentImage from '../assets/news/tournament.svg'
@@ -10,9 +10,9 @@ import table5 from '../assets/tables/5.webp'
 import table6 from '../assets/tables/6.webp'
 import table7 from '../assets/tables/7.webp'
 import table8 from '../assets/tables/8.webp'
-import type { ClubTable, NewsPost, Player, Registration } from './types'
+import { teamSystems } from './referenceData'
+import type { Account, ClubTable, NewsPost, Player, Registration, SideSize } from './types'
 
-// The pictures show the real tables of the club.
 export const tables: ClubTable[] = [table1, table2, table3, table4, table5, table6, table7, table8].map((imageUrl, index) => ({
   number: index + 1,
   imageUrl,
@@ -21,37 +21,55 @@ export const tables: ClubTable[] = [table1, table2, table3, table4, table5, tabl
 // Everything below is invented data for the prototype. The same seed gives the same games after every reload.
 
 const HISTORY_WEEKS = 26
+const BOOKING_DAYS = 30
 
-type MockPlayer = { name: string; factions: string[]; activity: number }
+type MockPlayer = { name: string; factions: string[]; killTeam: string; race: string; activity: number }
 
 const players: MockPlayer[] = [
-  { name: 'Александр Ша', factions: ['orks'], activity: 9 },
-  { name: 'Николай', factions: ['space_marines', 'dark_angels'], activity: 9 },
-  { name: 'Тимур', factions: ['necrons'], activity: 8 },
-  { name: 'Адлер', factions: ['death_guard'], activity: 7 },
-  { name: 'Александр Ю', factions: ['space_marines'], activity: 7 },
-  { name: 'Данил Ш', factions: ['adepta_sororitas'], activity: 7 },
-  { name: 'Данил Д', factions: ['tyranids', 'genestealer_cults'], activity: 6 },
-  { name: 'Никита', factions: ['astra_militarum'], activity: 6 },
-  { name: 'Эмиль', factions: ['world_eaters', 'chaos_space_marines'], activity: 6 },
-  { name: 'Таймаз', factions: ['tau_empire'], activity: 5 },
-  { name: 'Али', factions: ['black_templars', 'space_marines'], activity: 5 },
-  { name: 'Александр О', factions: ['necrons', 'orks'], activity: 5 },
-  { name: 'Александр Ши', factions: ['aeldari', 'drukhari'], activity: 5 },
-  { name: 'Джасур', factions: ['space_wolves'], activity: 4 },
-  { name: 'Катя', factions: ['adeptus_custodes'], activity: 4 },
-  { name: 'Антон', factions: ['thousand_sons'], activity: 4 },
-  { name: 'Далер', factions: ['blood_angels'], activity: 3 },
-  { name: 'Гриша', factions: ['leagues_of_votann'], activity: 3 },
-  { name: 'Ибрагим', factions: ['chaos_knights'], activity: 2 },
-  { name: 'Эльёр', factions: ['grey_knights'], activity: 2 },
+  { name: 'Александр Ша', factions: ['orks'], killTeam: 'kt_kommandos', race: 'sc_terran', activity: 9 },
+  { name: 'Николай', factions: ['space_marines', 'dark_angels'], killTeam: 'kt_angels_of_death', race: 'sc_zerg', activity: 9 },
+  { name: 'Тимур', factions: ['necrons'], killTeam: 'kt_hierotek_circle', race: 'sc_protoss', activity: 8 },
+  { name: 'Адлер', factions: ['death_guard'], killTeam: 'kt_plague_marines', race: 'sc_terran', activity: 7 },
+  { name: 'Александр Ю', factions: ['space_marines'], killTeam: 'kt_phobos_strike_team', race: 'sc_zerg', activity: 7 },
+  { name: 'Данил Ш', factions: ['adepta_sororitas'], killTeam: 'kt_novitiates', race: 'sc_protoss', activity: 7 },
+  { name: 'Данил Д', factions: ['tyranids', 'genestealer_cults'], killTeam: 'kt_wyrmblade', race: 'sc_terran', activity: 6 },
+  { name: 'Никита', factions: ['astra_militarum'], killTeam: 'kt_kasrkin', race: 'sc_zerg', activity: 6 },
+  { name: 'Эмиль', factions: ['world_eaters', 'chaos_space_marines'], killTeam: 'kt_legionaries', race: 'sc_protoss', activity: 6 },
+  { name: 'Таймаз', factions: ['tau_empire'], killTeam: 'kt_pathfinders', race: 'sc_terran', activity: 5 },
+  { name: 'Али', factions: ['black_templars', 'space_marines'], killTeam: 'kt_scout_squad', race: 'sc_zerg', activity: 5 },
+  { name: 'Александр О', factions: ['necrons', 'orks'], killTeam: 'kt_canoptek_circle', race: 'sc_protoss', activity: 5 },
+  { name: 'Александр Ши', factions: ['aeldari', 'drukhari'], killTeam: 'kt_blades_of_khaine', race: 'sc_terran', activity: 5 },
+  { name: 'Джасур', factions: ['space_wolves'], killTeam: 'kt_wolf_scouts', race: 'sc_zerg', activity: 4 },
+  { name: 'Катя', factions: ['adeptus_custodes'], killTeam: 'kt_inquisitorial_agents', race: 'sc_protoss', activity: 4 },
+  { name: 'Антон', factions: ['thousand_sons'], killTeam: 'kt_warpcoven', race: 'sc_terran', activity: 4 },
+  { name: 'Далер', factions: ['blood_angels'], killTeam: 'kt_deathwatch', race: 'sc_zerg', activity: 3 },
+  { name: 'Гриша', factions: ['leagues_of_votann'], killTeam: 'kt_hearthkyn_salvagers', race: 'sc_protoss', activity: 3 },
+  { name: 'Ибрагим', factions: ['chaos_knights'], killTeam: 'kt_nemesis_claw', race: 'sc_terran', activity: 2 },
+  { name: 'Эльёр', factions: ['grey_knights'], killTeam: 'kt_death_korps', race: 'sc_zerg', activity: 2 },
 ]
 
+export const mockAccounts: Account[] = [
+  ...players.map(
+    ({ name, factions, killTeam, race }, index): Account => ({
+      id: index + 1,
+      name,
+      role: 'player',
+      favouriteFactions: { WH40K: factions[0]!, KillTeam: killTeam, StarCraft: race },
+      signIns: [{ method: 'telegram', login: `@demo_player_${index + 1}` }],
+    }),
+  ),
+  { id: 100, name: 'Администратор', role: 'admin', favouriteFactions: {}, signIns: [{ method: 'telegram', login: '@demo_admin' }] },
+]
+
+export const demoPlayer = mockAccounts.find((account) => account.name === 'Тимур')!
+export const demoAdmin = mockAccounts.find((account) => account.role === 'admin')!
+
 const systemWeights: [string, number][] = [
-  ['WH40K', 77],
+  ['WH40K', 73],
   ['KillTeam', 13],
-  ['AoS', 6],
-  ['HorusHeresy', 4],
+  ['StarCraft', 6],
+  ['AoS', 5],
+  ['HorusHeresy', 3],
 ]
 
 function createRandom(seed: number): () => number {
@@ -89,63 +107,84 @@ function pickTables(count: number): number[] {
   return numbers.slice(0, count)
 }
 
+function pickFaction(systemId: string, player: MockPlayer): string | null {
+  if (random() <= 0.12) return null
+  if (systemId === 'WH40K') return pickWeighted(player.factions, (id) => (id === player.factions[0] ? 3 : 1))
+  if (systemId === 'KillTeam') return player.killTeam
+  if (systemId === 'StarCraft') return player.race
+  return null
+}
+
 let nextId = 1
 
 export function createId(): number {
   return nextId++
 }
 
-function createGame(gameDate: string, tableNumber: number, freePlayers: MockPlayer[], seats: 1 | 2): Registration {
-  const systemId = pickWeighted(systemWeights, ([, weight]) => weight)[0]
-  const gamePlayers: Player[] = []
+type Format = { hosts: SideSize; opponents: SideSize }
 
-  for (let side = 1; side <= seats; side++) {
-    const player = pickWeighted(freePlayers, (item) => item.activity)
-    freePlayers.splice(freePlayers.indexOf(player), 1)
+const duel: Format = { hosts: 1, opponents: 1 }
+const teamFormats: Format[] = [
+  { hosts: 2, opponents: 2 },
+  { hosts: 1, opponents: 2 },
+  { hosts: 2, opponents: 1 },
+]
 
-    const isFactionKnown = systemId !== 'AoS' && random() > 0.12
-    gamePlayers.push({
-      name: player.name,
-      side: side as 1 | 2,
-      factionId: isFactionKnown ? pickWeighted(player.factions, (id) => (id === player.factions[0] ? 3 : 1)) : null,
-    })
-  }
-
-  const points = systemId === 'KillTeam' ? null : random() < 0.75 ? 2000 : 1000
-  return { id: createId(), gameDate, tableNumber, systemId, points, players: gamePlayers }
+function pickFormat(systemId: string, spareSeats: number): Format {
+  if (!teamSystems.includes(systemId) || spareSeats < 2 || random() > 0.12) return duel
+  return pickWeighted(teamFormats, () => 1)
 }
 
-function createGameDay(gameDate: string, gameCount: number, seekingCount = 0): Registration[] {
+function createGame(gameDate: string, tableNumber: number, freePlayers: MockPlayer[], systemId: string, format: Format, isSeeking: boolean): Registration {
+  const createSide = (side: 1 | 2, size: number): Player[] =>
+    Array.from({ length: size }, () => {
+      const player = pickWeighted(freePlayers, (item) => item.activity)
+      freePlayers.splice(freePlayers.indexOf(player), 1)
+      return { name: player.name, side, factionId: pickFaction(systemId, player), accountId: players.indexOf(player) + 1 }
+    })
+  const gamePlayers = [...createSide(1, format.hosts), ...createSide(2, isSeeking ? 0 : format.opponents)]
+
+  const points = systemId === 'KillTeam' ? null : random() < 0.75 ? 2000 : 1000
+  return { id: createId(), gameDate, tableNumber, systemId, points, opponentsNeeded: format.opponents, players: gamePlayers }
+}
+
+function createGameDay(gameDate: string, gameCount: number, seekingCount = 0, firstFormats: Format[] = []): Registration[] {
   const freePlayers = [...players]
-  return pickTables(gameCount).map((table, index) =>
-    createGame(gameDate, table, freePlayers, index < seekingCount ? 1 : 2),
-  )
+  let spareSeats = players.length - gameCount * 2
+
+  return pickTables(gameCount).map((table, index) => {
+    const planned = firstFormats[index]
+    const systemId = planned ? 'WH40K' : pickWeighted(systemWeights, ([, weight]) => weight)[0]
+    const format = planned ?? pickFormat(systemId, spareSeats)
+    spareSeats -= format.hosts + format.opponents - 2
+    return createGame(gameDate, table, freePlayers, systemId, format, index < seekingCount)
+  })
 }
 
 const today = todayInTashkent()
 
-export const upcomingDays = nextGameDays(today, 4)
+export const upcomingDays = gameDaysBetween(today, addDays(today, BOOKING_DAYS))
 
 function createHistory(): Registration[] {
-  return nextGameDays(addDays(today, -7 * HISTORY_WEEKS), 2 * HISTORY_WEEKS + 2)
-    .filter((day) => day < today)
-    .flatMap((day) => createGameDay(day, isSaturday(day) ? randomInt(4, tables.length) : randomInt(1, 4)))
+  return gameDaysBetween(addDays(today, -7 * HISTORY_WEEKS), addDays(today, -1)).flatMap((day) =>
+    createGameDay(day, isSaturday(day) ? randomInt(4, tables.length) : randomInt(1, 4)),
+  )
 }
 
 function createUpcoming(): Registration[] {
-  const plan = [
-    { games: 5, seeking: 2 },
+  const plan: { games: number; seeking: number; formats?: Format[] }[] = [
+    { games: 6, seeking: 2, formats: [duel, ...teamFormats] },
     { games: 3, seeking: 1 },
     { games: 2, seeking: 1 },
     { games: 1, seeking: 0 },
+    { games: 1, seeking: 1 },
   ]
-  return upcomingDays.flatMap((day, index) => createGameDay(day, plan[index]!.games, plan[index]!.seeking))
+  return plan.flatMap(({ games, seeking, formats }, index) => createGameDay(upcomingDays[index]!, games, seeking, formats))
 }
 
 export const history = createHistory()
 export const upcoming = createUpcoming()
 
-// Newest first. The pictures are placeholders of different proportions, like photos from real posts.
 export const news: NewsPost[] = [
   {
     id: 12,

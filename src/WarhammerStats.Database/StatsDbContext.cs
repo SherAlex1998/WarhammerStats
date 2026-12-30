@@ -41,10 +41,12 @@ public sealed class StatsDbContext : DbContext
         faction.ToTable("factions");
         faction.HasKey(row => row.Id);
         faction.Property(row => row.Id).HasColumnName("id");
+        faction.Property(row => row.SystemId).HasColumnName("system_id").IsRequired();
         faction.Property(row => row.Name).HasColumnName("name").IsRequired();
         faction.Property(row => row.Group).HasColumnName("group").IsRequired();
         faction.Property(row => row.ParentId).HasColumnName("parent_id");
         faction.Property(row => row.SortOrder).HasColumnName("sort_order");
+        faction.HasOne<GameSystemEntity>().WithMany().HasForeignKey(row => row.SystemId).OnDelete(DeleteBehavior.Restrict);
         faction.HasOne<FactionEntity>().WithMany().HasForeignKey(row => row.ParentId).OnDelete(DeleteBehavior.Restrict);
         faction.HasData(ReferenceDataSeed.Factions());
     }
@@ -182,6 +184,7 @@ public sealed class StatsDbContext : DbContext
         registration.Property(row => row.TableNumber).HasColumnName("table_number");
         registration.Property(row => row.SystemId).HasColumnName("system_id");
         registration.Property(row => row.Points).HasColumnName("points");
+        registration.Property(row => row.OpponentsNeeded).HasColumnName("opponents_needed");
 
         registration.HasOne<MessageEntity>().WithMany().HasForeignKey(row => row.MessageId).OnDelete(DeleteBehavior.Cascade);
         registration.HasOne<GameDayEntity>().WithMany().HasForeignKey(row => row.GameDate).OnDelete(DeleteBehavior.Restrict);

@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { tables, upcomingDays } from '../api/mock'
-import { describeSystem } from '../api/referenceData'
+import { describeGame } from '../api/referenceData'
 import type { ClubTable, Registration } from '../api/types'
 import { Board } from '../components/Board'
 import { BoardLegend } from '../components/BoardLegend'
 import { BookingDialog, type BookingTarget } from '../components/BookingDialog'
+import { DayPicker } from '../components/DayPicker'
 import { PlayerNames } from '../components/PlayerNames'
-import { dayAndMonth, weekday } from '../lib/dates'
 import { cancelMine, isMine, isSeekingOpponent, useRegistrations } from '../store'
 
 const filters = [
@@ -47,26 +47,14 @@ export function BookingPage() {
   return (
     <div className="page pt-8 pb-16 md:pt-12">
       <title>Запись на игру | Warhammer Tashkent</title>
-      <h1 className="text-5xl md:text-6xl">Запись на игру</h1>
 
-      <div role="group" aria-label="День игры" className="mt-6 grid grid-cols-2 gap-2 md:grid-cols-4">
-        {upcomingDays.map((item) => {
-          const freeCount = tables.length - registrations.filter((game) => game.gameDate === item).length
-          return (
-            <button
-              key={item}
-              type="button"
-              aria-pressed={item === day}
-              onClick={() => setParams({ date: item })}
-              className="choice py-3 text-left"
-            >
-              <span className="block text-sm first-letter:uppercase">{weekday(item)}</span>
-              <span className="block font-display text-3xl leading-tight font-extrabold text-ink">{dayAndMonth(item)}</span>
-              <span className="block text-sm text-accent">Свободно: {freeCount}</span>
-            </button>
-          )
-        })}
-      </div>
+      <DayPicker
+        heading={<h1 className="text-5xl md:text-6xl">Запись на игру</h1>}
+        days={upcomingDays}
+        selected={day}
+        freeTables={(item) => tables.length - registrations.filter((game) => game.gameDate === item).length}
+        onSelect={(item) => setParams({ date: item })}
+      />
 
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
         <div role="group" aria-label="Какие столы показать" className="flex flex-wrap gap-2">
@@ -132,11 +120,11 @@ type TableRowProps = {
 
 function TableRow({ table, game, onSelect }: TableRowProps) {
   return (
-    <li className="flex items-center gap-4">
-      <Board table={table} game={game} className="w-28 shrink-0 sm:w-40 lg:w-32 xl:w-40" />
+    <li className="flex items-center gap-3 min-[22.5rem]:gap-4">
+      <Board table={table} game={game} className="w-20 shrink-0 min-[22.5rem]:w-28 sm:w-40 lg:w-32 xl:w-40" />
       <div className="min-w-0 flex-1">
         <span className="sr-only">Стол {table.number}</span>
-        {game ? <GameDetails game={game} /> : <p className="text-muted">Свободен</p>}
+        {game ? <GameDetails game={game} /> : <p className="font-semibold text-free min-[22.5rem]:text-lg">Свободен</p>}
       </div>
       <TableAction table={table} game={game} onSelect={onSelect} />
     </li>
@@ -148,18 +136,17 @@ function GameDetails({ game }: { game: Registration }) {
     <>
       <PlayerNames players={game.players.filter((player) => player.side === 1)} />
       {isSeekingOpponent(game) ? (
-        <p className="text-accent">Ищет соперника</p>
+        <p className="text-accent">
+          {game.players.length > 1 ? 'Ищут' : 'Ищет'} {game.opponentsNeeded > 1 ? 'соперников' : 'соперника'}
+        </p>
       ) : (
         <PlayerNames players={game.players.filter((player) => player.side === 2)} />
       )}
-      <p className="mt-0.5 text-sm text-muted">
-        {describeSystem(game.systemId, game.points)}
-      </p>
+      <p className="mt-0.5 text-sm text-muted">{describeGame(game)}</p>
     </>
   )
 }
 
-// The same look and width for every action, so the buttons line up in a column.
 const tableButton = 'button-quiet w-26 shrink-0 px-0'
 
 function TableAction({ table: { number: tableNumber }, game, onSelect }: TableRowProps) {

@@ -9,7 +9,8 @@ public static partial class AnswerChecker
     private const int MinPoints = 100;
     private const int MaxPoints = 10000;
 
-    public static List<string> Check(string text, VoteResult vote, AliasMatcher factionMatcher)
+    public static List<string> Check(
+        string text, VoteResult vote, AliasMatcher factionMatcher, AliasMatcher otherFactionMatcher)
     {
         var flags = new List<string>();
 
@@ -21,11 +22,12 @@ public static partial class AnswerChecker
             return flags;
         }
 
-        flags.AddRange(CheckAgainstText(text, vote.Winner, factionMatcher));
+        flags.AddRange(CheckAgainstText(text, vote.Winner, factionMatcher, otherFactionMatcher));
         return flags;
     }
 
-    private static List<string> CheckAgainstText(string text, ParsedMessage answer, AliasMatcher factionMatcher)
+    private static List<string> CheckAgainstText(
+        string text, ParsedMessage answer, AliasMatcher factionMatcher, AliasMatcher otherFactionMatcher)
     {
         var flags = new List<string>();
         var registrations = answer.Registrations ?? [];
@@ -50,6 +52,7 @@ public static partial class AnswerChecker
             }
         }
         CheckMissedFactions(text, registrations, factionMatcher, flags);
+        CheckOtherGames(text, factionMatcher, otherFactionMatcher, flags);
 
         return flags;
     }
@@ -154,6 +157,18 @@ public static partial class AnswerChecker
         flags.Add($"dict_sees_more:{string.Join('|', missed)}");
     }
 
+    private static void CheckOtherGames(
+        string text, AliasMatcher factionMatcher, AliasMatcher otherFactionMatcher, List<string> flags)
+    {
+        var textWithoutNicks = Text.StripMentions(text);
+        if (factionMatcher.Match(textWithoutNicks).Count > 0) return;
+
+        var fromOtherGames = otherFactionMatcher.Match(textWithoutNicks);
+        if (fromOtherGames.Count == 0) return;
+
+        flags.Add($"faction_of_other_game:{string.Join('|', fromOtherGames)}");
+    }
+
     private static bool LooksLikeRegistration(string text)
     {
         var lowered = Lower(text);
@@ -190,18 +205,7 @@ public static partial class AnswerChecker
 
     private static bool IsPointsNumberWritten(string lowered, int points)
     {
-        var start = @"(?<!\d[.,]?)";
-
-        var asDigits = $@"{start}{points.ToString(CultureInfo.InvariantCulture)}(?!\d)";
-        if (Regex.IsMatch(lowered, asDigits)) return true;
-
-        var asGroupedDigits = $@"{start}{points / 1000}[ .]{points % 1000:000}(?!\d)";
-        if (points >= 1000 && Regex.IsMatch(lowered, asGroupedDigits)) return true;
-
-        if (points % 100 != 0) return false;
-        var thousands = (points / 1000.0).ToString("0.#", CultureInfo.InvariantCulture).Replace(".", "[.,]");
-        var asThousands = $@"{start}{thousands}\s*[кk]";
-        return Regex.IsMatch(lowered, asThousands);
+        return Regex.IsMatch(lowered, PointsText.Pattern(points));
     }
 
     private static string Lower(string text)

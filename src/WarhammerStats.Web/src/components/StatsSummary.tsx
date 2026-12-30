@@ -1,21 +1,22 @@
 import type { ReactNode } from 'react'
 import { useOutletContext } from 'react-router'
-import { findFaction, systemName } from '../api/referenceData'
+import { findFaction } from '../api/referenceData'
 import type { Registration } from '../api/types'
 import { plural, pluralWord } from '../lib/plural'
 import {
   countByGameDay,
   countFactions,
   countGamesWithFaction,
-  countSystems,
   countUniquePlayers,
+  duelsWithKnownFactions,
   frequentRivals,
   mostActivePlayers,
-  withKnownFactions,
 } from '../lib/stats'
 import { GameDayColumns } from './GameDayColumns'
 import { Matchups } from './Matchups'
 import { RankedBars } from './RankedBars'
+
+const SYSTEM_ID = 'WH40K'
 
 const LEADER_LIMIT = 3
 
@@ -24,7 +25,7 @@ function timesText(count: number): string {
 }
 
 export function StatsSummary() {
-  const games = useOutletContext<Registration[]>()
+  const games = useOutletContext<Registration[]>().filter((game) => game.systemId === SYSTEM_ID)
   const factionCounts = countFactions(games)
   // Short periods often end in a tie. A tie of many factions has no leader worth naming.
   const leaders = factionCounts.filter((item) => item.count === factionCounts[0]?.count)
@@ -33,20 +34,20 @@ export function StatsSummary() {
   const playerTotal = games.reduce((sum, game) => sum + game.players.length, 0)
   const players = countUniquePlayers(games)
   const gameDays = countByGameDay(games)
-  const matchupGames = withKnownFactions(games)
+  const matchupGames = duelsWithKnownFactions(games)
 
   if (games.length === 0) {
     return (
       <>
-        <title>Статистика | Warhammer Tashkent</title>
-        <p className="mt-10 text-muted">За этот период игр не было.</p>
+        <title>Сводка Wh40k | Warhammer Tashkent</title>
+        <p className="mt-10 text-muted">За этот период игр по Warhammer 40,000 не было.</p>
       </>
     )
   }
 
   return (
     <>
-      <title>Статистика | Warhammer Tashkent</title>
+      <title>Сводка Wh40k | Warhammer Tashkent</title>
       {leader && leaders.length <= LEADER_LIMIT && (
         <p className="mt-6 text-lg md:text-xl">
           {otherLeaders.length === 0 ? 'Самая популярная фракция периода' : 'Самые популярные фракции периода'}:{' '}
@@ -77,26 +78,19 @@ export function StatsSummary() {
 
         {matchupGames.length > 0 && (
           <div className="lg:col-span-2">
-            <Section title="Матчапы" note="Показывает, какие фракции встречались друг с другом и сколько раз.">
+            <Section title="Матчапы" note="Показывает, какие фракции встречались друг с другом и сколько раз. Только игры 1 на 1.">
               <Matchups games={matchupGames} leaderId={leader?.id} />
             </Section>
           </div>
         )}
 
         {gameDays.length > 1 && (
-          <Section title="Партии по игродням">
-            <GameDayColumns days={gameDays} />
-          </Section>
+          <div className="lg:col-span-2">
+            <Section title="Партии по игродням">
+              <GameDayColumns days={gameDays} />
+            </Section>
+          </div>
         )}
-
-        <div className={gameDays.length > 1 ? '' : 'lg:col-span-2'}>
-          <Section title="Во что играют" note="Число игр по системам.">
-            <RankedBars
-              rows={countSystems(games).map(({ id, count }) => ({ id, count, label: systemName(id) }))}
-              formatCount={(count) => plural(count, ['игра', 'игры', 'игр'])}
-            />
-          </Section>
-        </div>
 
         <Section title="Самые активные игроки">
           <table className="w-full">
@@ -119,7 +113,7 @@ export function StatsSummary() {
           </table>
         </Section>
 
-        <Section title="Чаще всего играют друг с другом">
+        <Section title="Чаще всего играют друг с другом" note="Только игры 1 на 1.">
           <table className="w-full">
             <thead className="text-left text-sm text-muted">
               <tr>

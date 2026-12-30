@@ -56,9 +56,15 @@ public static class RegistrationListText
         var details = new List<string> { $"{table}: {DescribePlayers(registration.Players)}" };
 
         if (registration.SystemName is not null) details.Add(registration.SystemName);
-        if (registration.Points is not null) details.Add($"{registration.Points} очков");
+        if (registration.Points is not null) details.Add(DescribePoints(registration));
 
         return string.Join(" · ", details);
+    }
+
+    private static string DescribePoints(Registration registration)
+    {
+        var isTeamGame = registration.Players.GroupBy(player => player.Side).Any(side => side.Count() > 1);
+        return isTeamGame ? $"{registration.Points} очков на сторону" : $"{registration.Points} очков";
     }
 
     private static string DescribePlayers(List<Player> players)

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { describeSystem, factions, systems, systemsWithFactions } from '../api/referenceData'
-import type { Player, Registration } from '../api/types'
+import { describeGame, factionsOf, systems, teamSystems } from '../api/referenceData'
+import type { Faction, Player, Registration, SideSize } from '../api/types'
 import { dayAndMonth, weekday, weekdayAccusative } from '../lib/dates'
 import { bookTable, joinGame } from '../store'
 import { FactionOptions } from './FactionOptions'
@@ -8,7 +8,6 @@ import { FactionOptions } from './FactionOptions'
 export type BookingTarget = {
   gameDate: string
   tableNumber: number
-  // Set when the player joins a game that is waiting for an opponent.
   game?: Registration
 }
 
@@ -18,38 +17,56 @@ type BookingDialogProps = {
   onBooked: (message: string) => void
 }
 
-const pointOptions = [500, 1000, 1500, 2000, 3000]
+const pointOptions = [500, 1000, 1500, 2000, 2500, 3000]
+
+const formats: { label: string; hosts: SideSize; opponents: SideSize }[] = [
+  { label: '1 на 1', hosts: 1, opponents: 1 },
+  { label: '1 на 2', hosts: 1, opponents: 2 },
+  { label: '2 на 1', hosts: 2, opponents: 1 },
+  { label: '2 на 2', hosts: 2, opponents: 2 },
+]
 
 export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps) {
   const { gameDate, tableNumber, game } = target
   const dialog = useRef<HTMLDialogElement>(null)
   const [systemId, setSystemId] = useState(game?.systemId ?? 'WH40K')
-  const [hasOpponent, setHasOpponent] = useState(true)
+  const [points, setPoints] = useState(2000)
+  const [chosenFormat, setChosenFormat] = useState(formats[0]!)
+  const [hasOpponents, setHasOpponents] = useState(true)
 
   useEffect(() => {
     dialog.current?.showModal()
   }, [])
 
-  const host = game?.players[0]
-  const hasFactions = systemsWithFactions.includes(systemId)
+  const hosts = game?.players.filter((player) => player.side === 1) ?? []
+  const factions = factionsOf(systemId)
   const hasPoints = systemId !== 'KillTeam'
+  const hasFormats = teamSystems.includes(systemId)
+  const format = hasFormats ? chosenFormat : formats[0]!
+  const isTeamGame = format.hosts > 1 || format.opponents > 1
+  const hasPartner = (game?.opponentsNeeded ?? format.hosts) === 2
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const text = (name: string) => String(form.get(name) ?? '').trim()
-    const me: Player = { name: text('name'), side: game ? 2 : 1, factionId: text('faction') || null, isMine: true }
+    const readPlayer = (id: string, side: Player['side']): Player => ({ name: text(id), side, factionId: text(`${id}Faction`) || null })
+
+    const mySide = game ? 2 : 1
+    const us: Player[] = [{ ...readPlayer('me', mySide), isMine: true }]
+    if (hasPartner) us.push(readPlayer('partner', mySide))
 
     if (game) {
-      joinGame(game.id, me)
+      joinGame(game.id, us)
     } else {
-      const opponent: Player = { name: text('opponent'), side: 2, factionId: text('opponentFaction') || null }
+      const them = hasOpponents ? opponentFields(format.opponents).map(({ id }) => readPlayer(id, 2)) : []
       bookTable({
         gameDate,
         tableNumber,
         systemId,
-        points: hasPoints ? Number(text('points')) : null,
-        players: hasOpponent ? [me, opponent] : [me],
+        points: hasPoints ? points : null,
+        opponentsNeeded: format.opponents,
+        players: [...us, ...them],
       })
     }
 
@@ -80,9 +97,9 @@ export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps)
           </button>
         </div>
 
-        {host && (
+        {game && (
           <p className="text-lg">
-            Соперник: {host.name}. {describeSystem(systemId, game?.points ?? null)}
+            {hosts.length > 1 ? 'Соперники' : 'Соперник'}: {hosts.map((player) => player.name).join(' и ')}. {describeGame(game)}
           </p>
         )}
 
@@ -99,10 +116,10 @@ export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps)
             </Field>
             {hasPoints && (
               <Field label="Очки" id="points">
-                <select id="points" name="points" defaultValue={2000} className="field">
-                  {pointOptions.map((points) => (
-                    <option key={points} value={points}>
-                      {points.toLocaleString('ru-RU')}
+                <select id="points" value={points} onChange={(event) => setPoints(Number(event.target.value))} className="field">
+                  {pointOptions.map((option) => (
+                    <option key={option} value={option}>
+                      {option.toLocaleString('ru-RU')}
                     </option>
                   ))}
                 </select>
@@ -111,20 +128,41 @@ export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps)
           </div>
         )}
 
-        <PlayerFields nameLabel="Ваше имя или ник" nameId="name" factionLabel="Ваша фракция" factionId="faction" hasFactions={hasFactions} />
+        {!game && hasFormats && (
+          <fieldset>
+            <legend className="mb-1.5 text-sm text-muted">Формат</legend>
+            <div className="grid grid-cols-4 gap-2">
+              {formats.map((item) => (
+                <Choice key={item.label} name="format" label={item.label} isChecked={item === format} onChange={() => setChosenFormat(item)} />
+              ))}
+            </div>
+            {isTeamGame && hasPoints && (
+              <p className="mt-2 text-sm text-muted">
+                {points.toLocaleString('ru-RU')} очков на сторону, {format.hosts === format.opponents ? 'по' : 'в паре по'}{' '}
+                {(points / 2).toLocaleString('ru-RU')} на игрока.
+              </p>
+            )}
+          </fieldset>
+        )}
+
+        <PlayerFields id="me" nameLabel="Ваше имя или ник" factionLabel="Ваша фракция" factions={factions} />
+        {hasPartner && <PlayerFields id="partner" nameLabel="Имя или ник напарника" factionLabel="Фракция напарника" factions={factions} />}
 
         {!game && (
           <>
             <fieldset>
-              <legend className="mb-1.5 text-sm text-muted">Соперник</legend>
+              <legend className="mb-1.5 text-sm text-muted">{format.opponents === 2 ? 'Соперники' : 'Соперник'}</legend>
               <div className="grid grid-cols-2 gap-2">
-                <OpponentOption label="Уже есть" isChecked={hasOpponent} onChange={() => setHasOpponent(true)} />
-                <OpponentOption label="Ищу соперника" isChecked={!hasOpponent} onChange={() => setHasOpponent(false)} />
+                <Choice name="opponentMode" label="Уже есть" isChecked={hasOpponents} onChange={() => setHasOpponents(true)} />
+                <Choice
+                  name="opponentMode"
+                  label={`${format.hosts === 2 ? 'Ищем' : 'Ищу'} ${format.opponents === 2 ? 'соперников' : 'соперника'}`}
+                  isChecked={!hasOpponents}
+                  onChange={() => setHasOpponents(false)}
+                />
               </div>
             </fieldset>
-            {hasOpponent && (
-              <PlayerFields nameLabel="Имя или ник соперника" nameId="opponent" factionLabel="Фракция соперника" factionId="opponentFaction" hasFactions={hasFactions} />
-            )}
+            {hasOpponents && opponentFields(format.opponents).map((fields) => <PlayerFields key={fields.id} {...fields} factions={factions} />)}
           </>
         )}
 
@@ -147,21 +185,32 @@ function Field({ label, id, children }: { label: string; id: string; children: R
   )
 }
 
-type PlayerFieldsProps = {
+type PlayerLabels = {
+  id: string
   nameLabel: string
-  nameId: string
   factionLabel: string
-  factionId: string
-  hasFactions: boolean
 }
 
-function PlayerFields({ nameLabel, nameId, factionLabel, factionId, hasFactions }: PlayerFieldsProps) {
+function opponentFields(count: SideSize): PlayerLabels[] {
+  if (count === 1) return [{ id: 'opponent', nameLabel: 'Имя или ник соперника', factionLabel: 'Фракция соперника' }]
+  return [
+    { id: 'opponent', nameLabel: 'Первый соперник', factionLabel: 'Фракция первого соперника' },
+    { id: 'secondOpponent', nameLabel: 'Второй соперник', factionLabel: 'Фракция второго соперника' },
+  ]
+}
+
+type PlayerFieldsProps = PlayerLabels & {
+  factions: Faction[]
+}
+
+function PlayerFields({ id, nameLabel, factionLabel, factions }: PlayerFieldsProps) {
+  const factionId = `${id}Faction`
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Field label={nameLabel} id={nameId}>
-        <input id={nameId} name={nameId} required maxLength={40} autoComplete="off" className="field" />
+      <Field label={nameLabel} id={id}>
+        <input id={id} name={id} required maxLength={40} autoComplete="off" className="field" />
       </Field>
-      {hasFactions && (
+      {factions.length > 0 && (
         <Field label={factionLabel} id={factionId}>
           <select id={factionId} name={factionId} defaultValue="" className="field">
             <option value="">Не выбрана</option>
@@ -173,10 +222,10 @@ function PlayerFields({ nameLabel, nameId, factionLabel, factionId, hasFactions 
   )
 }
 
-function OpponentOption({ label, isChecked, onChange }: { label: string; isChecked: boolean; onChange: () => void }) {
+function Choice({ name, label, isChecked, onChange }: { name: string; label: string; isChecked: boolean; onChange: () => void }) {
   return (
     <label className="choice flex cursor-pointer items-center justify-center px-2 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
-      <input type="radio" name="opponentMode" checked={isChecked} onChange={onChange} className="sr-only" />
+      <input type="radio" name={name} checked={isChecked} onChange={onChange} className="sr-only" />
       {label}
     </label>
   )

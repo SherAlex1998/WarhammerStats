@@ -11,9 +11,7 @@ function gamesText(count: number): string {
 }
 
 type MatchupsProps = {
-  // Only games where both factions are known.
   games: Registration[]
-  // The faction to show until the visitor chooses one.
   leaderId: string | undefined
 }
 

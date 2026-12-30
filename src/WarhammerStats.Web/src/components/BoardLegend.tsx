@@ -2,7 +2,7 @@ import { groupNames } from '../api/referenceData'
 import type { FactionGroup } from '../api/types'
 import { FactionMark } from './FactionMark'
 
-const groups: FactionGroup[] = ['Imperium', 'Chaos', 'Xenos']
+const groups: FactionGroup[] = ['Imperium', 'Chaos', 'Xenos', 'StarCraft']
 
 export function BoardLegend() {
   return (
