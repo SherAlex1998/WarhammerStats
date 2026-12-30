@@ -1,4 +1,4 @@
-# HTTPS and the domain name are the job of nginx on the server, see deploy/nginx.conf.
+# HTTPS and the domain name will be the job of nginx on the server, see deploy/nginx.conf.
 :80 {
 	root * /srv
 	encode zstd gzip

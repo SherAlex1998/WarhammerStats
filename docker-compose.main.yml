@@ -36,8 +36,9 @@ services:
     image: ghcr.io/sheralex1998/warhammer-stats-web:${IMAGE_TAG}
     restart: unless-stopped
     ports:
-      # nginx on the server owns ports 80 and 443 and passes the site here, see deploy/nginx.conf.
-      - "127.0.0.1:5270:80"
+      # The site has no domain name yet, so it opens by IP. With a domain name this becomes
+      # "127.0.0.1:5270:80" behind the nginx of the server, see deploy/nginx.conf.
+      - "5270:80"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
       interval: 5s
