@@ -23,6 +23,7 @@ jobs:
       contents: read
       packages: write
     strategy:
+      fail-fast: false
       matrix:
         include:
           - image: api
@@ -44,9 +45,17 @@ jobs:
         if: github.ref == 'refs/heads/main'
         env:
           GITHUB_TOKEN: ${{ github.token }}
+        # The first push of a new image can end with "denied" after all the layers are uploaded. The next one works.
         run: |
-          docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GITHUB_TOKEN"
-          docker push "$IMAGES-${{ matrix.image }}:$GITHUB_SHA"
+          for pause in 5 15 30 0; do
+            if docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin <<< "$GITHUB_TOKEN" &&
+               docker push "$IMAGES-${{ matrix.image }}:$GITHUB_SHA"; then
+              exit 0
+            fi
+            echo "::warning::Could not publish the image, pause $pause s"
+            sleep "$pause"
+          done
+          exit 1
 
   main:
     name: Server in Uzbekistan
