@@ -1,0 +1,52 @@
+# Additions for the server in Uzbekistan: everything except the model. See docs/deploy.md.
+# The server's .env turns this file on: COMPOSE_FILE=docker-compose.yml:docker-compose.main.yml
+#
+# Other projects share this server. The usual ports are taken, so ours differ, and the logs have a limit.
+# The images are built in GitHub, IMAGE_TAG is the commit they were built from.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  postgres:
+    ports: !override
+      - "127.0.0.1:5532:5432"
+    logging: *logging
+
+  api:
+    image: ghcr.io/sheralex1998/warhammer-stats-api:${IMAGE_TAG:?the commit the images were built from}
+    ports: !override
+      - "127.0.0.1:5280:5080"
+    logging: *logging
+
+  bot:
+    image: ghcr.io/sheralex1998/warhammer-stats-bot:${IMAGE_TAG}
+    logging: *logging
+
+  processor:
+    image: ghcr.io/sheralex1998/warhammer-stats-processor:${IMAGE_TAG}
+    environment:
+      Llama__Endpoint: ${LLAMA_ENDPOINT:?the address of the model in the private network}
+    logging: *logging
+
+  web:
+    image: ghcr.io/sheralex1998/warhammer-stats-web:${IMAGE_TAG}
+    restart: unless-stopped
+    ports:
+      # nginx on the server owns ports 80 and 443 and passes the site here, see deploy/nginx.conf.
+      - "127.0.0.1:5270:80"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 5s
+      retries: 20
+    logging: *logging
+
+  dozzle:
+    logging: *logging
+
+  # The model works on the other server. The profile keeps it from starting here.
+  llama:
+    profiles: [other-server]

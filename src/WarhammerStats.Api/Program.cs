@@ -36,6 +36,7 @@ builder.Services.AddScoped<ConfirmMessage>();
 builder.Services.AddScoped<RejectMessage>();
 builder.Services.AddScoped<RetryMessage>();
 builder.Services.AddScoped<GetUpcomingRegistrations>();
+builder.Services.AddScoped<GetFactions>();
 
 builder.Services
     .AddControllers()

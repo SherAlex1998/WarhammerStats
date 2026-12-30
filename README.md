@@ -14,6 +14,9 @@ Telegram ──► Bot ──► API ──► PostgreSQL ◄── MessageProce
 | `WarhammerStats.Api` | принимает сообщения и решения админа, применяет миграции |
 | `WarhammerStats.MessageProcessor` | разбирает сообщения; Основная логика `UseCases/ProcessNextMessage.cs` |
 | `WarhammerStats.Database` | таблицы, справочники, миграции |
+| `WarhammerStats.Web` | сайт клуба, пока прототип на тестовых данных |
+
+Решения по проекту и их причины записаны в [ADR](docs/adr/README.md), требования к сайту — в [БТ](docs/requirements.md).
 
 ## Запуск
 
@@ -29,6 +32,20 @@ docker compose up -d --build
 
 - Логи всех проектов отображаются в Dozzle: http://localhost:9999
 - API: http://127.0.0.1:5080, примеры запросов — в `src/WarhammerStats.Api/WarhammerStats.Api.http`.
+
+Как сервисы разложены по серверам и как они обновляются: [docs/deploy.md](docs/deploy.md).
+
+## Сайт
+
+React, TypeScript и Vite. Нужен Node.js 24. К API сайт пока не подключён, в `docker-compose.yml` его нет.
+
+```powershell
+cd src/WarhammerStats.Web
+npm install
+npm run dev
+```
+
+Сайт откроется на http://localhost:5173. Тестовые данные лежат в `src/api/mock.ts`.
 
 ## База
 

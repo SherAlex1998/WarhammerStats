@@ -1,0 +1,142 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/golos-text';
+@import '@fontsource-variable/sofia-sans-extra-condensed';
+
+@theme {
+  --font-sans: 'Golos Text Variable', system-ui, sans-serif;
+  --font-display: 'Sofia Sans Extra Condensed Variable', 'Arial Narrow', sans-serif;
+
+  /* Black and cream come from the club logo. */
+  --color-ground: #0a0a08;
+  --color-deep: #000000;
+  --color-raised: #211f17;
+  --color-line: #3b392c;
+  --color-ink: #f7f5dc;
+  --color-muted: #b3b097;
+  --color-accent: #ffffcb;
+  --color-accent-hover: #ffffff;
+  --color-mark: #c9c79d;
+
+  /* Checked for color blindness on the ground color. */
+  --color-imperium: #b8922c;
+  --color-chaos: #cc3a40;
+  --color-xenos: #4a7fd6;
+  /* Only for hatching: as a solid fill this gray looks like the Imperium ochre. */
+  --color-unknown: #858270;
+}
+
+:root {
+  color-scheme: dark;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 1;
+  text-wrap: balance;
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+button:not(:disabled),
+select {
+  cursor: pointer;
+}
+
+@utility page {
+  width: 100%;
+  max-width: 76rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+}
+
+@utility button-primary {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent);
+  padding-inline: 1.25rem;
+  color: var(--color-deep);
+  font-weight: 600;
+
+  &:hover {
+    background: var(--color-accent-hover);
+  }
+}
+
+@utility button-quiet {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-accent);
+  padding-inline: 1rem;
+  color: var(--color-ink);
+  font-weight: 500;
+
+  &:hover {
+    background: var(--color-raised);
+  }
+}
+
+/* One of several options. The selected one gets a cream outline. */
+@utility choice {
+  min-height: 2.75rem;
+  border: 1px solid color-mix(in srgb, var(--color-muted) 50%, transparent);
+  padding-inline: 1rem;
+  color: var(--color-muted);
+
+  &:hover {
+    border-color: var(--color-accent);
+  }
+
+  &:is([aria-pressed='true'], [aria-current='page'], :has(:checked)) {
+    border-color: var(--color-accent);
+    background: var(--color-raised);
+    color: var(--color-ink);
+  }
+}
+
+@utility hatched {
+  background: repeating-linear-gradient(135deg, var(--color-unknown) 0 1px, transparent 1px 3px);
+  outline: 1px solid var(--color-unknown);
+  outline-offset: -1px;
+}
+
+@utility field {
+  min-height: 2.75rem;
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--color-muted) 60%, transparent);
+  background: var(--color-deep);
+  padding-inline: 0.75rem;
+  font-size: 1rem;
+  color: var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

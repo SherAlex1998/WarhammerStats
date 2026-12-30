@@ -31,3 +31,6 @@ POST {{api}}/messages/1/retry
 
 ### Игры с сегодняшнего дня: принятые и ждущие проверки
 GET {{api}}/registrations/upcoming
+
+### Фракции и их стороны: Imperium, Chaos, Xenos
+GET {{api}}/factions

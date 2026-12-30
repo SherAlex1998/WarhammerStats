@@ -20,12 +20,7 @@ public sealed class ForwardMessage
 
     public async Task<bool> ExecuteAsync(Message message, CancellationToken cancellationToken)
     {
-        if (message.Chat.Id != _settings.GroupId)
-        {
-            _logger.LogInformation(
-                "Skipped message from another chat {ChatId}, topic {TopicId}", message.Chat.Id, message.MessageThreadId);
-            return false;
-        }
+        if (message.Chat.Id != _settings.GroupId) return false;
         if (!IsFromNeededTopic(message)) return false;
 
         var text = message.Text ?? message.Caption;

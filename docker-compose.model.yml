@@ -1,0 +1,18 @@
+# Additions for the server with the model. See docs/deploy.md.
+# The server's .env turns this file on: COMPOSE_FILE=docker-compose.yml:docker-compose.model.yml
+
+services:
+  llama:
+    ports:
+      # Only the address in the private network: llama-server has no password.
+      - "${LLAMA_BIND:?the address of this server in the private network}:8080:8080"
+
+  # These work on the other server. The profile keeps them from starting here.
+  postgres:
+    profiles: [other-server]
+  api:
+    profiles: [other-server]
+  bot:
+    profiles: [other-server]
+  processor:
+    profiles: [other-server]
