@@ -1,4 +1,5 @@
 import { useOutletContext, useSearchParams } from 'react-router'
+import { useReferenceData } from '../api/referenceData'
 import type { Registration } from '../api/types'
 import { searchGames } from '../lib/gameList'
 import { gamesText, GameTable, useGamePages } from './GameTable'
@@ -8,7 +9,7 @@ export function GameList() {
   const allGames = useOutletContext<Registration[]>()
   const [params, setParams] = useSearchParams()
   const query = params.get('q') ?? ''
-  const games = searchGames(allGames, query)
+  const games = searchGames(allGames, query, useReferenceData())
   const { days, page, pageCount, startOfList } = useGamePages(games)
 
   function search(text: string) {

@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { findFaction } from '../api/referenceData'
+import { useReferenceData } from '../api/referenceData'
 import type { ClubTable, FactionGroup, Registration } from '../api/types'
 
 export const groupColors: Record<FactionGroup, string> = {
@@ -49,6 +49,7 @@ export function Board({ table, game, className }: BoardProps) {
 const ZONE_WIDTH = 10
 
 function Zone({ x, players }: { x: number; players: Registration['players'] }) {
+  const { findFaction } = useReferenceData()
   if (players.length === 0) {
     return (
       <>

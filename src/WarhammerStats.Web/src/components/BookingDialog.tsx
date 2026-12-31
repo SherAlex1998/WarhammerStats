@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { describeGame, factionsOf, teamSystems } from '../api/referenceData'
+import { teamSystems, useReferenceData } from '../api/referenceData'
 import type { Player, Registration } from '../api/types'
 import { displayName } from '../auth/names'
 import { useAccount } from '../auth/session'
@@ -22,6 +22,7 @@ type BookingDialogProps = {
 
 export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps) {
   const { gameDate, tableNumber, game } = target
+  const { describeGame, factionsOf } = useReferenceData()
   const account = useAccount()!
   const [systemId, setSystemId] = useState(game?.systemId ?? 'WH40K')
   const [points, setPoints] = useState(2000)

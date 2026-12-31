@@ -1,4 +1,5 @@
 using System.Text;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using WarhammerStats.Api.Repositories;
@@ -41,13 +42,23 @@ builder.Services.AddScoped<GetSystems>();
 
 builder.Services
     .AddControllers()
-    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+    .AddJsonOptions(options => ConfigureJson(options.JsonSerializerOptions));
+
+builder.Services.ConfigureHttpJsonOptions(options => ConfigureJson(options.SerializerOptions));
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 app.MapControllers();
+app.MapOpenApi();
 
 await ApplyMigrationsAsync(app);
 await app.RunAsync();
+
+static void ConfigureJson(JsonSerializerOptions options)
+{
+    options.Converters.Add(new JsonStringEnumConverter());
+    options.NumberHandling = JsonNumberHandling.Strict;
+}
 
 static async Task ApplyMigrationsAsync(WebApplication app)
 {

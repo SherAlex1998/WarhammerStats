@@ -1,20 +1,9 @@
 import type { Role } from '../auth/roles'
 
+export type { FactionGroup, FactionResponse as Faction, SystemResponse as GameSystem } from './generated'
+
+// The types below are written by hand until their sections of the site work with the API.
 // Field names match the JSON of WarhammerStats.Api (RegistrationResponse, PlayerResponse).
-
-export type FactionGroup = 'Imperium' | 'Chaos' | 'Xenos' | 'StarCraft'
-
-export type Faction = {
-  id: string
-  systemId: string
-  name: string
-  group: FactionGroup
-}
-
-export type GameSystem = {
-  id: string
-  name: string
-}
 
 export type ClubTable = {
   number: number

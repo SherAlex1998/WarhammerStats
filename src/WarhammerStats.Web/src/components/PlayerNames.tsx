@@ -1,9 +1,10 @@
-import { findFaction } from '../api/referenceData'
+import { useReferenceData } from '../api/referenceData'
 import type { Player } from '../api/types'
 import { FactionMark } from './FactionMark'
 import { PlayerLink } from './PlayerLink'
 
 export function PlayerNames({ players }: { players: Player[] }) {
+  const { findFaction } = useReferenceData()
   return players.map((player, index) => (
     <p key={index} className="flex items-baseline gap-2">
       <FactionMark group={findFaction(player.factionId)?.group} />

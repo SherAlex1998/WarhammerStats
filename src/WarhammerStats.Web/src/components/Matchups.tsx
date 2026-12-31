@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { factions, findFaction } from '../api/referenceData'
+import { useReferenceData } from '../api/referenceData'
 import type { Registration } from '../api/types'
 import { plural } from '../lib/plural'
 import { countFactions, countOpponents } from '../lib/stats'
@@ -16,6 +16,7 @@ type MatchupsProps = {
 }
 
 export function Matchups({ games, leaderId }: MatchupsProps) {
+  const { factions, findFaction } = useReferenceData()
   const [chosenId, setChosenId] = useState<string | null>(null)
   const played = countFactions(games)
 

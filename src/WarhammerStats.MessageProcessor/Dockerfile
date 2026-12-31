@@ -1,11 +1,11 @@
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /source
 COPY Directory.Build.props .
 COPY src/WarhammerStats.Database src/WarhammerStats.Database
 COPY src/WarhammerStats.MessageProcessor src/WarhammerStats.MessageProcessor
 RUN dotnet publish src/WarhammerStats.MessageProcessor -c Release -o /app
 
-FROM mcr.microsoft.com/dotnet/runtime:9.0
+FROM mcr.microsoft.com/dotnet/runtime:10.0
 WORKDIR /app
 COPY --from=build /app .
 USER $APP_UID

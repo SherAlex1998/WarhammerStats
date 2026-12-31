@@ -1,4 +1,4 @@
-import { describeGame } from '../api/referenceData'
+import { useReferenceData } from '../api/referenceData'
 import type { Registration } from '../api/types'
 import { dayMonthYear, weekday } from '../lib/dates'
 import { type DayGames, groupByDay, splitIntoPages } from '../lib/gameList'
@@ -71,6 +71,7 @@ function TableHead({ firstColumn }: { firstColumn: 'Стол' | 'Дата' }) {
 }
 
 function GameRow({ game, isDated = false }: { game: Registration; isDated?: boolean }) {
+  const { describeGame } = useReferenceData()
   return (
     <tr className="align-baseline even:bg-raised max-md:block max-md:px-3 max-md:py-3">
       <td className={`px-3 py-2.5 tabular-nums ${isDated ? 'max-md:mb-1 max-md:block max-md:p-0 max-md:font-semibold' : 'max-md:hidden'}`}>

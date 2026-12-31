@@ -1,4 +1,4 @@
-import { findFaction, groupNames, systemName } from '../api/referenceData'
+import { groupNames, type ReferenceData } from '../api/referenceData'
 import type { Registration } from '../api/types'
 
 export type DayGames = { date: string; games: Registration[] }
@@ -7,7 +7,7 @@ function simplify(text: string): string {
   return text.toLocaleLowerCase('ru-RU').replaceAll('ё', 'е')
 }
 
-function searchText(game: Registration): string {
+function searchText(game: Registration, { findFaction, systemName }: ReferenceData): string {
   const words = game.players.flatMap((player) => {
     const faction = findFaction(player.factionId)
     return faction ? [player.name, faction.name, groupNames[faction.group]] : [player.name]
@@ -15,11 +15,11 @@ function searchText(game: Registration): string {
   return simplify([...words, game.systemId ? systemName(game.systemId) : ''].join(' '))
 }
 
-export function searchGames(games: Registration[], query: string): Registration[] {
+export function searchGames(games: Registration[], query: string, referenceData: ReferenceData): Registration[] {
   const words = simplify(query).split(/\s+/).filter(Boolean)
   if (words.length === 0) return games
   return games.filter((game) => {
-    const text = searchText(game)
+    const text = searchText(game, referenceData)
     return words.every((word) => text.includes(word))
   })
 }

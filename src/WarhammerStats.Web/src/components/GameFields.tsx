@@ -1,4 +1,4 @@
-import { systems } from '../api/referenceData'
+import { useReferenceData } from '../api/referenceData'
 import type { Faction, Player, SideSize } from '../api/types'
 import { findAccountByName } from '../auth/session'
 import { FactionOptions } from './FactionOptions'
@@ -30,6 +30,7 @@ type SelectProps<T> = {
 }
 
 export function SystemField({ value, onChange, canBeUnknown = false }: SelectProps<string>) {
+  const { systems } = useReferenceData()
   return (
     <Field label="Система" id="system">
       <select id="system" value={value ?? ''} onChange={(event) => onChange(event.target.value || null)} className="field">

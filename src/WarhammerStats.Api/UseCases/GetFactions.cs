@@ -1,4 +1,5 @@
 using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Models.Enums;
 using WarhammerStats.Api.Repositories;
 
 namespace WarhammerStats.Api.UseCases;
@@ -22,7 +23,7 @@ public sealed class GetFactions
                 Id = faction.Id,
                 SystemId = faction.SystemId,
                 Name = faction.Name,
-                Group = faction.Group,
+                Group = Enum.Parse<FactionGroup>(faction.Group),
             })
             .ToList();
     }

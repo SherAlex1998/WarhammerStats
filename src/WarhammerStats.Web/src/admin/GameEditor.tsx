@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { createId } from '../api/mock'
-import { factionsOf, teamSystems } from '../api/referenceData'
+import { teamSystems, useReferenceData } from '../api/referenceData'
 import type { Registration, SideSize } from '../api/types'
 import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
@@ -22,6 +22,7 @@ function hostFields(count: SideSize): PlayerLabels[] {
 }
 
 export function GameEditor({ game, messageText, onClose, onSave }: GameEditorProps) {
+  const { factionsOf } = useReferenceData()
   const sideOf = (side: 1 | 2) => game?.players.filter((player) => player.side === side) ?? []
   const hosts = sideOf(1)
   const opponents = sideOf(2)

@@ -13,6 +13,17 @@
 		file_server
 	}
 
+	# The API has no sign-in yet, and some of its methods are only for the bot and the administrator.
+	# So the site opens the methods it needs one by one, and all the others stay closed.
+	handle /api/* {
+		@closed not {
+			method GET
+			path /api/factions /api/systems
+		}
+		respond @closed 404
+		reverse_proxy api:5080
+	}
+
 	# The pages exist only in the browser, so every other address gets index.html.
 	handle {
 		header Cache-Control no-cache

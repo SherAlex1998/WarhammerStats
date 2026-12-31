@@ -1,6 +1,8 @@
-import { findFaction } from '../api/referenceData'
+import type { ReferenceData } from '../api/referenceData'
 
-function factionNames(ids: string): string {
+type FindFaction = ReferenceData['findFaction']
+
+function factionNames(ids: string, findFaction: FindFaction): string {
   return ids.split('|').map((id) => findFaction(id)?.name ?? id).join(', ')
 }
 
@@ -8,7 +10,7 @@ function quoted(detail: string): string {
   return detail.match(/«(.*?)»/)?.[0] ?? `«${detail}»`
 }
 
-const descriptions: Record<string, (detail: string) => string> = {
+const descriptions: Record<string, (detail: string, findFaction: FindFaction) => string> = {
   votes_disagree: () => 'Несколько попыток разбора дали разные ответы',
   invalid_json: () => 'Модель ответила неразборчиво',
   empty_but_looks_like_registration: () => 'Похоже на запись, но игры в сообщении не нашлось',
@@ -21,13 +23,13 @@ const descriptions: Record<string, (detail: string) => string> = {
   quote_not_in_text: (quote) => `Слов ${quoted(quote)} в сообщении нет`,
   unknown_alias: (quote) => `Фракции ${quoted(quote)} нет в словаре`,
   dict_conflict: (quote) => `${quoted(quote)} может быть другой фракцией`,
-  dict_sees_more: (ids) => `Пропущена фракция: ${factionNames(ids)}`,
-  faction_of_other_game: (ids) => `Фракции из другой игры: ${factionNames(ids)}`,
+  dict_sees_more: (ids, findFaction) => `Пропущена фракция: ${factionNames(ids, findFaction)}`,
+  faction_of_other_game: (ids, findFaction) => `Фракции из другой игры: ${factionNames(ids, findFaction)}`,
   several_days: () => 'Названо несколько дней',
 }
 
 // The codes come from AnswerChecker.cs and RegistrationParser.cs.
-export function describeProblem(problem: string): string {
+export function describeProblem(problem: string, findFaction: FindFaction): string {
   const [code = '', ...detail] = problem.split(':')
-  return descriptions[code]?.(detail.join(':')) ?? problem
+  return descriptions[code]?.(detail.join(':'), findFaction) ?? problem
 }

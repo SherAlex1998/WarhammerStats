@@ -1,5 +1,5 @@
 import { useOutletContext } from 'react-router'
-import { findFaction } from '../api/referenceData'
+import { useReferenceData } from '../api/referenceData'
 import type { Registration } from '../api/types'
 import { plural, pluralWord } from '../lib/plural'
 import {
@@ -26,6 +26,7 @@ function timesText(count: number): string {
 }
 
 export function StatsSummary() {
+  const { findFaction } = useReferenceData()
   const games = useOutletContext<Registration[]>().filter((game) => game.systemId === SYSTEM_ID)
   const factionCounts = countFactions(games)
   // Short periods often end in a tie. A tie of many factions has no leader worth naming.

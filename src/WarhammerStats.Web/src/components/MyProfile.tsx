@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { findFaction } from '../api/referenceData'
+import { useReferenceData } from '../api/referenceData'
 import type { Account, Registration } from '../api/types'
 import { displayName } from '../auth/names'
 import { updateAccount, useAccount } from '../auth/session'
@@ -82,6 +82,7 @@ function UpcomingGame({ game, account }: { game: Registration; account: Account 
 }
 
 function PlayedGames({ games, account }: { games: Registration[]; account: Account }) {
+  const { findFaction } = useReferenceData()
   if (games.length === 0) return <p className="text-muted">Здесь появятся ваши игры и статистика по ним.</p>
 
   const { factionId, rival } = summarizePlayer(games, account.id)

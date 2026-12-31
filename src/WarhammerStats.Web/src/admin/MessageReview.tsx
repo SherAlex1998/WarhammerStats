@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useReferenceData } from '../api/referenceData'
 import type { Registration, ReviewMessage } from '../api/types'
 import { GameDetails } from '../components/GameDetails'
 import { Toast, useToast } from '../components/Toast'
@@ -35,6 +36,7 @@ export function MessageReview() {
 }
 
 function MessageCard({ message, onDone }: { message: ReviewMessage; onDone: (text: string) => void }) {
+  const { findFaction } = useReferenceData()
   const [edited, setEdited] = useState<Registration | 'new' | null>(null)
 
   function finish(action: (message: ReviewMessage) => void, text: string) {
@@ -52,7 +54,7 @@ function MessageCard({ message, onDone }: { message: ReviewMessage; onDone: (tex
           </p>
           <p className="mt-2 text-lg wrap-anywhere whitespace-pre-line">{message.text}</p>
           <ul className="mt-3 text-accent">
-            {message.isCorrected ? <li>Исправлено вручную</li> : message.problems.map((problem) => <li key={problem}>{describeProblem(problem)}</li>)}
+            {message.isCorrected ? <li>Исправлено вручную</li> : message.problems.map((problem) => <li key={problem}>{describeProblem(problem, findFaction)}</li>)}
           </ul>
         </div>
         <div>

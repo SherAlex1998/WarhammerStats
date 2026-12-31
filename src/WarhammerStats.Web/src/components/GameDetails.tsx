@@ -1,9 +1,10 @@
-import { describeGame } from '../api/referenceData'
+import { useReferenceData } from '../api/referenceData'
 import type { Registration } from '../api/types'
 import { isSeekingOpponent } from '../store'
 import { PlayerNames } from './PlayerNames'
 
 export function GameDetails({ game }: { game: Registration }) {
+  const { describeGame } = useReferenceData()
   return (
     <>
       <PlayerNames players={game.players.filter((player) => player.side === 1)} />

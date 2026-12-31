@@ -37,7 +37,7 @@ docker compose up -d --build
 
 ## Сайт
 
-React, TypeScript и Vite. Нужен Node.js 24. К API сайт пока не подключён, в `docker-compose.yml` его нет.
+React, TypeScript и Vite. Нужен Node.js 24. Фракции и игры сайт берёт из API, остальные данные пока тестовые. Поэтому сначала запустите API, как описано выше: без него не откроются запись, статистика и профиль. В `docker-compose.yml` сайта нет.
 
 ```powershell
 cd src/WarhammerStats.Web
@@ -46,6 +46,12 @@ npm run dev
 ```
 
 Сайт откроется на http://localhost:5173. Тестовые данные лежат в `src/api/mock.ts`.
+
+Если поменялись методы или поля API, создайте типы для сайта заново при запущенном API:
+
+```powershell
+npm run api:types
+```
 
 ## База
 
