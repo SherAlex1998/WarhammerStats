@@ -1,0 +1,7 @@
+# Only for the computer of a developer: Docker Compose reads this file by itself.
+# The servers do not, because their .env lists the files in COMPOSE_FILE.
+services:
+  api:
+    environment:
+      # Turns on the test sign-in, which needs neither Telegram nor a domain name.
+      ASPNETCORE_ENVIRONMENT: Development

@@ -55,8 +55,6 @@ public sealed class RegistrationParser
             GameDate = gameDate,
             Answer = vote.Winner,
             Problems = problems,
-            Agreement = vote.Agreement,
-            Votes = vote.Votes,
             Calls = modelAnswers.Select(modelAnswer => modelAnswer.Call).ToList(),
         };
     }
@@ -69,15 +67,14 @@ public sealed class RegistrationParser
 
     private static bool HasRegistrations(ParsedMessage? answer)
     {
-        if (answer is null) return false;
-        return answer.ToRegistrations().Count > 0;
+        return answer?.Registrations is { Count: > 0 };
     }
 
     private static ProcessingStatus ChooseStatus(ParsedMessage? answer, List<string> problems)
     {
         if (answer is null) return ProcessingStatus.Failed;
         if (problems.Count > 0) return ProcessingStatus.NeedsReview;
-        if (answer.ToRegistrations().Count == 0) return ProcessingStatus.NotRegistration;
+        if (!HasRegistrations(answer)) return ProcessingStatus.NotRegistration;
         return ProcessingStatus.Processed;
     }
 }

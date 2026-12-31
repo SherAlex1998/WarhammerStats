@@ -15,6 +15,8 @@ public sealed class StatsDbContext : DbContext
     public DbSet<GameWeekdayEntity> GameWeekdays { get; set; } = null!;
     public DbSet<WeekdayAliasEntity> WeekdayAliases { get; set; } = null!;
     public DbSet<MessageStatusEntity> MessageStatuses { get; set; } = null!;
+    public DbSet<AccountEntity> Accounts { get; set; } = null!;
+    public DbSet<SignInEntity> SignIns { get; set; } = null!;
     public DbSet<MessageEntity> Messages { get; set; } = null!;
     public DbSet<GameDayEntity> GameDays { get; set; } = null!;
     public DbSet<ClubTableEntity> ClubTables { get; set; } = null!;
@@ -30,6 +32,8 @@ public sealed class StatsDbContext : DbContext
         ConfigureGameWeekdays(modelBuilder);
         ConfigureWeekdayAliases(modelBuilder);
         ConfigureMessageStatuses(modelBuilder);
+        ConfigureAccounts(modelBuilder);
+        ConfigureSignIns(modelBuilder);
         ConfigureMessages(modelBuilder);
         ConfigureGameDays(modelBuilder);
         ConfigureClubTables(modelBuilder);
@@ -134,6 +138,36 @@ public sealed class StatsDbContext : DbContext
         status.Property(row => row.Name).HasColumnName("name").IsRequired();
         status.Property(row => row.Description).HasColumnName("description").IsRequired();
         status.HasData(ReferenceDataSeed.MessageStatuses());
+    }
+
+    private static void ConfigureAccounts(ModelBuilder modelBuilder)
+    {
+        var account = modelBuilder.Entity<AccountEntity>();
+        account.ToTable("accounts");
+        account.HasKey(row => row.Id);
+        account.Property(row => row.Id).HasColumnName("id");
+        account.Property(row => row.Name).HasColumnName("name").IsRequired();
+        account.Property(row => row.NameKey).HasColumnName("name_key").IsRequired();
+        account.Property(row => row.ShowsNick).HasColumnName("shows_nick");
+        account.Property(row => row.Role).HasColumnName("role").HasConversion<string>().IsRequired();
+        account.Property(row => row.CreatedAt).HasColumnName("created_at").HasDefaultValueSql("now()");
+
+        account.HasIndex(row => row.NameKey).IsUnique();
+    }
+
+    private static void ConfigureSignIns(ModelBuilder modelBuilder)
+    {
+        var signIn = modelBuilder.Entity<SignInEntity>();
+        signIn.ToTable("sign_ins");
+        signIn.HasKey(row => row.Id);
+        signIn.Property(row => row.Id).HasColumnName("id");
+        signIn.Property(row => row.AccountId).HasColumnName("account_id");
+        signIn.Property(row => row.Method).HasColumnName("method").IsRequired();
+        signIn.Property(row => row.ExternalId).HasColumnName("external_id").IsRequired();
+        signIn.Property(row => row.Nick).HasColumnName("nick");
+
+        signIn.HasOne<AccountEntity>().WithMany().HasForeignKey(row => row.AccountId).OnDelete(DeleteBehavior.Cascade);
+        signIn.HasIndex(row => new { row.Method, row.ExternalId }).IsUnique();
     }
 
     private static void ConfigureMessages(ModelBuilder modelBuilder)

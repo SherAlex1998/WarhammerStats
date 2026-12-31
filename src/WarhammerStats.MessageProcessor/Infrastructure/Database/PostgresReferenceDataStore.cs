@@ -39,8 +39,6 @@ public sealed class PostgresReferenceDataStore : IReferenceDataStore
             Id = row.Id,
             SystemId = row.SystemId,
             Name = row.Name,
-            Group = row.Group,
-            Parent = row.ParentId,
             Aliases = aliases.Where(alias => alias.FactionId == row.Id).Select(alias => alias.Alias).ToList(),
         };
     }

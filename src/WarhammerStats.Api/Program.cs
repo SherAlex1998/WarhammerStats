@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.FileProviders;
 using WarhammerStats.Api;
+using WarhammerStats.Api.Auth;
 using WarhammerStats.Api.Repositories;
 using WarhammerStats.Api.Services;
 using WarhammerStats.Api.UseCases;
@@ -30,9 +31,11 @@ builder.Services.AddScoped<RegistrationRepository>();
 builder.Services.AddScoped<ReferenceDataRepository>();
 builder.Services.AddScoped<GameDayRepository>();
 builder.Services.AddScoped<ClubTableRepository>();
+builder.Services.AddScoped<AccountRepository>();
 
 builder.Services.AddScoped<RegistrationResponseBuilder>();
 builder.Services.AddScoped<MessageResponseBuilder>();
+builder.Services.AddScoped<AccountResponseBuilder>();
 
 builder.Services.AddScoped<ReceiveMessage>();
 builder.Services.AddScoped<GetMessageList>();
@@ -46,8 +49,17 @@ builder.Services.AddScoped<GetSystems>();
 builder.Services.AddScoped<GetGameDays>();
 builder.Services.AddScoped<GetTables>();
 builder.Services.AddScoped<AddMissingGameDays>();
+builder.Services.AddScoped<CompleteSignIn>();
+builder.Services.AddScoped<RegisterAccount>();
+builder.Services.AddScoped<GetAccount>();
+builder.Services.AddScoped<GetAccounts>();
+builder.Services.AddScoped<GetPlayer>();
+builder.Services.AddScoped<UpdateProfile>();
+builder.Services.AddScoped<ChangeRole>();
 
 builder.Services.AddHostedService<GameDayWorker>();
+
+builder.AddAuth();
 
 builder.Services
     .AddControllers()
@@ -57,12 +69,15 @@ builder.Services.ConfigureHttpJsonOptions(options => ConfigureJson(options.Seria
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+app.UseForwardedHeaders();
 app.UseStaticFiles(new StaticFileOptions
 {
     FileProvider = new PhysicalFileProvider(TableImages.Folder),
     RequestPath = TableImages.UrlPath,
     OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable",
 });
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapControllers();
 app.MapOpenApi();
 

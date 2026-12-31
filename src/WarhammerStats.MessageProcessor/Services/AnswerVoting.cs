@@ -23,7 +23,7 @@ public static class AnswerVoting
     private static string VoteKey(ParsedMessage? answer)
     {
         if (answer is null) return "<invalid>";
-        return RegistrationKey.Build(answer.ToRegistrations());
+        return RegistrationKey.Build(answer.Registrations ?? []);
     }
 }
 

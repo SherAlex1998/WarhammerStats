@@ -3,7 +3,7 @@ import paintingImage from '../assets/news/painting.svg'
 import terrainImage from '../assets/news/terrain.svg'
 import tournamentImage from '../assets/news/tournament.svg'
 import { teamSystems } from './referenceData'
-import type { Account, NewsPost, Player, Registration, ReviewMessage, SideSize } from './types'
+import type { NewsPost, Player, Registration, ReviewMessage, SideSize } from './types'
 
 const tableNumbers = [1, 2, 3, 4, 5, 6, 7, 8]
 
@@ -35,32 +35,6 @@ const players: MockPlayer[] = [
   { name: 'Ибрагим', factions: ['chaos_knights'], killTeam: 'kt_nemesis_claw', race: 'sc_terran', activity: 2 },
   { name: 'Эльёр', factions: ['grey_knights'], killTeam: 'kt_death_korps', race: 'sc_zerg', activity: 2 },
 ]
-
-export const mockAccounts: Account[] = [
-  ...players.map(({ name }, index): Account => {
-    const [firstName = '', lastName = ''] = name.split(' ')
-    const hasNick = name !== 'Гриша'
-    return {
-      id: index + 1,
-      firstName,
-      lastName,
-      showsNick: hasNick && index % 2 === 0,
-      role: 'user',
-      signIns: [{ method: 'telegram', externalId: `demo-${index + 1}`, nick: hasNick ? `@demo_player_${index + 1}` : null }],
-    }
-  }),
-  {
-    id: 100,
-    firstName: 'Администратор',
-    lastName: '',
-    showsNick: false,
-    role: 'admin',
-    signIns: [{ method: 'telegram', externalId: 'demo-admin', nick: '@demo_admin' }],
-  },
-]
-
-export const demoPlayer = mockAccounts.find((account) => account.firstName === 'Тимур')!
-export const demoAdmin = mockAccounts.find((account) => account.role === 'admin')!
 
 const systemWeights: [string, number][] = [
   ['WH40K', 73],
@@ -138,7 +112,7 @@ function createGame(gameDate: string, tableNumber: number, freePlayers: MockPlay
     Array.from({ length: size }, () => {
       const player = pickWeighted(freePlayers, (item) => item.activity)
       freePlayers.splice(freePlayers.indexOf(player), 1)
-      return { name: player.name, side, factionId: pickFaction(systemId, player), accountId: players.indexOf(player) + 1 }
+      return { name: player.name, side, factionId: pickFaction(systemId, player) }
     })
   const gamePlayers = [...createSide(1, format.hosts), ...createSide(2, isSeeking ? 0 : format.opponents)]
 
@@ -184,7 +158,7 @@ export const history = createHistory()
 export const upcoming = createUpcoming()
 
 function mockPlayer(name: string, side: 1 | 2, factionId: string | null = null): Player {
-  return { name, side, factionId, accountId: players.findIndex((player) => player.name === name) + 1 }
+  return { name, side, factionId }
 }
 
 function createReviewMessages(): ReviewMessage[] {

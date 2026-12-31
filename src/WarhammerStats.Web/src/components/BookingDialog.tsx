@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { teamSystems, useReferenceData } from '../api/referenceData'
 import type { Player, Registration } from '../api/types'
-import { displayName } from '../auth/names'
 import { useAccount } from '../auth/session'
 import { dayAndMonth, weekday, weekdayAccusative } from '../lib/dates'
 import { bookTable, joinGame } from '../store'
@@ -40,7 +39,7 @@ export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps)
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const mySide = game ? 2 : 1
-    const us: Player[] = [{ ...readPlayer(form, 'me', mySide), name: displayName(account), accountId: account.id }]
+    const us: Player[] = [{ ...readPlayer(form, 'me', mySide), name: account.name, accountId: account.id }]
     if (hasPartner) us.push(readPlayer(form, 'partner', mySide))
 
     if (game) {
@@ -86,7 +85,7 @@ export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps)
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <p className="mb-1.5 text-sm text-muted">Игрок</p>
-            <p className="flex min-h-11 items-center font-medium wrap-anywhere">{displayName(account)}</p>
+            <p className="flex min-h-11 items-center font-medium wrap-anywhere">{account.name}</p>
           </div>
           <FactionField id="me" label="Ваша фракция" factions={factions} />
         </div>

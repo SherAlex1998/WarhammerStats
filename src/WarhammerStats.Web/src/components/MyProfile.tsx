@@ -2,8 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { useReferenceData } from '../api/referenceData'
 import type { Account, Registration } from '../api/types'
-import { displayName } from '../auth/names'
-import { updateAccount, useAccount } from '../auth/session'
+import { updateProfile, useAccount } from '../auth/session'
 import { dayAndMonth, weekday } from '../lib/dates'
 import { plural } from '../lib/plural'
 import { summarizePlayer } from '../lib/stats'
@@ -23,7 +22,7 @@ export function MyProfile() {
 
   return (
     <div className="mt-10 grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-      <title>{`${displayName(account)} | Warhammer Tashkent`}</title>
+      <title>{`${account.name} | Warhammer Tashkent`}</title>
       <div className="grid content-start gap-y-12">
         <Section title="Ближайшие игры">
           {upcoming.length > 0 ? (
@@ -116,10 +115,9 @@ function ProfileSettings({ account }: { account: Account }) {
       <ProfileForm
         profile={account}
         signIns={account.signIns}
-        accountId={account.id}
         submitLabel="Сохранить"
-        onSubmit={(profile) => {
-          updateAccount(account.id, profile)
+        onSubmit={async (profile) => {
+          await updateProfile(profile)
           setIsSaved(true)
         }}
       />

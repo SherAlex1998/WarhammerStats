@@ -46,7 +46,7 @@ ssh -N -L 9999:127.0.0.1:9999 root@<IP сервера в Узбекистане>
 
 **Сначала безопасность.** Репозиторий открытый, а runner работает на наших серверах. В Settings → Actions → General для запусков из чужих pull request выбрать «Require approval for all external contributors» и не одобрять их, не прочитав изменения. Иначе чужой код может выполниться на сервере.
 
-Секреты и переменные в Settings → Secrets and variables → Actions остаются как есть, новых не нужно.
+Секреты и переменные лежат в Settings → Secrets and variables → Actions. Для входа через Telegram понадобятся новые, они описаны в разделе [«Когда появится домен»](#когда-появится-домен). Без них деплой пройдёт, но войти на сайт будет нельзя.
 
 ## Подготовка
 
@@ -169,3 +169,29 @@ sudo certbot --nginx -d example.uz
 ```
 
 Certbot сам допишет HTTPS и будет обновлять сертификат.
+
+4. Включить вход через Telegram. В @BotFather открыть бота клуба, раздел Login Widget, и добавить два адреса:
+
+```
+https://example.uz
+https://example.uz/api/sign-in/telegram/callback
+```
+
+Там же взять Client ID и Client Secret.
+
+5. Добавить в GitHub, в Settings → Secrets and variables → Actions:
+
+| Имя | Где | Что |
+|---|---|---|
+| `TELEGRAM_LOGIN_CLIENT_SECRET` | Secrets | Client Secret из @BotFather |
+| `TELEGRAM_LOGIN_CLIENT_ID` | Variables | Client ID из @BotFather |
+
+6. Запустить деплой и зарегистрироваться на сайте.
+
+7. Выдать себе роль администратора в базе, подставив своё имя на сайте:
+
+```bash
+docker compose exec postgres psql -U warhammer -d warhammer_stats -c "UPDATE accounts SET role = 'Admin' WHERE name = 'Имя'"
+```
+
+После обновления страницы в меню появится «Административная панель». Остальных администраторов назначают в ней.

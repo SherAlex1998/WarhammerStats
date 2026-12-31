@@ -8,6 +8,6 @@ RUN dotnet publish src/WarhammerStats.Api -c Release -o /app
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app .
-RUN chown -R $APP_UID Images
+RUN mkdir -p /home/app/.aspnet/DataProtection-Keys && chown -R $APP_UID Images /home/app/.aspnet
 USER $APP_UID
 ENTRYPOINT ["dotnet", "WarhammerStats.Api.dll"]

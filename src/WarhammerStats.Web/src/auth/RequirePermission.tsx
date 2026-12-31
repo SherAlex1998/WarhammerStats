@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
+import type { Permission } from '../api/types'
 import { NoAccess } from '../components/NoAccess'
-import { can, type Permission } from './roles'
+import { can } from './roles'
 import { useAccount } from './session'
 
 export function RequirePermission({ permission }: { permission?: Permission }) {

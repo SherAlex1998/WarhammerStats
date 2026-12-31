@@ -18,6 +18,10 @@ services:
 
   api:
     image: ghcr.io/sheralex1998/warhammer-stats-api:${IMAGE_TAG:?the commit the images were built from}
+    environment:
+      # Without these two the site works, but nobody can sign in. See "Когда появится домен" in docs/deploy.md.
+      SignIn__Telegram__ClientId: ${TELEGRAM_LOGIN_CLIENT_ID:-}
+      SignIn__Telegram__ClientSecret: ${TELEGRAM_LOGIN_CLIENT_SECRET:-}
     ports: !override
       - "127.0.0.1:5280:5080"
     logging: *logging

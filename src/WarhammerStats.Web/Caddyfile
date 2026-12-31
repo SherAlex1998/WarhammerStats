@@ -1,4 +1,11 @@
 # HTTPS and the domain name will be the job of nginx on the server, see deploy/nginx.conf.
+# nginx tells whether the visitor came by HTTPS, and the API needs to know it for the sign-in.
+{
+	servers {
+		trusted_proxies static private_ranges
+	}
+}
+
 :80 {
 	root * /srv
 	encode zstd gzip
@@ -13,15 +20,27 @@
 		file_server
 	}
 
-	# The API has no sign-in yet, and some of its methods are only for the bot and the administrator.
+	# Some methods of the API are only for the bot, and they do not check who calls them.
 	# So the site opens the methods it needs one by one, and all the others stay closed.
 	handle /api/* {
-		@closed not {
+		@read {
 			method GET
 			path /api/factions /api/systems /api/game-days /api/tables /api/images/*
+			path /api/account /api/accounts /api/players/*
+			path /api/sign-in/methods /api/sign-in/newcomer /api/sign-in/complete
+			path /api/sign-in/telegram /api/sign-in/telegram/callback
 		}
-		respond @closed 404
-		reverse_proxy api:5080
+		@write {
+			method POST PUT
+			path /api/account /api/accounts/* /api/sign-out
+		}
+		handle @read {
+			reverse_proxy api:5080
+		}
+		handle @write {
+			reverse_proxy api:5080
+		}
+		respond 404
 	}
 
 	# The pages exist only in the browser, so every other address gets index.html.

@@ -27,11 +27,10 @@ if (string.IsNullOrEmpty(apiEndpoint))
     throw new InvalidOperationException("API address is not set: Api:Endpoint");
 }
 
-var telegramOptions = new TelegramBotClientOptions(telegramSettings.BotToken, telegramSettings.ServerUrl);
 using var statsApi = new StatsApiClient(apiEndpoint);
 
 builder.Services.AddSingleton(telegramSettings);
-builder.Services.AddSingleton<ITelegramBotClient>(new TelegramBotClient(telegramOptions));
+builder.Services.AddSingleton<ITelegramBotClient>(new TelegramBotClient(telegramSettings.BotToken));
 builder.Services.AddSingleton(statsApi);
 
 builder.Services.AddSingleton<ForwardMessage>();

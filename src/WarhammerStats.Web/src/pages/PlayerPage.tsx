@@ -1,18 +1,33 @@
+import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
+import { ApiError, getJson } from '../api/client'
+import type { PlayerProfile } from '../api/types'
 import { describeSignIn } from '../auth/methods'
-import { displayName } from '../auth/names'
-import { useAccounts } from '../auth/session'
 import { DatedGameTable, gamesText, useGamePages } from '../components/GameTable'
 import { Pager } from '../components/Pager'
 import { isPlaying, useHistory } from '../store'
 
+function playerQuery(id: string) {
+  return queryOptions({
+    queryKey: ['player', id],
+    queryFn: async () => {
+      try {
+        return await getJson<PlayerProfile>(`/api/players/${id}`)
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null
+        throw error
+      }
+    },
+  })
+}
+
 export function PlayerPage() {
-  const id = Number(useParams().id)
-  const account = useAccounts().find((item) => item.id === id)
-  const games = useHistory().filter((game) => account && isPlaying(game, account))
+  const { id = '' } = useParams()
+  const { data: player } = useSuspenseQuery(playerQuery(id))
+  const games = useHistory().filter((game) => player && isPlaying(game, player))
   const { days, page, pageCount, startOfList } = useGamePages(games)
 
-  if (!account) {
+  if (!player) {
     return (
       <div className="page py-16">
         <h1 className="text-5xl">Такого игрока нет</h1>
@@ -20,8 +35,8 @@ export function PlayerPage() {
     )
   }
 
-  const name = displayName(account)
-  const nicks = account.showsNick ? account.signIns.filter((signIn) => signIn.nick) : []
+  const { name } = player
+  const nicks = player.signIns.filter((signIn) => signIn.nick)
 
   return (
     <div className="page pt-8 pb-16 md:pt-12">

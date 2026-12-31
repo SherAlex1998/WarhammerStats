@@ -1,10 +1,15 @@
-import type { Role } from '../auth/roles'
-
 export type {
+  AccountResponse as Account,
+  AccountRole as Role,
   ClubTableResponse as ClubTable,
   FactionGroup,
   FactionResponse as Faction,
   GameDayResponse as GameDay,
+  NewcomerResponse as Newcomer,
+  Permission,
+  PlayerProfileResponse as PlayerProfile,
+  ProfileRequest as Profile,
+  SignInResponse as SignIn,
   SystemResponse as GameSystem,
 } from './generated'
 
@@ -19,22 +24,6 @@ export type Player = {
   factionId: string | null
   // Absent when the name was typed by hand and belongs to nobody on the site.
   accountId?: number
-}
-
-export type SignIn = {
-  method: string
-  // Never changes, unlike the nick.
-  externalId: string
-  nick: string | null
-}
-
-export type Account = {
-  id: number
-  firstName: string
-  lastName: string
-  showsNick: boolean
-  role: Role
-  signIns: SignIn[]
 }
 
 export type Registration = {

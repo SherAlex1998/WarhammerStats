@@ -39,6 +39,12 @@ docker compose up -d --build
 
 React, TypeScript и Vite. Нужен Node.js 24. Фракции, игры, столы и игродни сайт берёт из API, остальные данные пока тестовые. Поэтому сначала запустите API, как описано выше: без него страницы не откроются. В `docker-compose.yml` сайта нет.
 
+На своём компьютере Telegram для входа не нужен: на странице входа есть тестовый игрок и новый человек. Их включает `docker-compose.override.yml`, на серверах он не используется. Роль администратора выдаётся в базе:
+
+```powershell
+docker compose exec postgres psql -U warhammer -d warhammer_stats -c "UPDATE accounts SET role = 'Admin' WHERE id = 1"
+```
+
 ```powershell
 cd src/WarhammerStats.Web
 npm install
@@ -51,6 +57,14 @@ npm run dev
 
 ```powershell
 npm run api:types
+```
+
+## Тесты
+
+Проверяют вход, права и скрытые ники. Нужен запущенный Docker: тесты сами поднимают временную базу.
+
+```powershell
+dotnet test --project tests/WarhammerStats.Api.Tests
 ```
 
 ## База

@@ -166,7 +166,7 @@ function TableAction({ table: { number: tableNumber }, game, isBookingOpen, onSe
           Сыграть
         </button>
       )}
-      {(isMine || can(account, 'cancelAnyGame')) && (
+      {(isMine || can(account, 'CancelAnyGame')) && (
         <button
           type="button"
           onClick={() => (isMine ? leaveGame(game, account) : cancelGame(game))}

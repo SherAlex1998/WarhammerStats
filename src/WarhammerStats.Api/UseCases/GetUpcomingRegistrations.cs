@@ -29,7 +29,6 @@ public sealed class GetUpcomingRegistrations
 
         return new UpcomingRegistrationsResponse
         {
-            FromDate = today,
             Accepted = await ToResponsesAsync(accepted, cancellationToken),
             NeedsReview = await ToResponsesAsync(needsReview, cancellationToken),
         };

@@ -1,6 +1,5 @@
 import { useReferenceData } from '../api/referenceData'
 import type { Faction, Player, SideSize } from '../api/types'
-import { findAccountByName } from '../auth/session'
 import { FactionOptions } from './FactionOptions'
 import { Field } from './Field'
 
@@ -19,7 +18,7 @@ export const formats: Format[] = [
 
 export function readPlayer(form: FormData, id: string, side: Player['side']): Player {
   const text = (name: string) => String(form.get(name) ?? '').trim()
-  return { name: text(id), side, factionId: text(`${id}Faction`) || null, accountId: findAccountByName(text(id))?.id }
+  return { name: text(id), side, factionId: text(`${id}Faction`) || null }
 }
 
 type SelectProps<T> = {

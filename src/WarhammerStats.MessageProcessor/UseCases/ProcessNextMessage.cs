@@ -86,7 +86,7 @@ public sealed class ProcessNextMessage
 
     private void LogResult(long messageId, ProcessingResult result)
     {
-        var gameCount = result.GetRegistrations().Count;
+        var gameCount = result.Answer?.Registrations?.Count ?? 0;
         var problems = result.Problems.Count == 0 ? "none" : string.Join("; ", result.Problems);
         _logger.LogInformation(
             "Message {Id}: {Status}, games: {GameCount}, problems: {Problems}", messageId, result.Status, gameCount, problems);

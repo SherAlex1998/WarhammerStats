@@ -153,8 +153,6 @@ public sealed class PostgresMessageStore : IMessageStore
             Message = new IncomingMessage
             {
                 Text = row.Text,
-                TelegramMessageId = row.TelegramMessageId,
-                AuthorUsername = row.AuthorUsername,
                 SentAt = row.SentAt ?? row.ReceivedAt,
             },
         };

@@ -4,6 +4,21 @@ export type ClientOptions = {
     baseUrl: 'http://127.0.0.1:5080/' | (string & {});
 };
 
+export type AccountResponse = {
+    id: number;
+    name: string;
+    showsNick: boolean;
+    role: AccountRole;
+    permissions: Array<Permission>;
+    signIns: Array<SignInResponse>;
+};
+
+export type AccountRole = 'User' | 'Admin';
+
+export type ChangeRoleRequest = {
+    role: AccountRole;
+};
+
 export type ClubTableResponse = {
     number: number;
     imageUrl: null | string;
@@ -44,6 +59,11 @@ export type MessageResponse = {
 
 export type MessageStatus = 'Received' | 'Processing' | 'Processed' | 'NeedsReview' | 'NotRegistration' | 'Failed' | 'Confirmed' | 'Rejected';
 
+export type NewcomerResponse = {
+    name: string;
+    signIn: SignInResponse;
+};
+
 export type PaginatedResponseOfMessageResponse = {
     items: Array<MessageResponse>;
     page: number;
@@ -52,12 +72,25 @@ export type PaginatedResponseOfMessageResponse = {
     totalPages: number;
 };
 
+export type Permission = 'Book' | 'CancelAnyGame' | 'ReviewMessages' | 'ManageGameDays' | 'ManageTables' | 'ManageRoles';
+
+export type PlayerProfileResponse = {
+    id: number;
+    name: string;
+    signIns: Array<SignInResponse>;
+};
+
 export type PlayerResponse = {
     name: string;
     side?: null | number;
     factionId?: null | string;
     factionName?: null | string;
     factionQuote?: null | string;
+};
+
+export type ProfileRequest = {
+    name: string;
+    showsNick: boolean;
 };
 
 export type ReceiveMessageRequest = {
@@ -91,15 +124,99 @@ export type ReviewMessageResponse = {
     status: MessageStatus;
 };
 
+export type SignInResponse = {
+    method: string;
+    nick: null | string;
+};
+
 export type SystemResponse = {
     id: string;
     name: string;
 };
 
 export type UpcomingRegistrationsResponse = {
-    fromDate: string;
     accepted: Array<RegistrationResponse>;
     needsReview: Array<RegistrationResponse>;
+};
+
+export type GetApiAccountData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/account';
+};
+
+export type GetApiAccountResponses = {
+    /**
+     * OK
+     */
+    200: AccountResponse;
+};
+
+export type GetApiAccountResponse = GetApiAccountResponses[keyof GetApiAccountResponses];
+
+export type PostApiAccountData = {
+    body: ProfileRequest;
+    path?: never;
+    query?: never;
+    url: '/api/account';
+};
+
+export type PostApiAccountResponses = {
+    /**
+     * OK
+     */
+    200: AccountResponse;
+};
+
+export type PostApiAccountResponse = PostApiAccountResponses[keyof PostApiAccountResponses];
+
+export type PutApiAccountData = {
+    body: ProfileRequest;
+    path?: never;
+    query?: never;
+    url: '/api/account';
+};
+
+export type PutApiAccountResponses = {
+    /**
+     * OK
+     */
+    200: AccountResponse;
+};
+
+export type PutApiAccountResponse = PutApiAccountResponses[keyof PutApiAccountResponses];
+
+export type GetApiAccountsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/accounts';
+};
+
+export type GetApiAccountsResponses = {
+    /**
+     * OK
+     */
+    200: Array<AccountResponse>;
+};
+
+export type GetApiAccountsResponse = GetApiAccountsResponses[keyof GetApiAccountsResponses];
+
+export type PutApiAccountsByIdRoleData = {
+    body: ChangeRoleRequest;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/accounts/{id}/role';
+};
+
+export type PutApiAccountsByIdRoleResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
 };
 
 export type GetApiFactionsData = {
@@ -242,6 +359,24 @@ export type PostApiMessagesByIdRetryResponses = {
 
 export type PostApiMessagesByIdRetryResponse = PostApiMessagesByIdRetryResponses[keyof PostApiMessagesByIdRetryResponses];
 
+export type GetApiPlayersByIdData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/players/{id}';
+};
+
+export type GetApiPlayersByIdResponses = {
+    /**
+     * OK
+     */
+    200: PlayerProfileResponse;
+};
+
+export type GetApiPlayersByIdResponse = GetApiPlayersByIdResponses[keyof GetApiPlayersByIdResponses];
+
 export type GetApiRegistrationsUpcomingData = {
     body?: never;
     path?: never;
@@ -257,6 +392,102 @@ export type GetApiRegistrationsUpcomingResponses = {
 };
 
 export type GetApiRegistrationsUpcomingResponse = GetApiRegistrationsUpcomingResponses[keyof GetApiRegistrationsUpcomingResponses];
+
+export type GetApiSignInMethodsData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/sign-in/methods';
+};
+
+export type GetApiSignInMethodsResponses = {
+    /**
+     * OK
+     */
+    200: Array<string>;
+};
+
+export type GetApiSignInMethodsResponse = GetApiSignInMethodsResponses[keyof GetApiSignInMethodsResponses];
+
+export type GetApiSignInTelegramData = {
+    body?: never;
+    path?: never;
+    query?: {
+        next?: string;
+    };
+    url: '/api/sign-in/telegram';
+};
+
+export type GetApiSignInTelegramResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetApiSignInTestByUserData = {
+    body?: never;
+    path: {
+        user: string;
+    };
+    query?: {
+        next?: string;
+    };
+    url: '/api/sign-in/test/{user}';
+};
+
+export type GetApiSignInTestByUserResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetApiSignInCompleteData = {
+    body?: never;
+    path?: never;
+    query?: {
+        next?: string;
+    };
+    url: '/api/sign-in/complete';
+};
+
+export type GetApiSignInCompleteResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type GetApiSignInNewcomerData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/sign-in/newcomer';
+};
+
+export type GetApiSignInNewcomerResponses = {
+    /**
+     * OK
+     */
+    200: NewcomerResponse;
+};
+
+export type GetApiSignInNewcomerResponse = GetApiSignInNewcomerResponses[keyof GetApiSignInNewcomerResponses];
+
+export type PostApiSignOutData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/sign-out';
+};
+
+export type PostApiSignOutResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
 
 export type GetApiSystemsData = {
     body?: never;

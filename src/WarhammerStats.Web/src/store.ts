@@ -3,8 +3,6 @@ import { gameDaysQuery, tablesQuery } from './api/club'
 import { createId, history, upcoming } from './api/mock'
 import { queryClient } from './api/queryClient'
 import type { Account, ClubTable, GameDay, Player, Registration } from './api/types'
-import { displayName } from './auth/names'
-import { useAccounts } from './auth/session'
 import { createStore } from './lib/createStore'
 import { addDays, todayInTashkent } from './lib/dates'
 
@@ -14,20 +12,12 @@ const BOOKING_DAYS = 30
 // a reload resets them.
 const registrationStore = createStore(upcoming)
 
-function withCurrentNames(games: Registration[], accounts: Account[]): Registration[] {
-  const names = new Map(accounts.map((account) => [account.id, displayName(account)]))
-  return games.map((game) => ({
-    ...game,
-    players: game.players.map((player) => ({ ...player, name: names.get(player.accountId ?? 0) ?? player.name })),
-  }))
-}
-
 export function useRegistrations(): Registration[] {
-  return withCurrentNames(registrationStore.use(), useAccounts())
+  return registrationStore.use()
 }
 
 export function useHistory(): Registration[] {
-  return withCurrentNames(history, useAccounts())
+  return history
 }
 
 export function bookTable(booking: Omit<Registration, 'id'>) {
@@ -49,7 +39,7 @@ export function leaveGame(game: Registration, account: Account) {
   else registrationStore.set(registrationStore.get().map((item) => (item.id === game.id ? { ...item, players: hosts } : item)))
 }
 
-export function isPlaying(game: Registration, account: Account): boolean {
+export function isPlaying(game: Registration, account: Pick<Account, 'id'>): boolean {
   return game.players.some((player) => player.accountId === account.id)
 }
 
