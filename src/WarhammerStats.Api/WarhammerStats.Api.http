@@ -34,3 +34,9 @@ GET {{api}}/registrations/upcoming
 
 ### Фракции и их стороны: Imperium, Chaos, Xenos
 GET {{api}}/factions
+
+### Игродни с сегодняшнего дня, без отменённых
+GET {{api}}/game-days
+
+### Столы клуба
+GET {{api}}/tables

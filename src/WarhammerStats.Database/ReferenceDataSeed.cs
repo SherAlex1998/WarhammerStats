@@ -326,6 +326,21 @@ public static partial class ReferenceDataSeed
         ];
     }
 
+    public static ClubTableEntity[] ClubTables()
+    {
+        return
+        [
+            new ClubTableEntity { Number = 1, ImageFile = "1.webp" },
+            new ClubTableEntity { Number = 2, ImageFile = "2.webp" },
+            new ClubTableEntity { Number = 3, ImageFile = "3.webp" },
+            new ClubTableEntity { Number = 4, ImageFile = "4.webp" },
+            new ClubTableEntity { Number = 5, ImageFile = "5.webp" },
+            new ClubTableEntity { Number = 6, ImageFile = "6.webp" },
+            new ClubTableEntity { Number = 7, ImageFile = "7.webp" },
+            new ClubTableEntity { Number = 8, ImageFile = "8.webp" },
+        ];
+    }
+
     public static GameWeekdayEntity[] GameWeekdays()
     {
         return

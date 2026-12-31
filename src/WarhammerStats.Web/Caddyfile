@@ -18,7 +18,7 @@
 	handle /api/* {
 		@closed not {
 			method GET
-			path /api/factions /api/systems
+			path /api/factions /api/systems /api/game-days /api/tables /api/images/*
 		}
 		respond @closed 404
 		reverse_proxy api:5080

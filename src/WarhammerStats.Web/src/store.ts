@@ -1,4 +1,7 @@
-import { createId, history, mockGameDays, mockTables, plainGameDay, upcoming } from './api/mock'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { gameDaysQuery, tablesQuery } from './api/club'
+import { createId, history, upcoming } from './api/mock'
+import { queryClient } from './api/queryClient'
 import type { Account, ClubTable, GameDay, Player, Registration } from './api/types'
 import { displayName } from './auth/names'
 import { useAccounts } from './auth/session'
@@ -7,10 +10,9 @@ import { addDays, todayInTashkent } from './lib/dates'
 
 const BOOKING_DAYS = 30
 
-// Until the site talks to the API, all this lives in memory, so a reload resets it.
+// The days and the tables come from the API. The games are invented and live in memory, and so do all the changes made here:
+// a reload resets them.
 const registrationStore = createStore(upcoming)
-const tableStore = createStore(mockTables)
-const gameDayStore = createStore(mockGameDays)
 
 function withCurrentNames(games: Registration[], accounts: Account[]): Registration[] {
   const names = new Map(accounts.map((account) => [account.id, displayName(account)]))
@@ -62,7 +64,7 @@ export function acceptGame(game: Registration) {
 }
 
 export function useGameDays(): GameDay[] {
-  return gameDayStore.use()
+  return useSuspenseQuery(gameDaysQuery).data
 }
 
 export function useUpcomingDays(): GameDay[] {
@@ -71,21 +73,24 @@ export function useUpcomingDays(): GameDay[] {
 }
 
 export function addGameDay(date: string) {
-  gameDayStore.set([...gameDayStore.get(), plainGameDay(date)].sort((a, b) => a.date.localeCompare(b.date)))
+  const day: GameDay = { date, isCancelled: false, comment: null, title: null, description: null, isBookingOpen: true }
+  queryClient.setQueryData(gameDaysQuery.queryKey, (days = []) => [...days, day].sort((a, b) => a.date.localeCompare(b.date)))
 }
 
 export function updateGameDay(date: string, changes: Partial<GameDay>) {
-  gameDayStore.set(gameDayStore.get().map((day) => (day.date === date ? { ...day, ...changes } : day)))
+  queryClient.setQueryData(gameDaysQuery.queryKey, (days) => days?.map((day) => (day.date === date ? { ...day, ...changes } : day)))
 }
 
 export function useTables(): ClubTable[] {
-  return tableStore.use()
+  return useSuspenseQuery(tablesQuery).data
 }
 
 export function addTable(table: ClubTable) {
-  tableStore.set([...tableStore.get(), table].sort((a, b) => a.number - b.number))
+  queryClient.setQueryData(tablesQuery.queryKey, (tables = []) => [...tables, table].sort((a, b) => a.number - b.number))
 }
 
 export function updateTable(number: number, changes: Partial<ClubTable>) {
-  tableStore.set(tableStore.get().map((table) => (table.number === number ? { ...table, ...changes } : table)))
+  queryClient.setQueryData(tablesQuery.queryKey, (tables) =>
+    tables?.map((table) => (table.number === number ? { ...table, ...changes } : table)),
+  )
 }

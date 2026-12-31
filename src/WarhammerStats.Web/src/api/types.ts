@@ -1,26 +1,15 @@
 import type { Role } from '../auth/roles'
 
-export type { FactionGroup, FactionResponse as Faction, SystemResponse as GameSystem } from './generated'
+export type {
+  ClubTableResponse as ClubTable,
+  FactionGroup,
+  FactionResponse as Faction,
+  GameDayResponse as GameDay,
+  SystemResponse as GameSystem,
+} from './generated'
 
 // The types below are written by hand until their sections of the site work with the API.
 // Field names match the JSON of WarhammerStats.Api (RegistrationResponse, PlayerResponse).
-
-export type ClubTable = {
-  number: number
-  imageUrl: string | null
-  isHidden: boolean
-}
-
-export type GameDay = {
-  date: string
-  isCancelled: boolean
-  // Why the day is cancelled.
-  comment: string | null
-  // A day with a title is a special event.
-  title: string | null
-  description: string | null
-  isBookingOpen: boolean
-}
 
 export type SideSize = 1 | 2
 

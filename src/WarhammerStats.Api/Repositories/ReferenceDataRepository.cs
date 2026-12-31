@@ -22,6 +22,11 @@ public sealed class ReferenceDataRepository
         return await _db.GameSystems.AsNoTracking().OrderBy(row => row.SortOrder).ToListAsync(cancellationToken);
     }
 
+    public async Task<List<string>> GetGameWeekdayIdsAsync(CancellationToken cancellationToken)
+    {
+        return await _db.GameWeekdays.Select(row => row.Id).ToListAsync(cancellationToken);
+    }
+
     public async Task<List<FactionEntity>> GetFactionsAsync(CancellationToken cancellationToken)
     {
         return await _db.Factions.AsNoTracking().OrderBy(row => row.SortOrder).ToListAsync(cancellationToken);

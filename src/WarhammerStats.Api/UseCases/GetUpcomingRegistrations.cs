@@ -9,8 +9,6 @@ public sealed class GetUpcomingRegistrations
 {
     private const string AuthorAsPlayer = "я";
 
-    private static readonly TimeSpan TashkentOffset = TimeSpan.FromHours(5);
-
     private readonly RegistrationRepository _registrations;
     private readonly MessageRepository _messages;
     private readonly RegistrationResponseBuilder _responseBuilder;
@@ -25,7 +23,7 @@ public sealed class GetUpcomingRegistrations
 
     public async Task<UpcomingRegistrationsResponse> ExecuteAsync(CancellationToken cancellationToken)
     {
-        var today = DateOnly.FromDateTime(DateTime.UtcNow + TashkentOffset);
+        var today = ClubCalendar.GetToday();
         var accepted = await _registrations.GetAcceptedFromDateAsync(today, cancellationToken);
         var needsReview = await _registrations.GetNeedsReviewFromDateAsync(today, cancellationToken);
 

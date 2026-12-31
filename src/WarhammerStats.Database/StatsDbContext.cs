@@ -17,6 +17,7 @@ public sealed class StatsDbContext : DbContext
     public DbSet<MessageStatusEntity> MessageStatuses { get; set; } = null!;
     public DbSet<MessageEntity> Messages { get; set; } = null!;
     public DbSet<GameDayEntity> GameDays { get; set; } = null!;
+    public DbSet<ClubTableEntity> ClubTables { get; set; } = null!;
     public DbSet<RegistrationEntity> Registrations { get; set; } = null!;
     public DbSet<RegistrationPlayerEntity> RegistrationPlayers { get; set; } = null!;
 
@@ -31,6 +32,7 @@ public sealed class StatsDbContext : DbContext
         ConfigureMessageStatuses(modelBuilder);
         ConfigureMessages(modelBuilder);
         ConfigureGameDays(modelBuilder);
+        ConfigureClubTables(modelBuilder);
         ConfigureRegistrations(modelBuilder);
         ConfigureRegistrationPlayers(modelBuilder);
     }
@@ -171,6 +173,20 @@ public sealed class StatsDbContext : DbContext
         gameDay.Property(row => row.Date).HasColumnName("date");
         gameDay.Property(row => row.IsCancelled).HasColumnName("is_cancelled").HasDefaultValue(false);
         gameDay.Property(row => row.Comment).HasColumnName("comment");
+        gameDay.Property(row => row.Title).HasColumnName("title");
+        gameDay.Property(row => row.Description).HasColumnName("description");
+        gameDay.Property(row => row.IsBookingOpen).HasColumnName("is_booking_open").HasDefaultValue(true);
+    }
+
+    private static void ConfigureClubTables(ModelBuilder modelBuilder)
+    {
+        var table = modelBuilder.Entity<ClubTableEntity>();
+        table.ToTable("club_tables");
+        table.HasKey(row => row.Number);
+        table.Property(row => row.Number).HasColumnName("number").ValueGeneratedNever();
+        table.Property(row => row.ImageFile).HasColumnName("image_file");
+        table.Property(row => row.IsHidden).HasColumnName("is_hidden").HasDefaultValue(false);
+        table.HasData(ReferenceDataSeed.ClubTables());
     }
 
     private static void ConfigureRegistrations(ModelBuilder modelBuilder)

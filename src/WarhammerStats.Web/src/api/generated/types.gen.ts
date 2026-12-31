@@ -4,6 +4,12 @@ export type ClientOptions = {
     baseUrl: 'http://127.0.0.1:5080/' | (string & {});
 };
 
+export type ClubTableResponse = {
+    number: number;
+    imageUrl: null | string;
+    isHidden: boolean;
+};
+
 export type FactionGroup = 'Imperium' | 'Chaos' | 'Xenos' | 'StarCraft';
 
 export type FactionResponse = {
@@ -11,6 +17,15 @@ export type FactionResponse = {
     systemId: string;
     name: string;
     group: FactionGroup;
+};
+
+export type GameDayResponse = {
+    date: string;
+    isCancelled: boolean;
+    comment: null | string;
+    title: null | string;
+    description: null | string;
+    isBookingOpen: boolean;
 };
 
 export type MessageResponse = {
@@ -102,6 +117,22 @@ export type GetApiFactionsResponses = {
 };
 
 export type GetApiFactionsResponse = GetApiFactionsResponses[keyof GetApiFactionsResponses];
+
+export type GetApiGameDaysData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/game-days';
+};
+
+export type GetApiGameDaysResponses = {
+    /**
+     * OK
+     */
+    200: Array<GameDayResponse>;
+};
+
+export type GetApiGameDaysResponse = GetApiGameDaysResponses[keyof GetApiGameDaysResponses];
 
 export type GetApiMessagesData = {
     body?: never;
@@ -242,3 +273,19 @@ export type GetApiSystemsResponses = {
 };
 
 export type GetApiSystemsResponse = GetApiSystemsResponses[keyof GetApiSystemsResponses];
+
+export type GetApiTablesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/tables';
+};
+
+export type GetApiTablesResponses = {
+    /**
+     * OK
+     */
+    200: Array<ClubTableResponse>;
+};
+
+export type GetApiTablesResponse = GetApiTablesResponses[keyof GetApiTablesResponses];

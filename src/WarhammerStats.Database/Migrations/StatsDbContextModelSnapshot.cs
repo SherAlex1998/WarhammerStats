@@ -18,10 +18,81 @@ namespace WarhammerStats.Database.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.4")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
+
+            modelBuilder.Entity("WarhammerStats.Database.ClubTableEntity", b =>
+                {
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<string>("ImageFile")
+                        .HasColumnType("text")
+                        .HasColumnName("image_file");
+
+                    b.Property<bool>("IsHidden")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_hidden");
+
+                    b.HasKey("Number");
+
+                    b.ToTable("club_tables", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Number = 1,
+                            ImageFile = "1.webp",
+                            IsHidden = false
+                        },
+                        new
+                        {
+                            Number = 2,
+                            ImageFile = "2.webp",
+                            IsHidden = false
+                        },
+                        new
+                        {
+                            Number = 3,
+                            ImageFile = "3.webp",
+                            IsHidden = false
+                        },
+                        new
+                        {
+                            Number = 4,
+                            ImageFile = "4.webp",
+                            IsHidden = false
+                        },
+                        new
+                        {
+                            Number = 5,
+                            ImageFile = "5.webp",
+                            IsHidden = false
+                        },
+                        new
+                        {
+                            Number = 6,
+                            ImageFile = "6.webp",
+                            IsHidden = false
+                        },
+                        new
+                        {
+                            Number = 7,
+                            ImageFile = "7.webp",
+                            IsHidden = false
+                        },
+                        new
+                        {
+                            Number = 8,
+                            ImageFile = "8.webp",
+                            IsHidden = false
+                        });
+                });
 
             modelBuilder.Entity("WarhammerStats.Database.FactionAliasEntity", b =>
                 {
@@ -2862,11 +2933,25 @@ namespace WarhammerStats.Database.Migrations
                         .HasColumnType("text")
                         .HasColumnName("comment");
 
+                    b.Property<string>("Description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<bool>("IsBookingOpen")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_booking_open");
+
                     b.Property<bool>("IsCancelled")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_cancelled");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("text")
+                        .HasColumnName("title");
 
                     b.HasKey("Date");
 

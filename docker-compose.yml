@@ -25,6 +25,9 @@ services:
       URLS: http://0.0.0.0:5080
     ports:
       - "127.0.0.1:5080:5080"
+    volumes:
+      # Docker fills an empty volume with the pictures of the first eight tables from the image of the API.
+      - images:/app/Images
     depends_on:
       postgres:
         condition: service_healthy
@@ -96,4 +99,5 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock:ro
 
 volumes:
+  images:
   postgres-data:

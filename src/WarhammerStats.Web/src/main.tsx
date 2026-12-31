@@ -1,16 +1,17 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
+import { gameDaysQuery, tablesQuery } from './api/club'
+import { queryClient } from './api/queryClient'
 import { referenceDataQuery } from './api/referenceData'
 import { App } from './App'
 import './index.css'
 
-// Three attempts, the default, would keep a person waiting for about 20 seconds before the error shows up.
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } })
-
-// Almost every page needs these lists, so they load before the page asks for them.
+// Almost every page needs these lists, so they load at once, before the page asks for them one by one.
 void queryClient.prefetchQuery(referenceDataQuery)
+void queryClient.prefetchQuery(gameDaysQuery)
+void queryClient.prefetchQuery(tablesQuery)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

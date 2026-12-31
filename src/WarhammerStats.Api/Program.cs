@@ -2,6 +2,8 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.FileProviders;
+using WarhammerStats.Api;
 using WarhammerStats.Api.Repositories;
 using WarhammerStats.Api.Services;
 using WarhammerStats.Api.UseCases;
@@ -26,6 +28,8 @@ builder.Services.AddDbContext<StatsDbContext>(options => options.UseNpgsql(conne
 builder.Services.AddScoped<MessageRepository>();
 builder.Services.AddScoped<RegistrationRepository>();
 builder.Services.AddScoped<ReferenceDataRepository>();
+builder.Services.AddScoped<GameDayRepository>();
+builder.Services.AddScoped<ClubTableRepository>();
 
 builder.Services.AddScoped<RegistrationResponseBuilder>();
 builder.Services.AddScoped<MessageResponseBuilder>();
@@ -39,6 +43,11 @@ builder.Services.AddScoped<RetryMessage>();
 builder.Services.AddScoped<GetUpcomingRegistrations>();
 builder.Services.AddScoped<GetFactions>();
 builder.Services.AddScoped<GetSystems>();
+builder.Services.AddScoped<GetGameDays>();
+builder.Services.AddScoped<GetTables>();
+builder.Services.AddScoped<AddMissingGameDays>();
+
+builder.Services.AddHostedService<GameDayWorker>();
 
 builder.Services
     .AddControllers()
@@ -48,6 +57,12 @@ builder.Services.ConfigureHttpJsonOptions(options => ConfigureJson(options.Seria
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+app.UseStaticFiles(new StaticFileOptions
+{
+    FileProvider = new PhysicalFileProvider(TableImages.Folder),
+    RequestPath = TableImages.UrlPath,
+    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable",
+});
 app.MapControllers();
 app.MapOpenApi();
 

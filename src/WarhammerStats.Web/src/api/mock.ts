@@ -2,22 +2,10 @@ import { addDays, endOfNextMonth, gameDaysBetween, isSaturday, todayInTashkent }
 import paintingImage from '../assets/news/painting.svg'
 import terrainImage from '../assets/news/terrain.svg'
 import tournamentImage from '../assets/news/tournament.svg'
-import table1 from '../assets/tables/1.webp'
-import table2 from '../assets/tables/2.webp'
-import table3 from '../assets/tables/3.webp'
-import table4 from '../assets/tables/4.webp'
-import table5 from '../assets/tables/5.webp'
-import table6 from '../assets/tables/6.webp'
-import table7 from '../assets/tables/7.webp'
-import table8 from '../assets/tables/8.webp'
 import { teamSystems } from './referenceData'
-import type { Account, ClubTable, GameDay, NewsPost, Player, Registration, ReviewMessage, SideSize } from './types'
+import type { Account, NewsPost, Player, Registration, ReviewMessage, SideSize } from './types'
 
-export const mockTables: ClubTable[] = [table1, table2, table3, table4, table5, table6, table7, table8].map((imageUrl, index) => ({
-  number: index + 1,
-  imageUrl,
-  isHidden: false,
-}))
+const tableNumbers = [1, 2, 3, 4, 5, 6, 7, 8]
 
 // Everything below is invented data for the prototype. The same seed gives the same games after every reload.
 
@@ -109,7 +97,7 @@ function pickWeighted<T>(items: T[], weightOf: (item: T) => number): T {
 }
 
 function pickTables(count: number): number[] {
-  const numbers = mockTables.map((table) => table.number)
+  const numbers = [...tableNumbers]
   for (let index = numbers.length - 1; index > 0; index--) {
     const other = randomInt(0, index)
     ;[numbers[index], numbers[other]] = [numbers[other]!, numbers[index]!]
@@ -173,33 +161,11 @@ function createGameDay(gameDate: string, gameCount: number, seekingCount = 0, fi
 
 const today = todayInTashkent()
 
-export function plainGameDay(date: string): GameDay {
-  return { date, isCancelled: false, comment: null, title: null, description: null, isBookingOpen: true }
-}
-
 const upcomingDays = gameDaysBetween(today, endOfNextMonth(today))
-
-function createGameDays(): GameDay[] {
-  const special: Record<number, Partial<GameDay>> = {
-    3: {
-      title: 'Вечер покраски',
-      description: 'Приносите миниатюры, кисти и краски. Поможем новичкам с первым отрядом. Столы для игр тоже свободны.',
-    },
-    6: {
-      title: 'Турнир',
-      description: 'Warhammer 40,000, 2 000 очков, три игры за день. Начало в 11:00. Все столы заняты турниром.',
-      isBookingOpen: false,
-    },
-    7: { isCancelled: true, comment: 'Помещение занято' },
-  }
-  return upcomingDays.map((date, index) => ({ ...plainGameDay(date), ...special[index] }))
-}
-
-export const mockGameDays = createGameDays()
 
 function createHistory(): Registration[] {
   return gameDaysBetween(addDays(today, -7 * HISTORY_WEEKS), addDays(today, -1)).flatMap((day) =>
-    createGameDay(day, isSaturday(day) ? randomInt(4, mockTables.length) : randomInt(1, 4)),
+    createGameDay(day, isSaturday(day) ? randomInt(4, tableNumbers.length) : randomInt(1, 4)),
   )
 }
 
@@ -224,7 +190,7 @@ function mockPlayer(name: string, side: 1 | 2, factionId: string | null = null):
 function createReviewMessages(): ReviewMessage[] {
   const [firstDay = '', secondDay = '', thirdDay = ''] = upcomingDays
   const takenOn = (day: string) => upcoming.filter((game) => game.gameDate === day).map((game) => game.tableNumber)
-  const freeOn = (day: string) => mockTables.map((table) => table.number).filter((number) => !takenOn(day).includes(number))
+  const freeOn = (day: string) => tableNumbers.filter((number) => !takenOn(day).includes(number))
   const killTeamTable = freeOn(firstDay)[0]!
   const takenTable = takenOn(secondDay)[0]!
   const [teamTable = 1, unclearTable = 2] = freeOn(thirdDay)

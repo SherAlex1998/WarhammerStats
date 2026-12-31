@@ -117,9 +117,10 @@ docker compose logs --since 10m processor
 docker compose stop processor api
 docker compose exec -T postgres pg_dump -U warhammer -Fc warhammer_stats > warhammer.dump
 docker compose stop postgres
+docker compose cp api:/app/Images images
 ```
 
-2. Скопировать `warhammer.dump` на новый сервер в `/opt/warhammer-stats`.
+2. Скопировать `warhammer.dump` и папку `images` с картинками столов на новый сервер в `/opt/warhammer-stats`.
 
 3. **Новый сервер.** Все команды выполнять под пользователем `warhammer`: `sudo -iu warhammer`. Создать `/opt/warhammer-stats/.env`:
 
@@ -140,9 +141,10 @@ docker compose exec -T postgres pg_restore -U warhammer -d warhammer_stats --no-
 
 4. Запустить деплой: пуш в `main` или «Re-run all jobs» у последнего запуска в GitHub Actions. Он обновит оба сервера.
 
-5. Проверить на новом сервере:
+5. Вернуть картинки столов и проверить сервисы на новом сервере:
 
 ```bash
+docker compose cp images/. api:/app/Images
 docker compose ps
 curl http://172.17.0.1:5290/health
 docker compose logs --tail 50 bot processor
@@ -150,7 +152,7 @@ docker compose logs --tail 50 bot processor
 
 6. Написать в тему тестовую регистрацию и убедиться, что она появилась в `http://127.0.0.1:5280/api/registrations/upcoming`. Открыть сайт.
 
-7. Удалить `warhammer.dump` с обоих серверов: в нём имена игроков.
+7. Удалить `warhammer.dump` с обоих серверов: в нём имена игроков. Папку `images` тоже можно удалить.
 
 ## Когда появится домен
 
