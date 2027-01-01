@@ -10,9 +10,6 @@
 	root * /srv
 	encode zstd gzip
 
-	# While the data is invented, search engines should not collect it.
-	header X-Robots-Tag noindex
-
 	# File names here change with their content, so browsers may keep them forever.
 	handle /assets/* {
 		@exists file
@@ -28,21 +25,28 @@
 			path /api/factions /api/systems /api/game-days /api/tables /api/images/*
 			path /api/account /api/accounts /api/players /api/players/*
 			path /api/games /api/games/mine /api/messages /api/game-days/all
-			path /api/stats/summary /api/stats/games
+			path /api/stats/summary /api/stats/games /api/news
 			path /api/sign-in/methods /api/sign-in/newcomer /api/sign-in/complete
 			path /api/sign-in/telegram /api/sign-in/telegram/callback
 		}
 		@write {
 			method POST PUT
 			path /api/account /api/accounts/* /api/sign-out /api/games /api/games/*
-			path /api/game-days /api/game-days/* /api/tables /api/tables/*
+			path /api/game-days /api/game-days/* /api/tables /api/tables/* /api/news /api/news/*
 			# Not /api/messages/*: it would also open the method of the bot, /api/messages/.
 			path /api/messages/*/confirm /api/messages/*/reject /api/messages/*/games /api/messages/*/games/*
+		}
+		@delete {
+			method DELETE
+			path /api/news/*
 		}
 		handle @read {
 			reverse_proxy api:5080
 		}
 		handle @write {
+			reverse_proxy api:5080
+		}
+		handle @delete {
 			reverse_proxy api:5080
 		}
 		respond 404

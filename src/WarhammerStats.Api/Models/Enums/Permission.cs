@@ -12,5 +12,7 @@ public enum Permission
 
     ManageTables,
 
+    ManageNews,
+
     ManageRoles,
 }

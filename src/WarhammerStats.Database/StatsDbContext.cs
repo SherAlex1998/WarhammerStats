@@ -3,6 +3,7 @@ using WarhammerStats.Database.Accounts;
 using WarhammerStats.Database.Club;
 using WarhammerStats.Database.Games;
 using WarhammerStats.Database.Messages;
+using WarhammerStats.Database.News;
 using WarhammerStats.Database.ReferenceData;
 
 namespace WarhammerStats.Database;
@@ -25,6 +26,7 @@ public sealed class StatsDbContext : DbContext
     public DbSet<MessageEntity> Messages { get; set; } = null!;
     public DbSet<GameDayEntity> GameDays { get; set; } = null!;
     public DbSet<ClubTableEntity> ClubTables { get; set; } = null!;
+    public DbSet<NewsPostEntity> NewsPosts { get; set; } = null!;
     public DbSet<GameEntity> Games { get; set; } = null!;
     public DbSet<GamePlayerEntity> GamePlayers { get; set; } = null!;
 
@@ -43,6 +45,7 @@ public sealed class StatsDbContext : DbContext
         ConfigureGameDays(modelBuilder);
         ConfigureClubTables(modelBuilder);
         ConfigureGames(modelBuilder);
+        ConfigureNews(modelBuilder);
         ConfigureGamePlayers(modelBuilder);
     }
 
@@ -273,5 +276,17 @@ public sealed class StatsDbContext : DbContext
         player.HasOne<GameEntity>().WithMany().HasForeignKey(row => row.GameId).OnDelete(DeleteBehavior.Cascade);
         player.HasOne<AccountEntity>().WithMany().HasForeignKey(row => row.AccountId).OnDelete(DeleteBehavior.Restrict);
         player.HasOne<FactionEntity>().WithMany().HasForeignKey(row => row.FactionId).OnDelete(DeleteBehavior.Restrict);
+    }
+
+    private static void ConfigureNews(ModelBuilder modelBuilder)
+    {
+        var post = modelBuilder.Entity<NewsPostEntity>();
+        post.ToTable("news_posts");
+        post.HasKey(row => row.Id);
+        post.Property(row => row.Id).HasColumnName("id");
+        post.Property(row => row.PublishedAt).HasColumnName("published_at");
+        post.Property(row => row.Title).HasColumnName("title").IsRequired();
+        post.Property(row => row.Text).HasColumnName("text").IsRequired();
+        post.Property(row => row.ImageFile).HasColumnName("image_file");
     }
 }

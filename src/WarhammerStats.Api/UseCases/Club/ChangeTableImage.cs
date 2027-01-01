@@ -21,11 +21,11 @@ public sealed class ChangeTableImage
         var table = await _tables.FindAsync(number, cancellationToken);
         if (table is null) return SaveTableOutcome.TableNotFound;
 
-        var imageFile = await TableImages.TrySaveAsync(number, picture, contentType, cancellationToken);
+        var imageFile = await ImageFolder.Tables.TrySaveAsync(number, picture, contentType, cancellationToken);
         if (imageFile is null) return SaveTableOutcome.ImageIsWrong;
 
         await _tables.ChangeImageAsync(number, imageFile, cancellationToken);
-        if (table.ImageFile is not null) TableImages.Delete(table.ImageFile);
+        ImageFolder.Tables.Delete(table.ImageFile);
 
         _logger.LogInformation("Table {Number}: image changed by admin", number);
         return SaveTableOutcome.Done;

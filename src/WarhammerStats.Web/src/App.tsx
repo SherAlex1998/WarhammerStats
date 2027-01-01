@@ -61,7 +61,7 @@ function Footer() {
   return (
     <footer className="bg-deep">
       <div className="page py-6 text-sm text-muted">
-        Сайт находится в разработке. Новости пока выдуманы.
+        Клуб Warhammer Tashkent
       </div>
     </footer>
   )

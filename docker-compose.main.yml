@@ -19,7 +19,7 @@ services:
   api:
     image: ghcr.io/sheralex1998/warhammer-stats-api:${IMAGE_TAG:?the commit the images were built from}
     environment:
-      # Without these two the site works, but nobody can sign in. See "Когда появится домен" in docs/deploy.md.
+      # Without these two the site works, but nobody can sign in. See "Запуск на домене" in docs/deploy.md.
       SignIn__Telegram__ClientId: ${TELEGRAM_LOGIN_CLIENT_ID:-}
       SignIn__Telegram__ClientSecret: ${TELEGRAM_LOGIN_CLIENT_SECRET:-}
     ports: !override
@@ -43,13 +43,48 @@ services:
     image: ghcr.io/sheralex1998/warhammer-stats-web:${IMAGE_TAG}
     restart: unless-stopped
     ports:
-      # The site has no domain name yet, so it opens by IP. With a domain name this becomes
-      # "127.0.0.1:5270:80" behind the nginx of the server, see deploy/nginx.conf.
-      - "5270:80"
+      # Only for the nginx of the server, which opens the site on its domain name, see deploy/nginx.conf.
+      - "127.0.0.1:5270:80"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
       interval: 5s
       retries: 20
+    logging: *logging
+
+  # Every night copies the database and the pictures to ./backups, see "Резервные копии" in docs/deploy.md.
+  backup:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: postgres
+      PGDATABASE: warhammer_stats
+      PGUSER: warhammer
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      # Tashkent, five hours ahead of UTC.
+      TZ: UTC-5
+    # The first copy is made at the start, the others at 4 in the morning.
+    command:
+      - sh
+      - -c
+      - |
+        sh /scripts/backup.sh
+        echo '0 4 * * * sh /scripts/backup.sh > /proc/1/fd/1 2>&1' | crontab -
+        exec crond -f
+    volumes:
+      - ./deploy:/scripts:ro
+      - ./backups:/backups
+      - images:/images
+    # The image of Postgres declares this folder as a volume, and nothing is stored in it here.
+    tmpfs: /var/lib/postgresql/data
+    depends_on:
+      api:
+        condition: service_healthy
+    # Turns unhealthy when there has been no new copy for two days.
+    healthcheck:
+      test: ["CMD-SHELL", "find /backups -name 'warhammer-*.tar.gz' -mtime -2 | grep -q ."]
+      interval: 30s
+      start_period: 1m
+      start_interval: 5s
     logging: *logging
 
   dozzle:

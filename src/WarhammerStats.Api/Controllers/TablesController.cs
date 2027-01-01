@@ -51,7 +51,7 @@ public sealed class TablesController : ControllerBase
 
     [HttpPut("{number:int}/image")]
     [RequirePermission(Permission.ManageTables)]
-    [RequestSizeLimit(TableImages.MaxFileSize)]
+    [RequestSizeLimit(ImageFolder.MaxFileSize)]
     public async Task<IActionResult> ChangeImage([FromRoute] int number, IFormFile image, CancellationToken cancellationToken)
     {
         await using var picture = image.OpenReadStream();

@@ -12,6 +12,7 @@ using WarhammerStats.Api.UseCases.Accounts;
 using WarhammerStats.Api.UseCases.Club;
 using WarhammerStats.Api.UseCases.Games;
 using WarhammerStats.Api.UseCases.Messages;
+using WarhammerStats.Api.UseCases.News;
 using WarhammerStats.Api.UseCases.Stats;
 using WarhammerStats.Database;
 using WarhammerStats.Database.Accounts;
@@ -42,6 +43,7 @@ builder.Services.AddScoped<ReferenceDataRepository>();
 builder.Services.AddScoped<GameDayRepository>();
 builder.Services.AddScoped<ClubTableRepository>();
 builder.Services.AddScoped<AccountRepository>();
+builder.Services.AddScoped<NewsRepository>();
 
 builder.Services.AddScoped<GameResponseBuilder>();
 builder.Services.AddScoped<BookingRules>();
@@ -89,6 +91,12 @@ builder.Services.AddScoped<GetStatsSummary>();
 builder.Services.AddScoped<GetPlayedGames>();
 builder.Services.AddScoped<GetPlayerGames>();
 builder.Services.AddScoped<GetPlayerStats>();
+builder.Services.AddScoped<GetNews>();
+builder.Services.AddScoped<AddNewsPost>();
+builder.Services.AddScoped<UpdateNewsPost>();
+builder.Services.AddScoped<DeleteNewsPost>();
+builder.Services.AddScoped<ChangeNewsImage>();
+builder.Services.AddScoped<RemoveNewsImage>();
 
 builder.Services.AddHostedService<GameDayWorker>();
 
@@ -103,12 +111,8 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 app.UseForwardedHeaders();
-app.UseStaticFiles(new StaticFileOptions
-{
-    FileProvider = new PhysicalFileProvider(TableImages.Folder),
-    RequestPath = TableImages.UrlPath,
-    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable",
-});
+UseImages(app, ImageFolder.Tables);
+UseImages(app, ImageFolder.News);
 app.UseSwaggerUI(options =>
 {
     options.RoutePrefix = "docs";
@@ -127,6 +131,17 @@ static void ConfigureJson(JsonSerializerOptions options)
 {
     options.Converters.Add(new JsonStringEnumConverter());
     options.NumberHandling = JsonNumberHandling.Strict;
+}
+
+static void UseImages(WebApplication app, ImageFolder folder)
+{
+    Directory.CreateDirectory(folder.DiskPath);
+    app.UseStaticFiles(new StaticFileOptions
+    {
+        FileProvider = new PhysicalFileProvider(folder.DiskPath),
+        RequestPath = folder.UrlPath,
+        OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable",
+    });
 }
 
 static async Task ApplyMigrationsAsync(WebApplication app)

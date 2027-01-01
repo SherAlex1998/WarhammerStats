@@ -30,7 +30,7 @@ export function getJson<T>(url: string): Promise<T> {
   return send('GET', url)
 }
 
-export function sendJson<T>(method: 'POST' | 'PUT', url: string, body?: unknown): Promise<T> {
+export function sendJson<T>(method: 'POST' | 'PUT' | 'DELETE', url: string, body?: unknown): Promise<T> {
   const content = body === undefined ? {} : { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
   return send(method, url, content)
 }

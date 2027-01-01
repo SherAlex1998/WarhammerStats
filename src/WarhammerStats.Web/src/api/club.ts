@@ -1,10 +1,8 @@
 import { queryOptions } from '@tanstack/react-query'
-import { ApiError, describeError, getJson, sendFile, sendJson } from './client'
+import { describeError, getJson, sendJson } from './client'
 import type { GetApiGameDaysAllResponse, GetApiGameDaysResponse, GetApiTablesResponse, UpdateGameDayRequest } from './generated'
+import { imageRefusals, sendImage } from './images'
 import { queryClient } from './queryClient'
-
-// The same limit is in TableImages.cs.
-const MAX_IMAGE_SIZE = 20 * 1024 * 1024
 
 export const gameDaysQuery = queryOptions({
   queryKey: ['gameDays'],
@@ -55,9 +53,8 @@ export function hideTable(number: number, isHidden: boolean) {
   return changeTables(sendJson('PUT', `/api/tables/${number}`, { isHidden }))
 }
 
-export async function changeTableImage(number: number, image: File) {
-  if (image.size > MAX_IMAGE_SIZE) throw new ApiError('The image is too big', 413, 'ImageIsTooBig')
-  await changeTables(sendFile(`/api/tables/${number}/image`, 'image', image))
+export function changeTableImage(number: number, image: File) {
+  return changeTables(sendImage(`/api/tables/${number}/image`, image))
 }
 
 // The codes come from SaveGameDayOutcome.cs and SaveTableOutcome.cs.
@@ -67,8 +64,7 @@ const refusals: Record<string, string> = {
   DayIsPast: 'Этот день уже прошёл.',
   TableNotFound: 'Этого стола больше нет.',
   TableExists: 'Стол с таким номером уже есть.',
-  ImageIsWrong: 'Картинка не подошла. Нужен файл PNG, JPEG или WebP.',
-  ImageIsTooBig: 'Картинка больше 20 МБ. Выберите файл поменьше.',
+  ...imageRefusals,
 }
 
 export function describeClubRefusal(error: unknown): string {

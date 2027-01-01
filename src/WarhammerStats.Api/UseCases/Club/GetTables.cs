@@ -21,7 +21,7 @@ public sealed class GetTables
             .Select(table => new ClubTableResponse
             {
                 Number = table.Number,
-                ImageUrl = TableImages.FindUrl(table.ImageFile),
+                ImageUrl = ImageFolder.Tables.FindUrl(table.ImageFile),
                 IsHidden = table.IsHidden,
             })
             .ToList();

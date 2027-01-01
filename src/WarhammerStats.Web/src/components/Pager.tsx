@@ -12,11 +12,6 @@ export function useRequestedPage() {
   return { page, startOfList: useStartOfList(requestedPage) }
 }
 
-export function usePage(pageCount: number) {
-  const { page, startOfList } = useRequestedPage()
-  return { page: Math.min(page, pageCount), startOfList }
-}
-
 // Turning a page leads to the top of the list. The address without a page number leads to the top of the site.
 function useStartOfList(requestedPage: string | null) {
   const start = useRef<HTMLHeadingElement>(null)

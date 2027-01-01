@@ -10,6 +10,7 @@ export type {
   GameResponse as Registration,
   MessageResponse as ReviewMessage,
   NewcomerResponse as Newcomer,
+  NewsPostResponse as NewsPost,
   Permission,
   PlayerProfileResponse as PlayerProfile,
   ProfileRequest as Profile,
@@ -18,11 +19,3 @@ export type {
 } from './generated'
 
 export type SideSize = 1 | 2
-
-export type NewsPost = {
-  id: number
-  date: string
-  title: string
-  text: string
-  image: { url: string; alt: string } | null
-}

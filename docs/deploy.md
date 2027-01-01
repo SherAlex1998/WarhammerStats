@@ -4,10 +4,10 @@
 
 | | Сервер в Узбекистане | Сервер с моделью, США |
 |---|---|---|
-| Что работает | `web`, `api`, `bot`, `processor`, `postgres`, `dozzle` | `llama`, `dozzle` |
+| Что работает | `web`, `api`, `bot`, `processor`, `postgres`, `dozzle`, `backup` | `llama`, `dozzle` |
 | Файлы | `docker-compose.yml` + `docker-compose.main.yml` | `docker-compose.yml` + `docker-compose.model.yml` |
 | Метка GitHub runner | `warhammer-main` | `warhammer` |
-| Открытые порты | 5270, это сайт | Только SSH |
+| Открытые порты | 80 и 443, их слушает общий nginx | Только SSH |
 
 Код на обоих серверах лежит в `/opt/warhammer-stats`. Какие файлы compose брать, сервер узнаёт из `COMPOSE_FILE` в своём `.env`, поэтому обычные команды вроде `docker compose ps` работают без лишних параметров.
 
@@ -20,21 +20,21 @@
 
 ## Порты в Узбекистане
 
-Сервер общий с другими проектами, поэтому порты отличаются от обычных. Из интернета открыт только сайт.
+Сервер общий с другими проектами, поэтому порты отличаются от обычных. Напрямую из интернета они закрыты, снаружи всё открывается через nginx.
 
 | Сервис | Порт |
 |---|---|
-| Сайт | `5270`, открывается по IP: `http://<IP сервера>:5270` |
+| Сайт | `127.0.0.1:5270` |
 | API | `127.0.0.1:5280` |
 | База | `127.0.0.1:5532` |
 | Dozzle | `127.0.0.1:9999` |
 | Туннель к модели | `172.17.0.1:5290`, виден только контейнерам |
 
-API наружу не открыт: в нём нет авторизации. Сайт передаёт ему только методы, перечисленные в [Caddyfile](../src/WarhammerStats.Web/Caddyfile) ([ADR 0023](adr/0023-api-methods-open-one-by-one.md)).
+API целиком наружу не открыт: метод, которым бот присылает сообщения, не проверяет, кто его вызывает. Сайт передаёт ему только методы, перечисленные в [Caddyfile](../src/WarhammerStats.Web/Caddyfile) ([ADR 0023](adr/0023-api-methods-open-one-by-one.md)).
 
 ## Логи
 
-Когда появится домен, логи будут открываться по адресу `logs.<домен>` с паролем. Пока Dozzle открыт только внутри серверов. Чтобы посмотреть логи бота, API, обработчика, базы и сайта, выполнить на своём компьютере команду и, пока она работает, открыть http://localhost:9999. Закрыть её можно через Ctrl+C.
+Логи открываются по адресу `logs.<домен>` с паролем. Если домен ещё не настроен, посмотреть логи бота, API, обработчика, базы и сайта, можно через SSH: выполнить на своём компьютере команду и, пока она работает, открыть http://localhost:9999. Закрыть её можно через Ctrl+C.
 
 ```bash
 ssh -N -L 9999:127.0.0.1:9999 root@<IP сервера в Узбекистане>
@@ -46,7 +46,7 @@ ssh -N -L 9999:127.0.0.1:9999 root@<IP сервера в Узбекистане>
 
 **Сначала безопасность.** Репозиторий открытый, а runner работает на наших серверах. В Settings → Actions → General для запусков из чужих pull request выбрать «Require approval for all external contributors» и не одобрять их, не прочитав изменения. Иначе чужой код может выполниться на сервере.
 
-Секреты и переменные лежат в Settings → Secrets and variables → Actions. Для входа через Telegram понадобятся новые, они описаны в разделе [«Когда появится домен»](#когда-появится-домен). Без них деплой пройдёт, но войти на сайт будет нельзя.
+Секреты и переменные лежат в Settings → Secrets and variables → Actions. Для входа через Telegram понадобятся новые, они описаны в разделе [«Запуск на домене»](#запуск-на-домене). Без них деплой пройдёт, но войти на сайт будет нельзя.
 
 ## Подготовка
 
@@ -102,6 +102,37 @@ sudo systemctl enable --now warhammer-model-tunnel
 
 Модель начнёт отвечать через туннель после первого деплоя на её сервер.
 
+## Резервные копии
+
+Каждую ночь в 4 часа по Ташкенту сервис `backup` складывает базу и картинки в архив в папке `/opt/warhammer-stats/backups`. Копии хранятся 14 дней, самая свежая доступна под именем `latest.tar.gz`. Почему так: [ADR 0033](adr/0033-backups.md).
+
+Скачать свежую копию на свой компьютер, например в конце месяца:
+
+```powershell
+scp root@<IP сервера>:/opt/warhammer-stats/backups/latest.tar.gz warhammer-backup.tar.gz
+```
+
+В архиве имена игроков, поэтому пересылать его и хранить в открытом месте нельзя.
+
+Сделать копию сразу, не дожидаясь ночи, на сервере:
+
+```bash
+cd /opt/warhammer-stats
+docker compose exec -T backup sh /scripts/backup.sh
+```
+
+Восстановить данные. Всё, что появилось после копии, пропадёт:
+
+```bash
+cd /opt/warhammer-stats
+ls backups
+docker compose stop api bot processor
+docker compose exec -T backup sh /scripts/restore.sh latest.tar.gz
+docker compose up -d
+```
+
+Вместо `latest.tar.gz` можно указать любую копию из списка. Копию со своего компьютера сначала нужно положить в папку `backups`.
+
 ## Перенос на другой сервер
 
 Так сервисы переехали в Узбекистан 30.12.2026. Порядок пригодится, если сервер снова поменяется.
@@ -154,45 +185,69 @@ docker compose logs --tail 50 bot processor
 
 7. Удалить `warhammer.dump` с обоих серверов: в нём имена игроков. Папку `images` тоже можно удалить.
 
-## Когда появится домен
+## Запуск на домене
 
-Домен понадобится до авторизации: без HTTPS вход на сайт небезопасен, а кнопка входа через Telegram работает только на привязанном домене.
+Порядок важен: после деплоя сайт перестанет открываться по IP, и до шага 5 его не будет видно. В командах `example.uz` нужно заменить на свой домен.
 
-1. Направить на IP сервера в Узбекистане три A-записи: сам домен, `logs` и `docs`. На `logs` откроется Dozzle, на `docs` документация API ([ADR 0028](adr/0028-subdomains.md)).
-2. В `docker-compose.main.yml` закрыть сайт от прямого доступа: заменить `"5270:80"` на `"127.0.0.1:5270:80"`.
-3. Скопировать [deploy/nginx.conf](../deploy/nginx.conf) в `/etc/nginx/sites-available/warhammer-stats`, вписать во все три `server_name` свой домен. Затем придумать пароль для логов и документации и включить сайт. Имя для входа здесь `club`, пароль команда спросит сама:
+**1. DNS.** У регистратора домена создать три A-записи на IP сервера в Узбекистане: для самого домена (`@`), `logs` и `docs`. На `logs` откроется Dozzle, на `docs` документация API ([ADR 0028](adr/0028-subdomains.md)). Проверить, что все три отвечают нужным IP. Иногда на это уходит несколько часов:
 
-```bash
-printf 'club:%s\n' "$(openssl passwd -apr1)" | sudo tee /etc/nginx/warhammer-stats.htpasswd > /dev/null
-sudo ln -s /etc/nginx/sites-available/warhammer-stats /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d example.uz -d logs.example.uz -d docs.example.uz
+```powershell
+nslookup example.uz
+nslookup logs.example.uz
+nslookup docs.example.uz
 ```
 
-Certbot сам допишет HTTPS и будет обновлять сертификат.
-
-4. Включить вход через Telegram. В @BotFather открыть бота клуба, раздел Login Widget, и добавить два адреса:
+**2. Вход через Telegram.** В @BotFather открыть бота клуба, раздел Login Widget, и добавить два адреса:
 
 ```
 https://example.uz
 https://example.uz/api/sign-in/telegram/callback
 ```
 
-Там же взять Client ID и Client Secret.
-
-5. Добавить в GitHub, в Settings → Secrets and variables → Actions:
+Там же взять Client ID и Client Secret и добавить их в GitHub, в Settings → Secrets and variables → Actions:
 
 | Имя | Где | Что |
 |---|---|---|
 | `TELEGRAM_LOGIN_CLIENT_SECRET` | Secrets | Client Secret из @BotFather |
 | `TELEGRAM_LOGIN_CLIENT_ID` | Variables | Client ID из @BotFather |
 
-6. Запустить деплой и зарегистрироваться на сайте.
-
-7. Выдать себе роль администратора в базе, подставив своё имя на сайте:
+**3. Копия базы до обновления.** Сервис `backup` появится только вместе с деплоем, поэтому первую копию нужно снять вручную на сервере:
 
 ```bash
+cd /opt/warhammer-stats
+docker compose exec -T postgres pg_dump -U warhammer -Fc warhammer_stats > ~/warhammer-before-launch.dump
+```
+
+**4. Деплой.** Слить ветку в `main` и запушить. Дождаться, пока в GitHub Actions пройдут все задания.
+
+**5. nginx и HTTPS.** На сервере. Имя для входа в логи и документацию `club`, пароль команда спросит сама:
+
+```bash
+DOMAIN=example.uz
+sed "s/example\.uz/$DOMAIN/g" /opt/warhammer-stats/deploy/nginx.conf | sudo tee /etc/nginx/sites-available/warhammer-stats > /dev/null
+printf 'club:%s\n' "$(openssl passwd -apr1)" | sudo tee /etc/nginx/warhammer-stats.htpasswd > /dev/null
+sudo ln -sf /etc/nginx/sites-available/warhammer-stats /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo certbot --nginx -d $DOMAIN -d logs.$DOMAIN -d docs.$DOMAIN
+```
+
+Certbot сам допишет HTTPS и будет обновлять сертификат.
+
+**6. Первый администратор.** Открыть сайт, зарегистрироваться через Telegram и выдать себе роль, подставив своё имя на сайте:
+
+```bash
+cd /opt/warhammer-stats
 docker compose exec postgres psql -U warhammer -d warhammer_stats -c "UPDATE accounts SET role = 'Admin' WHERE name = 'Имя'"
 ```
 
 После обновления страницы в меню появится «Административная панель». Остальных администраторов назначают в ней.
+
+**7. Проверить.**
+
+- `docker compose ps`: все сервисы `healthy` или `Up`.
+- `ls /opt/warhammer-stats/backups`: первая копия уже есть.
+- `https://logs.example.uz` и `https://docs.example.uz` спрашивают пароль.
+- Тестовая запись в теме Telegram появляется на сайте.
+- В «Проверке записей» могут ждать прежние сообщения: при обновлении они разбираются заново.
+
+Когда всё работает, удалить `~/warhammer-before-launch.dump`: в нём имена игроков.

@@ -153,6 +153,19 @@ export type NewcomerResponse = {
     signIn: SignInResponse;
 };
 
+export type NewsPostRequest = {
+    title: string;
+    text: string;
+};
+
+export type NewsPostResponse = {
+    id: number;
+    publishedAt: string;
+    title: string;
+    text: string;
+    imageUrl: null | string;
+};
+
 export type PaginatedResponseOfMessageResponse = {
     items: Array<MessageResponse>;
     page: number;
@@ -161,7 +174,15 @@ export type PaginatedResponseOfMessageResponse = {
     totalPages: number;
 };
 
-export type Permission = 'Book' | 'CancelAnyGame' | 'ReviewMessages' | 'ManageGameDays' | 'ManageTables' | 'ManageRoles';
+export type PaginatedResponseOfNewsPostResponse = {
+    items: Array<NewsPostResponse>;
+    page: number;
+    pageSize: number;
+    totalCount: number;
+    totalPages: number;
+};
+
+export type Permission = 'Book' | 'CancelAnyGame' | 'ReviewMessages' | 'ManageGameDays' | 'ManageTables' | 'ManageNews' | 'ManageRoles';
 
 export type PlayedGamesResponse = {
     games: Array<GameResponse>;
@@ -662,6 +683,107 @@ export type PostApiMessagesByIdRetryResponses = {
 };
 
 export type PostApiMessagesByIdRetryResponse = PostApiMessagesByIdRetryResponses[keyof PostApiMessagesByIdRetryResponses];
+
+export type GetApiNewsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        Page?: number;
+        PageSize?: number;
+    };
+    url: '/api/news';
+};
+
+export type GetApiNewsResponses = {
+    /**
+     * OK
+     */
+    200: PaginatedResponseOfNewsPostResponse;
+};
+
+export type GetApiNewsResponse = GetApiNewsResponses[keyof GetApiNewsResponses];
+
+export type PostApiNewsData = {
+    body: NewsPostRequest;
+    path?: never;
+    query?: never;
+    url: '/api/news';
+};
+
+export type PostApiNewsResponses = {
+    /**
+     * OK
+     */
+    200: NewsPostResponse;
+};
+
+export type PostApiNewsResponse = PostApiNewsResponses[keyof PostApiNewsResponses];
+
+export type DeleteApiNewsByIdData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/news/{id}';
+};
+
+export type DeleteApiNewsByIdResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type PutApiNewsByIdData = {
+    body: NewsPostRequest;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/news/{id}';
+};
+
+export type PutApiNewsByIdResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type DeleteApiNewsByIdImageData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/news/{id}/image';
+};
+
+export type DeleteApiNewsByIdImageResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
+
+export type PutApiNewsByIdImageData = {
+    body: {
+        image?: IFormFile;
+    };
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/news/{id}/image';
+};
+
+export type PutApiNewsByIdImageResponses = {
+    /**
+     * OK
+     */
+    200: unknown;
+};
 
 export type GetApiPlayersData = {
     body?: never;

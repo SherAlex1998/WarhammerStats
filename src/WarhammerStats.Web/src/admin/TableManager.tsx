@@ -2,13 +2,12 @@ import { useMutation } from '@tanstack/react-query'
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { addTable, changeTableImage, describeClubRefusal, hideTable } from '../api/club'
 import { useGames } from '../api/games'
+import { IMAGE_TYPES } from '../api/images'
 import type { ClubTable } from '../api/types'
 import { Board } from '../components/Board'
 import { Field } from '../components/Field'
 import { plural } from '../lib/plural'
 import { useTables } from '../store'
-
-const IMAGE_TYPES = 'image/png,image/jpeg,image/webp'
 
 export function TableManager() {
   const tables = useTables()

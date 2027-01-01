@@ -474,6 +474,38 @@ namespace WarhammerStats.Database.Migrations
                         });
                 });
 
+            modelBuilder.Entity("WarhammerStats.Database.News.NewsPostEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ImageFile")
+                        .HasColumnType("text")
+                        .HasColumnName("image_file");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("news_posts", (string)null);
+                });
+
             modelBuilder.Entity("WarhammerStats.Database.ReferenceData.FactionAliasEntity", b =>
                 {
                     b.Property<int>("Id")
