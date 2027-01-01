@@ -1,4 +1,5 @@
-using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Responses.Games;
+using WarhammerStats.Api.Controllers.Responses.Messages;
 using WarhammerStats.Api.Repositories;
 using WarhammerStats.Database.Messages;
 

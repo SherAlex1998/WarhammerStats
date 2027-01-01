@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
 using WarhammerStats.Api.Auth;
-using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Responses.Accounts;
 using WarhammerStats.Api.Models;
 using WarhammerStats.Api.UseCases.Accounts;
 using WarhammerStats.Database.Accounts;

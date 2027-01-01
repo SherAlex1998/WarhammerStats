@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
-using WarhammerStats.Api.Controllers.Requests;
+using WarhammerStats.Api.Controllers.Requests.Games;
+using WarhammerStats.Api.Controllers.Requests.Messages;
 using WarhammerStats.Api.Repositories;
 using WarhammerStats.Database.Accounts;
 using WarhammerStats.Database.Games;

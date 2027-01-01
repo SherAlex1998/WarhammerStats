@@ -1,4 +1,4 @@
-using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Responses.Accounts;
 
 namespace WarhammerStats.Api.UseCases.Accounts;
 

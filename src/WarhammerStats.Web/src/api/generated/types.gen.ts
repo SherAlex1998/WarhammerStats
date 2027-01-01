@@ -15,6 +15,12 @@ export type AccountResponse = {
 
 export type AccountRole = 'User' | 'Admin';
 
+export type ActivePlayerResponse = {
+    player: PlayerNameResponse;
+    gameCount: number;
+    favouriteFactionId: null | string;
+};
+
 export type AddGameDayRequest = {
     date: string;
 };
@@ -65,6 +71,12 @@ export type CorrectPlayerRequest = {
     factionId?: null | string;
 };
 
+export type FactionCountResponse = {
+    factionId: string;
+    playerCount: number;
+    gameCount: number;
+};
+
 export type FactionGroup = 'Imperium' | 'Chaos' | 'Xenos' | 'StarCraft';
 
 export type FactionResponse = {
@@ -72,6 +84,11 @@ export type FactionResponse = {
     systemId: string;
     name: string;
     group: FactionGroup;
+};
+
+export type GameDayCountResponse = {
+    date: string;
+    gameCount: number;
 };
 
 export type GameDayResponse = {
@@ -100,6 +117,12 @@ export type IFormFile = Blob | File;
 export type JoinGameRequest = {
     factionId?: null | string;
     partner?: null | PlayerRequest;
+};
+
+export type MatchupResponse = {
+    firstFactionId: string;
+    secondFactionId: string;
+    gameCount: number;
 };
 
 export type MessageResponse = {
@@ -140,6 +163,19 @@ export type PaginatedResponseOfMessageResponse = {
 
 export type Permission = 'Book' | 'CancelAnyGame' | 'ReviewMessages' | 'ManageGameDays' | 'ManageTables' | 'ManageRoles';
 
+export type PlayedGamesResponse = {
+    games: Array<GameResponse>;
+    gameCount: number;
+    page: number;
+    pageCount: number;
+};
+
+export type PlayerNameResponse = {
+    accountId: number;
+    name: string;
+    isRegistered: boolean;
+};
+
 export type PlayerOptionResponse = {
     id: number;
     name: string;
@@ -168,6 +204,12 @@ export type PlayerResponse = {
     factionQuote: null | string;
 };
 
+export type PlayerStatsResponse = {
+    gameCount: number;
+    favouriteFactionId: null | string;
+    frequentRival: null | PlayerNameResponse;
+};
+
 export type ProfileRequest = {
     name: string;
     showsNickname: boolean;
@@ -194,9 +236,26 @@ export type ReviewMessageResponse = {
     status: MessageStatus;
 };
 
+export type RivalsResponse = {
+    first: PlayerNameResponse;
+    second: PlayerNameResponse;
+    gameCount: number;
+};
+
 export type SignInResponse = {
     method: string;
     nickname: null | string;
+};
+
+export type StatsSummaryResponse = {
+    gameCount: number;
+    playerCount: number;
+    participantCount: number;
+    factions: Array<FactionCountResponse>;
+    matchups: Array<MatchupResponse>;
+    gameDays: Array<GameDayCountResponse>;
+    activePlayers: Array<ActivePlayerResponse>;
+    rivals: Array<RivalsResponse>;
 };
 
 export type SystemResponse = {
@@ -638,6 +697,44 @@ export type GetApiPlayersByIdResponses = {
 
 export type GetApiPlayersByIdResponse = GetApiPlayersByIdResponses[keyof GetApiPlayersByIdResponses];
 
+export type GetApiPlayersByIdGamesData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: {
+        page?: number;
+    };
+    url: '/api/players/{id}/games';
+};
+
+export type GetApiPlayersByIdGamesResponses = {
+    /**
+     * OK
+     */
+    200: PlayedGamesResponse;
+};
+
+export type GetApiPlayersByIdGamesResponse = GetApiPlayersByIdGamesResponses[keyof GetApiPlayersByIdGamesResponses];
+
+export type GetApiPlayersByIdStatsData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query?: never;
+    url: '/api/players/{id}/stats';
+};
+
+export type GetApiPlayersByIdStatsResponses = {
+    /**
+     * OK
+     */
+    200: PlayerStatsResponse;
+};
+
+export type GetApiPlayersByIdStatsResponse = GetApiPlayersByIdStatsResponses[keyof GetApiPlayersByIdStatsResponses];
+
 export type GetApiRegistrationsUpcomingData = {
     body?: never;
     path?: never;
@@ -749,6 +846,47 @@ export type PostApiSignOutResponses = {
      */
     200: unknown;
 };
+
+export type GetApiStatsSummaryData = {
+    body?: never;
+    path?: never;
+    query?: {
+        SystemId?: string;
+        From?: string;
+        To?: string;
+    };
+    url: '/api/stats/summary';
+};
+
+export type GetApiStatsSummaryResponses = {
+    /**
+     * OK
+     */
+    200: StatsSummaryResponse;
+};
+
+export type GetApiStatsSummaryResponse = GetApiStatsSummaryResponses[keyof GetApiStatsSummaryResponses];
+
+export type GetApiStatsGamesData = {
+    body?: never;
+    path?: never;
+    query?: {
+        From?: string;
+        To?: string;
+        Query?: string;
+        Page?: number;
+    };
+    url: '/api/stats/games';
+};
+
+export type GetApiStatsGamesResponses = {
+    /**
+     * OK
+     */
+    200: PlayedGamesResponse;
+};
+
+export type GetApiStatsGamesResponse = GetApiStatsGamesResponses[keyof GetApiStatsGamesResponses];
 
 export type GetApiSystemsData = {
     body?: never;

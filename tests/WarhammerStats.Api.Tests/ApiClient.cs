@@ -2,8 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using WarhammerStats.Api.Controllers.Requests;
-using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Requests.Accounts;
+using WarhammerStats.Api.Controllers.Responses.Accounts;
 using Xunit;
 
 namespace WarhammerStats.Api.Tests;

@@ -1,15 +1,15 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { cancelGame, describeRefusal, isPlaying, myGamesQuery } from '../api/games'
+import { cancelGame, describeRefusal, myGamesQuery } from '../api/games'
 import type { MyGameResponse } from '../api/generated'
 import { useReferenceData } from '../api/referenceData'
-import type { Account, Registration } from '../api/types'
+import { playerStatsQuery } from '../api/stats'
+import type { Account } from '../api/types'
 import { updateProfile, useAccount } from '../auth/session'
 import { dayAndMonth, weekday } from '../lib/dates'
 import { plural } from '../lib/plural'
-import { summarizePlayer } from '../lib/stats'
-import { useHistory, useTables } from '../store'
+import { useTables } from '../store'
 import { Board } from './Board'
 import { GameDetails } from './GameDetails'
 import { PlayerLink } from './PlayerLink'
@@ -21,7 +21,6 @@ export function MyProfile() {
   const account = useAccount()!
   const { data: upcoming } = useSuspenseQuery(myGamesQuery)
   const [message, setMessage] = useToast()
-  const played = useHistory().filter((game) => isPlaying(game, account))
 
   return (
     <div className="mt-10 grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -45,7 +44,7 @@ export function MyProfile() {
         </Section>
 
         <Section title="Сыгранные игры">
-          <PlayedGames games={played} account={account} />
+          <PlayedGames account={account} />
         </Section>
       </div>
 
@@ -97,17 +96,18 @@ function UpcomingGame({ item, onMessage }: { item: MyGameResponse; onMessage: (m
   )
 }
 
-function PlayedGames({ games, account }: { games: Registration[]; account: Account }) {
+function PlayedGames({ account }: { account: Account }) {
   const { findFaction } = useReferenceData()
-  if (games.length === 0) return <p className="text-muted">Здесь появятся ваши игры и статистика по ним.</p>
+  const { data: stats } = useSuspenseQuery(playerStatsQuery(account.id))
+  const { gameCount, favouriteFactionId, frequentRival } = stats
+  if (gameCount === 0) return <p className="text-muted">Здесь появятся ваши игры и статистика по ним.</p>
 
-  const { factionId, rival } = summarizePlayer(games, account.id)
   return (
     <>
       <dl className="grid gap-y-3">
-        <Fact label="Всего" value={plural(games.length, ['игра', 'игры', 'игр'])} />
-        {factionId && <Fact label="Чаще всего за" value={findFaction(factionId)?.name ?? factionId} />}
-        {rival && <Fact label="Чаще всего против" value={<PlayerLink player={rival} />} />}
+        <Fact label="Всего" value={plural(gameCount, ['игра', 'игры', 'игр'])} />
+        {favouriteFactionId && <Fact label="Чаще всего за" value={findFaction(favouriteFactionId)?.name ?? favouriteFactionId} />}
+        {frequentRival && <Fact label="Чаще всего против" value={<PlayerLink player={frequentRival} />} />}
       </dl>
       <Link to={`/players/${account.id}`} className="button-quiet mt-6">
         Все мои игры

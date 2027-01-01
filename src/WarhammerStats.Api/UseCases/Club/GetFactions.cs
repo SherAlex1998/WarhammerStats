@@ -1,4 +1,4 @@
-using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Responses.Club;
 using WarhammerStats.Api.Models.Enums;
 using WarhammerStats.Api.Repositories;
 

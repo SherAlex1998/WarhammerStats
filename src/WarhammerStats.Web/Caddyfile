@@ -28,6 +28,7 @@
 			path /api/factions /api/systems /api/game-days /api/tables /api/images/*
 			path /api/account /api/accounts /api/players /api/players/*
 			path /api/games /api/games/mine /api/messages /api/game-days/all
+			path /api/stats/summary /api/stats/games
 			path /api/sign-in/methods /api/sign-in/newcomer /api/sign-in/complete
 			path /api/sign-in/telegram /api/sign-in/telegram/callback
 		}

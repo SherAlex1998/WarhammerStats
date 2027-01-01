@@ -1,8 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WarhammerStats.Api.Auth;
-using WarhammerStats.Api.Controllers.Requests;
+using WarhammerStats.Api.Controllers.Requests.Messages;
 using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Responses.Messages;
 using WarhammerStats.Api.Models.Enums;
 using WarhammerStats.Api.UseCases.Messages;
 using WarhammerStats.Database.Messages;

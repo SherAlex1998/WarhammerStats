@@ -7,10 +7,12 @@ using WarhammerStats.Api;
 using WarhammerStats.Api.Auth;
 using WarhammerStats.Api.Repositories;
 using WarhammerStats.Api.Services;
+using WarhammerStats.Api.Services.Stats;
 using WarhammerStats.Api.UseCases.Accounts;
 using WarhammerStats.Api.UseCases.Club;
 using WarhammerStats.Api.UseCases.Games;
 using WarhammerStats.Api.UseCases.Messages;
+using WarhammerStats.Api.UseCases.Stats;
 using WarhammerStats.Database;
 using WarhammerStats.Database.Accounts;
 using WarhammerStats.Database.Games;
@@ -46,6 +48,10 @@ builder.Services.AddScoped<BookingRules>();
 builder.Services.AddScoped<PlayerFinder>();
 builder.Services.AddScoped<MessageResponseBuilder>();
 builder.Services.AddScoped<AccountResponseBuilder>();
+builder.Services.AddScoped<PlayedGameLoader>();
+builder.Services.AddScoped<PlayerNames>();
+builder.Services.AddScoped<GameSearch>();
+builder.Services.AddScoped<GamePages>();
 
 builder.Services.AddScoped<ReceiveMessage>();
 builder.Services.AddScoped<GetMessageList>();
@@ -79,6 +85,10 @@ builder.Services.AddScoped<GetAccounts>();
 builder.Services.AddScoped<GetPlayer>();
 builder.Services.AddScoped<UpdateProfile>();
 builder.Services.AddScoped<ChangeRole>();
+builder.Services.AddScoped<GetStatsSummary>();
+builder.Services.AddScoped<GetPlayedGames>();
+builder.Services.AddScoped<GetPlayerGames>();
+builder.Services.AddScoped<GetPlayerStats>();
 
 builder.Services.AddHostedService<GameDayWorker>();
 

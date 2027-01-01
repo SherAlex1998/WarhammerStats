@@ -1,4 +1,4 @@
-using WarhammerStats.Api.Controllers.Requests;
+using WarhammerStats.Api.Controllers.Requests.Accounts;
 using WarhammerStats.Api.Models;
 using WarhammerStats.Api.Repositories;
 using WarhammerStats.Api.Services;

@@ -1,5 +1,4 @@
 const DAY_MS = 24 * 60 * 60 * 1000
-const SATURDAY = 6
 
 // Dates are "YYYY-MM-DD" strings, as in the API. They are handled in UTC so that no time zone shifts them.
 function toDate(iso: string): Date {
@@ -20,22 +19,6 @@ export function addDays(iso: string, days: number): string {
 
 export function monthAndYear(iso: string): string {
   return `${format(iso, { month: 'long' })} ${iso.slice(0, 4)}`
-}
-
-export function isSaturday(iso: string): boolean {
-  return toDate(iso).getUTCDay() === SATURDAY
-}
-
-function isSunday(iso: string): boolean {
-  return toDate(iso).getUTCDay() === 0
-}
-
-export function gameDaysBetween(from: string, to: string): string[] {
-  const days: string[] = []
-  for (let day = from; day <= to; day = addDays(day, 1)) {
-    if (isSaturday(day) || isSunday(day)) days.push(day)
-  }
-  return days
 }
 
 function format(iso: string, options: Intl.DateTimeFormatOptions): string {

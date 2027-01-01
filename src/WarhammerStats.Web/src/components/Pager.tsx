@@ -2,11 +2,19 @@ import { type ReactNode, useEffect, useRef } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Chevron } from './Chevron'
 
-export function usePage(pageCount: number) {
+const MAX_PAGE = 100_000
+
+// The page from the address. The list itself may turn out to be shorter.
+export function useRequestedPage() {
   const [params] = useSearchParams()
   const requestedPage = params.get('page')
-  const page = Math.min(Math.max(Math.trunc(Number(requestedPage)) || 1, 1), pageCount)
+  const page = Math.min(Math.max(Math.trunc(Number(requestedPage)) || 1, 1), MAX_PAGE)
   return { page, startOfList: useStartOfList(requestedPage) }
+}
+
+export function usePage(pageCount: number) {
+  const { page, startOfList } = useRequestedPage()
+  return { page: Math.min(page, pageCount), startOfList }
 }
 
 // Turning a page leads to the top of the list. The address without a page number leads to the top of the site.

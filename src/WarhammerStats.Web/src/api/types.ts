@@ -1,5 +1,3 @@
-import type { GameResponse, PlayerResponse } from './generated'
-
 export type {
   AccountResponse as Account,
   AccountRole as Role,
@@ -7,7 +5,9 @@ export type {
   FactionGroup,
   FactionResponse as Faction,
   PlayerOptionResponse as PlayerOption,
+  PlayerResponse as Player,
   GameDayResponse as GameDay,
+  GameResponse as Registration,
   MessageResponse as ReviewMessage,
   NewcomerResponse as Newcomer,
   Permission,
@@ -18,18 +18,6 @@ export type {
 } from './generated'
 
 export type SideSize = 1 | 2
-
-// The played games are still invented and have only a part of what the API sends.
-export type Player = Pick<PlayerResponse, 'name' | 'side' | 'factionId'> & {
-  accountId?: number | null
-  // Only registered players have their own page.
-  isRegistered?: boolean
-}
-
-export type Registration = Omit<GameResponse, 'players' | 'systemName' | 'createdByAccountId'> & {
-  createdByAccountId?: number | null
-  players: Player[]
-}
 
 export type NewsPost = {
   id: number

@@ -1,4 +1,5 @@
-using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Responses.Games;
+using WarhammerStats.Api.Controllers.Responses.Messages;
 using Xunit;
 
 namespace WarhammerStats.Api.Tests;

@@ -1,15 +1,9 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { gameDaysQuery, tablesQuery } from './api/club'
-import { history } from './api/mock'
-import type { ClubTable, GameDay, Registration } from './api/types'
+import type { ClubTable, GameDay } from './api/types'
 import { addDays, todayInTashkent } from './lib/dates'
 
 const BOOKING_DAYS = 30
-
-// The played games are invented until the statistics works with the API.
-export function useHistory(): Registration[] {
-  return history
-}
 
 export function useGameDays(): GameDay[] {
   return useSuspenseQuery(gameDaysQuery).data

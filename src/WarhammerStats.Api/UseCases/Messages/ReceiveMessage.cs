@@ -1,5 +1,5 @@
-using WarhammerStats.Api.Controllers.Requests;
-using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Requests.Messages;
+using WarhammerStats.Api.Controllers.Responses.Messages;
 using WarhammerStats.Api.Models.Enums;
 using WarhammerStats.Api.Repositories;
 using WarhammerStats.Database.Messages;

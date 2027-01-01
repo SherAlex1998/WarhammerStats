@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Responses.Club;
 using WarhammerStats.Api.UseCases.Club;
 
 namespace WarhammerStats.Api.Controllers;

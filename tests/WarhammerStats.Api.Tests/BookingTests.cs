@@ -1,8 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using WarhammerStats.Api.Controllers.Requests;
-using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Requests.Games;
+using WarhammerStats.Api.Controllers.Responses.Accounts;
+using WarhammerStats.Api.Controllers.Responses.Games;
 using WarhammerStats.Api.Services;
 using WarhammerStats.Database.Club;
 using Xunit;

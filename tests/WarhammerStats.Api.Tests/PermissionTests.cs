@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
-using WarhammerStats.Api.Controllers.Requests;
-using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Requests.Accounts;
+using WarhammerStats.Api.Controllers.Responses.Accounts;
 using WarhammerStats.Database.Accounts;
 using Xunit;
 

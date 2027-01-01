@@ -1,31 +1,21 @@
-import { isSeekingOpponent } from '../api/games'
 import { useReferenceData } from '../api/referenceData'
 import type { Registration } from '../api/types'
 import { dayMonthYear, weekday } from '../lib/dates'
-import { type DayGames, groupByDay, splitIntoPages } from '../lib/gameList'
+import { groupByDay } from '../lib/gameList'
 import { plural } from '../lib/plural'
-import { usePage } from './Pager'
 import { PlayerNames } from './PlayerNames'
-
-const GAMES_PER_PAGE = 20
 
 export function gamesText(count: number): string {
   return plural(count, ['игра', 'игры', 'игр'])
 }
 
-export function useGamePages(games: Registration[]) {
-  const pages = splitIntoPages(groupByDay(games), GAMES_PER_PAGE)
-  const { page, startOfList } = usePage(Math.max(1, pages.length))
-  return { days: pages[page - 1] ?? [], page, pageCount: pages.length, startOfList }
-}
-
 const tableStyle = 'mt-4 w-full table-fixed text-left max-md:block'
 
-export function GameTable({ days }: { days: DayGames[] }) {
+export function GameTable({ games }: { games: Registration[] }) {
   return (
     <table className={tableStyle}>
       <TableHead firstColumn="Стол" />
-      {days.map((day) => (
+      {groupByDay(games).map((day) => (
         <tbody key={day.date} className="max-md:block">
           <tr className="max-md:block">
             <th colSpan={4} scope="rowgroup" className="px-3 pt-8 pb-3 font-normal max-md:block max-md:px-0">
@@ -81,11 +71,7 @@ function GameRow({ game, isDated = false }: { game: Registration; isDated?: bool
         <PlayerNames players={game.players.filter((player) => player.side === 1)} />
       </td>
       <td className="px-3 py-2.5 max-md:block max-md:p-0">
-        {isSeekingOpponent(game) ? (
-          <p className="text-muted">{(game.opponentsNeeded ?? 1) > 1 ? 'Соперники не указаны' : 'Соперник не указан'}</p>
-        ) : (
-          <PlayerNames players={game.players.filter((player) => player.side === 2)} />
-        )}
+        <PlayerNames players={game.players.filter((player) => player.side === 2)} />
       </td>
       <td className="px-3 py-2.5 text-muted max-md:mt-0.5 max-md:block max-md:p-0 max-md:text-sm">
         <span className={isDated ? '' : 'md:hidden'}>Стол {game.tableNumber}. </span>

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using WarhammerStats.Api.Models;
 using WarhammerStats.Database;
 using WarhammerStats.Database.Games;
 
@@ -60,6 +61,41 @@ public sealed class GameRepository
             .Where(row => row.GameDate >= fromDate && row.Status == GameStatus.Active && gameIds.Contains(row.Id))
             .OrderBy(row => row.GameDate)
             .ThenBy(row => row.TableNumber)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<List<GameEntity>> GetPlayedAsync(
+        PlayedGameFilter filter, DateOnly today, CancellationToken cancellationToken)
+    {
+        var cancelledDates = _db.GameDays
+            .Where(row => row.IsCancelled)
+            .Select(row => row.Date);
+
+        var gamesWithOpponent = _db.GamePlayers
+            .Where(row => row.Side == 2)
+            .Select(row => row.GameId);
+
+        var games = _db.Games
+            .AsNoTracking()
+            .Where(row => row.Status == GameStatus.Active && row.GameDate < today)
+            .Where(row => !cancelledDates.Contains(row.GameDate))
+            .Where(row => gamesWithOpponent.Contains(row.Id));
+
+        if (filter.From is not null) games = games.Where(row => row.GameDate >= filter.From);
+        if (filter.To is not null) games = games.Where(row => row.GameDate <= filter.To);
+        if (filter.SystemId is not null) games = games.Where(row => row.SystemId == filter.SystemId);
+        if (filter.AccountId is not null)
+        {
+            var gameIds = _db.GamePlayers
+                .Where(row => row.AccountId == filter.AccountId)
+                .Select(row => row.GameId);
+            games = games.Where(row => gameIds.Contains(row.Id));
+        }
+
+        return await games
+            .OrderByDescending(row => row.GameDate)
+            .ThenBy(row => row.TableNumber)
+            .ThenBy(row => row.Id)
             .ToListAsync(cancellationToken);
     }
 

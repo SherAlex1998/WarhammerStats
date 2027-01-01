@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using WarhammerStats.Api.Auth;
-using WarhammerStats.Api.Controllers.Requests;
-using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Requests.Club;
+using WarhammerStats.Api.Controllers.Responses.Club;
 using WarhammerStats.Api.Models.Enums;
 using WarhammerStats.Api.UseCases.Club;
 

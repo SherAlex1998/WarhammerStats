@@ -1,5 +1,5 @@
 using System.Net;
-using WarhammerStats.Api.Controllers.Requests;
+using WarhammerStats.Api.Controllers.Requests.Accounts;
 using WarhammerStats.Api.Models;
 using WarhammerStats.Api.UseCases.Accounts;
 using WarhammerStats.Database.Accounts;

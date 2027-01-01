@@ -14,7 +14,7 @@ Telegram ──► Bot ──► API ──► PostgreSQL ◄── MessageProce
 | `WarhammerStats.Api` | принимает сообщения и решения админа, применяет миграции |
 | `WarhammerStats.MessageProcessor` | разбирает сообщения; Основная логика `UseCases/ProcessNextMessage.cs` |
 | `WarhammerStats.Database` | таблицы, справочники, миграции, общие правила для аккаунтов и столов |
-| `WarhammerStats.Web` | сайт клуба: запись на игры и админка работают с сервером, статистика и новости пока выдуманы |
+| `WarhammerStats.Web` | сайт клуба: работает с сервером, выдуманы пока только новости |
 
 Решения по проекту и их причины записаны в [ADR](docs/adr/README.md), требования к сайту — в [БТ](docs/requirements.md).
 

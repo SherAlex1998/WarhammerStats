@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
-using WarhammerStats.Api.Controllers.Requests;
-using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Requests.Messages;
+using WarhammerStats.Api.Controllers.Responses.Messages;
 using WarhammerStats.Database.Games;
 using WarhammerStats.Database.Messages;
 using Xunit;
