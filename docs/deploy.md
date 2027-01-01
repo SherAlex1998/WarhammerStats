@@ -189,20 +189,21 @@ docker compose logs --tail 50 bot processor
 
 Порядок важен: после деплоя сайт перестанет открываться по IP, и до шага 5 его не будет видно. В командах `example.uz` нужно заменить на свой домен.
 
-**1. DNS.** У регистратора домена создать три A-записи на IP сервера в Узбекистане: для самого домена (`@`), `logs` и `docs`. На `logs` откроется Dozzle, на `docs` документация API ([ADR 0028](adr/0028-subdomains.md)). Проверить, что все три отвечают нужным IP. Иногда на это уходит несколько часов:
+**1. DNS.** У регистратора домена создать четыре A-записи на IP сервера в Узбекистане: для самого домена (`@`), `www`, `logs` и `docs`. Адрес с `www` перенаправит на основной ([ADR 0034](adr/0034-www-redirect.md)), на `logs` откроется Dozzle, на `docs` документация API ([ADR 0028](adr/0028-subdomains.md)). Проверить, что все четыре отвечают нужным IP. Иногда на это уходит несколько часов:
 
 ```powershell
 nslookup example.uz
+nslookup www.example.uz
 nslookup logs.example.uz
 nslookup docs.example.uz
 ```
 
-**2. Вход через Telegram.** В @BotFather открыть бота клуба, раздел Login Widget, и добавить два адреса:
+**2. Вход через Telegram.** В @BotFather открыть бота клуба, раздел Login Widget. Если там одно поле для домена, это старый виджет: его нужно переключить на OpenID Connect. Затем добавить адреса маленькими буквами:
 
-```
-https://example.uz
-https://example.uz/api/sign-in/telegram/callback
-```
+| Раздел | Адрес |
+|---|---|
+| Redirect URIs | `https://example.uz/api/sign-in/telegram/callback` |
+| Trusted Origins | `https://example.uz` |
 
 Там же взять Client ID и Client Secret и добавить их в GitHub, в Settings → Secrets and variables → Actions:
 
@@ -228,7 +229,7 @@ sed "s/example\.uz/$DOMAIN/g" /opt/warhammer-stats/deploy/nginx.conf | sudo tee 
 printf 'club:%s\n' "$(openssl passwd -apr1)" | sudo tee /etc/nginx/warhammer-stats.htpasswd > /dev/null
 sudo ln -sf /etc/nginx/sites-available/warhammer-stats /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d $DOMAIN -d logs.$DOMAIN -d docs.$DOMAIN
+sudo certbot --nginx -d $DOMAIN -d www.$DOMAIN -d logs.$DOMAIN -d docs.$DOMAIN
 ```
 
 Certbot сам допишет HTTPS и будет обновлять сертификат.
@@ -246,6 +247,7 @@ docker compose exec postgres psql -U warhammer -d warhammer_stats -c "UPDATE acc
 
 - `docker compose ps`: все сервисы `healthy` или `Up`.
 - `ls /opt/warhammer-stats/backups`: первая копия уже есть.
+- `https://www.example.uz` открывает сайт по адресу без `www`.
 - `https://logs.example.uz` и `https://docs.example.uz` спрашивают пароль.
 - Тестовая запись в теме Telegram появляется на сайте.
 - В «Проверке записей» могут ждать прежние сообщения: при обновлении они разбираются заново.

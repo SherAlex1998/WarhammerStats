@@ -26,8 +26,8 @@ type SelectProps<T> = {
 export function SystemField({ value, onChange, canBeUnknown = false }: SelectProps<string>) {
   const { systems } = useReferenceData()
   return (
-    <Field label="Система" id="system">
-      <select id="system" value={value ?? ''} onChange={(event) => onChange(event.target.value || null)} className="field">
+    <Field label="Система" id="system" isRequired={!canBeUnknown}>
+      <select id="system" value={value ?? ''} required={!canBeUnknown} onChange={(event) => onChange(event.target.value || null)} className="field">
         {canBeUnknown && <option value="">Не указана</option>}
         {systems.map((system) => (
           <option key={system.id} value={system.id}>
@@ -42,8 +42,8 @@ export function SystemField({ value, onChange, canBeUnknown = false }: SelectPro
 export function PointsField({ value, onChange, canBeUnknown = false }: SelectProps<number>) {
   const options = value === null || pointOptions.includes(value) ? pointOptions : [...pointOptions, value].sort((a, b) => a - b)
   return (
-    <Field label="Очки" id="points">
-      <select id="points" value={value ?? ''} onChange={(event) => onChange(Number(event.target.value) || null)} className="field">
+    <Field label="Очки" id="points" isRequired={!canBeUnknown}>
+      <select id="points" value={value ?? ''} required={!canBeUnknown} onChange={(event) => onChange(Number(event.target.value) || null)} className="field">
         {canBeUnknown && <option value="">Нет</option>}
         {options.map((option) => (
           <option key={option} value={option}>
@@ -107,7 +107,7 @@ type PlayerFieldsProps = PlayerLabels & {
 export function PlayerFields({ id, nameLabel, factionLabel, factions, defaultName, factionId, placeholder, listId }: PlayerFieldsProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Field label={nameLabel} id={id}>
+      <Field label={nameLabel} id={id} isRequired>
         <input id={id} name={id} list={listId} defaultValue={defaultName} placeholder={placeholder} required maxLength={80} autoComplete="off" className="field" />
       </Field>
       <FactionField id={id} label={factionLabel} factions={factions} factionId={factionId} />

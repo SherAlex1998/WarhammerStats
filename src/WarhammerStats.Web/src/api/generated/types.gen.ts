@@ -166,6 +166,14 @@ export type NewsPostResponse = {
     imageUrl: null | string;
 };
 
+export type PaginatedResponseOfAccountResponse = {
+    items: Array<AccountResponse>;
+    page: number;
+    pageSize: number;
+    totalCount: number;
+    totalPages: number;
+};
+
 export type PaginatedResponseOfMessageResponse = {
     items: Array<MessageResponse>;
     page: number;
@@ -354,7 +362,11 @@ export type PutApiAccountResponse = PutApiAccountResponses[keyof PutApiAccountRe
 export type GetApiAccountsData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        Query?: string;
+        Page?: number;
+        PageSize?: number;
+    };
     url: '/api/accounts';
 };
 
@@ -362,7 +374,7 @@ export type GetApiAccountsResponses = {
     /**
      * OK
      */
-    200: Array<AccountResponse>;
+    200: PaginatedResponseOfAccountResponse;
 };
 
 export type GetApiAccountsResponse = GetApiAccountsResponses[keyof GetApiAccountsResponses];

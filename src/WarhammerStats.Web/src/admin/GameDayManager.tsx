@@ -90,7 +90,7 @@ function NewDay({ days }: { days: GameDay[] }) {
     <form onSubmit={submit} className="mt-12 border-t-4 border-accent pt-4">
       <h3 className="text-3xl">Новый день</h3>
       <div className="mt-5 grid items-end gap-5 sm:grid-cols-[14rem_auto] sm:justify-start">
-        <Field label="Дата" id="date">
+        <Field label="Дата" id="date" isRequired>
           <input id="date" name="date" type="date" min={todayInTashkent()} required className="field" />
         </Field>
         <button type="submit" disabled={isSaving} className="button-primary">

@@ -36,9 +36,19 @@ public sealed class AccountRepository
         return await FindRegistered().SingleOrDefaultAsync(row => accountIds.Contains(row.Id), cancellationToken);
     }
 
-    public async Task<List<AccountEntity>> GetAllAsync(CancellationToken cancellationToken)
+    public async Task<int> CountAsync(string? query, CancellationToken cancellationToken)
     {
-        return await FindRegistered().OrderBy(row => row.NameKey).ToListAsync(cancellationToken);
+        return await Search(query).CountAsync(cancellationToken);
+    }
+
+    public async Task<List<AccountEntity>> GetPageAsync(
+        string? query, int page, int pageSize, CancellationToken cancellationToken)
+    {
+        return await Search(query)
+            .OrderBy(row => row.NameKey)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<Dictionary<long, AccountEntity>> GetByIdsAsync(List<long> accountIds, CancellationToken cancellationToken)
@@ -119,6 +129,20 @@ public sealed class AccountRepository
             .ExecuteUpdateAsync(update => update.SetProperty(row => row.Role, role), cancellationToken);
 
         return changedRows > 0;
+    }
+
+    private IQueryable<AccountEntity> Search(string? query)
+    {
+        var accounts = FindRegistered();
+
+        var text = PlayerName.Clean(query).ToLowerInvariant().TrimStart('@').Replace('ё', 'е');
+        if (text.Length == 0) return accounts;
+
+        var accountIds = _db.SignIns
+            .Where(row => row.Nickname != null && row.Nickname.ToLower().Contains(text))
+            .Select(row => row.AccountId);
+
+        return accounts.Where(row => row.NameKey.Replace("ё", "е").Contains(text) || accountIds.Contains(row.Id));
     }
 
     private IQueryable<AccountEntity> FindRegistered()

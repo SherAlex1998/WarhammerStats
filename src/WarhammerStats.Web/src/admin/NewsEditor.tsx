@@ -49,22 +49,22 @@ export function NewsEditor({ post, onClose }: NewsEditorProps) {
   return (
     <Dialog title={post ? 'Изменить новость' : 'Новая новость'} subtitle="Появится на главной странице" onClose={onClose}>
       <form onSubmit={submit} className="grid gap-5 p-5 sm:p-6">
-        <Field label="Заголовок" id="title">
+        <Field label="Заголовок" id="title" isRequired>
           <input id="title" name="title" defaultValue={post?.title} required pattern=".*\S.*" maxLength={100} autoComplete="off" className="field" />
         </Field>
-        <Field label="Текст" id="text">
+        <Field label="Текст" id="text" isRequired>
           <textarea id="text" name="text" defaultValue={post?.text} required rows={8} maxLength={5000} className="field py-2" />
         </Field>
         {post?.imageUrl && (
           <div>
-            <img src={post.imageUrl} alt="Картинка новости" className="aspect-3/2 w-full max-w-60 object-cover" />
+            <img src={post.imageUrl} alt="Изображение новости" className="aspect-3/2 w-full max-w-60 object-cover" />
             <label className="mt-2 flex min-h-11 items-center gap-3">
               <input type="checkbox" name="removesImage" className="size-5 shrink-0 accent-accent" />
-              Убрать картинку
+              Убрать изображение
             </label>
           </div>
         )}
-        <Field label={post?.imageUrl ? 'Заменить картинку' : 'Картинка, необязательно'} id="image">
+        <Field label={post?.imageUrl ? 'Заменить изображение' : 'Изображение'} id="image">
           <input id="image" name="image" type="file" accept={IMAGE_TYPES} className="field py-2 text-muted file:mr-3 file:font-medium file:text-ink" />
         </Field>
 

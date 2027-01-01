@@ -113,8 +113,8 @@ export function GameEditor({ game, message, onClose, onMessage }: GameEditorProp
       <form onSubmit={submit} className="grid gap-5 p-5 sm:p-6">
         <PlayerList options={options} author={author} />
         <div className="grid grid-cols-[minmax(0,1fr)_6rem] gap-4 sm:grid-cols-2">
-          <Field label="День" id="gameDate">
-            <select id="gameDate" value={gameDate} onChange={(event) => setGameDate(event.target.value)} className="field">
+          <Field label="День" id="gameDate" isRequired>
+            <select id="gameDate" value={gameDate} required onChange={(event) => setGameDate(event.target.value)} className="field">
               {days.map((day) => (
                 <option key={day} value={day}>
                   {dayAndMonth(day)}, {weekday(day)}
@@ -122,7 +122,7 @@ export function GameEditor({ game, message, onClose, onMessage }: GameEditorProp
               ))}
             </select>
           </Field>
-          <Field label="Стол" id="tableNumber">
+          <Field label="Стол" id="tableNumber" isRequired>
             <select id="tableNumber" value={tableNumber ?? ''} required onChange={(event) => setTableNumber(Number(event.target.value))} className="field">
               {tableNumber === null && <option value="">Нет</option>}
               {tables.map((table) => (

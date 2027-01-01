@@ -52,7 +52,7 @@ export function ProfileForm({ profile, signIns, submitLabel, onSubmit }: Profile
         </label>
       )}
       <div>
-        <Field label="Имя, его видят другие игроки" id="name">
+        <Field label="Имя, его видят другие игроки" id="name" isRequired>
           <input
             id="name"
             value={name}

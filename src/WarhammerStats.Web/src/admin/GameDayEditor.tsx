@@ -5,7 +5,7 @@ import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
 import { Choice } from '../components/GameFields'
 import { dayAndMonth, weekday } from '../lib/dates'
-import { plural } from '../lib/plural'
+import { plural, pluralWord } from '../lib/plural'
 
 type GameDayEditorProps = {
   day: GameDay
@@ -19,6 +19,7 @@ export function GameDayEditor({ day, games, onClose }: GameDayEditorProps) {
   const [error, setError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const gamesText = plural(games, ['игра', 'игры', 'игр'])
+  const registeredText = pluralWord(games, ['зарегистрирована', 'зарегистрировано', 'зарегистрировано'])
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -53,14 +54,18 @@ export function GameDayEditor({ day, games, onClose }: GameDayEditorProps) {
 
         {isCancelled ? (
           <>
-            {games > 0 && <p className="text-accent">На этот день уже есть {gamesText}. Игроки увидят отмену и причину в своём профиле.</p>}
-            <Field label="Причина, необязательно" id="comment">
+            {games > 0 && (
+              <p className="text-accent">
+                На этот день уже {registeredText} {gamesText}. В случае отмены игродня пользователи смогут прочесть причину в своём профиле
+              </p>
+            )}
+            <Field label="Причина" id="comment">
               <input id="comment" name="comment" defaultValue={day.comment ?? ''} maxLength={100} autoComplete="off" className="field" />
             </Field>
           </>
         ) : (
           <>
-            <Field label="Название события, если день особый" id="title">
+            <Field label="Название игродня, если это не рядовой игродень" id="title">
               <input id="title" name="title" defaultValue={day.title ?? ''} maxLength={40} autoComplete="off" placeholder="Турнир" className="field" />
             </Field>
             <Field label="Текст для игроков" id="description">

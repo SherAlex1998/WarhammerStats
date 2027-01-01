@@ -1,3 +1,5 @@
+using WarhammerStats.Api.Controllers.Requests.Accounts;
+using WarhammerStats.Api.Controllers.Responses;
 using WarhammerStats.Api.Controllers.Responses.Accounts;
 using WarhammerStats.Api.Repositories;
 using WarhammerStats.Api.Services;
@@ -15,9 +17,21 @@ public sealed class GetAccounts
         _responseBuilder = responseBuilder;
     }
 
-    public async Task<List<AccountResponse>> ExecuteAsync(CancellationToken cancellationToken)
+    public async Task<PaginatedResponse<AccountResponse>> ExecuteAsync(
+        AccountListRequest request, CancellationToken cancellationToken)
     {
-        var accounts = await _accounts.GetAllAsync(cancellationToken);
-        return await _responseBuilder.BuildAsync(accounts, cancellationToken);
+        var totalCount = await _accounts.CountAsync(request.Query, cancellationToken);
+        var totalPages = (totalCount + request.PageSize - 1) / request.PageSize;
+        var page = Math.Clamp(request.Page, 1, Math.Max(totalPages, 1));
+        var accounts = await _accounts.GetPageAsync(request.Query, page, request.PageSize, cancellationToken);
+
+        return new PaginatedResponse<AccountResponse>
+        {
+            Items = await _responseBuilder.BuildAsync(accounts, cancellationToken),
+            Page = page,
+            PageSize = request.PageSize,
+            TotalCount = totalCount,
+            TotalPages = totalPages,
+        };
     }
 }

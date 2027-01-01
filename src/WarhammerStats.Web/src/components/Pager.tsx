@@ -35,9 +35,12 @@ type PagerProps = {
   label: string
   page: number
   pageCount: number
+  // The names of the arrows. By default the list goes from new to old.
+  previous?: string
+  next?: string
 }
 
-export function Pager({ label, page, pageCount }: PagerProps) {
+export function Pager({ label, page, pageCount, previous = 'Новее', next = 'Старее' }: PagerProps) {
   const [params] = useSearchParams()
   if (pageCount <= 1) return null
 
@@ -46,16 +49,16 @@ export function Pager({ label, page, pageCount }: PagerProps) {
   )
 
   function addressOf(number: number): string {
-    const next = new URLSearchParams(params)
-    next.set('page', String(number))
-    return `?${next}`
+    const address = new URLSearchParams(params)
+    address.set('page', String(number))
+    return `?${address}`
   }
 
   return (
     <nav aria-label={label} className="mt-12 flex items-center justify-center md:mt-14 md:gap-1">
       <PageStep to={addressOf(page - 1)} isAvailable={page > 1}>
         <Chevron to="left" />
-        <span className="max-md:sr-only">Новее</span>
+        <span className="max-md:sr-only">{previous}</span>
       </PageStep>
       {numbers.map((number, index) => (
         <span key={number} className="flex items-center">
@@ -71,7 +74,7 @@ export function Pager({ label, page, pageCount }: PagerProps) {
         </span>
       ))}
       <PageStep to={addressOf(page + 1)} isAvailable={page < pageCount}>
-        <span className="max-md:sr-only">Старее</span>
+        <span className="max-md:sr-only">{next}</span>
         <Chevron to="right" />
       </PageStep>
     </nav>

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using WarhammerStats.Api.Auth;
 using WarhammerStats.Api.Controllers.Requests.Accounts;
+using WarhammerStats.Api.Controllers.Responses;
 using WarhammerStats.Api.Controllers.Responses.Accounts;
 using WarhammerStats.Api.Models.Enums;
 using WarhammerStats.Api.UseCases.Accounts;
@@ -22,9 +23,10 @@ public sealed class AccountsController : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<AccountResponse>>> List(CancellationToken cancellationToken)
+    public async Task<ActionResult<PaginatedResponse<AccountResponse>>> List(
+        [FromQuery] AccountListRequest request, CancellationToken cancellationToken)
     {
-        return await _getAccounts.ExecuteAsync(cancellationToken);
+        return await _getAccounts.ExecuteAsync(request, cancellationToken);
     }
 
     [HttpPut("{id:long}/role")]

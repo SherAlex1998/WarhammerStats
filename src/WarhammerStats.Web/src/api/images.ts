@@ -6,8 +6,8 @@ const MAX_IMAGE_SIZE = 20 * 1024 * 1024
 export const IMAGE_TYPES = 'image/png,image/jpeg,image/webp'
 
 export const imageRefusals: Record<string, string> = {
-  ImageIsWrong: 'Картинка не подошла. Нужен файл PNG, JPEG или WebP.',
-  ImageIsTooBig: 'Картинка больше 20 МБ. Выберите файл поменьше.',
+  ImageIsWrong: 'Изображение не подошло. Нужен файл PNG, JPEG или WebP.',
+  ImageIsTooBig: 'Изображение больше 20 МБ. Выберите файл поменьше.',
 }
 
 export function checkImageSize(image: File) {

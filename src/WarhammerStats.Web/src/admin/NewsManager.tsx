@@ -24,9 +24,7 @@ export function NewsManager() {
       <h2 ref={startOfList} tabIndex={-1} className="mt-8 text-3xl">
         Новости
       </h2>
-      <p className="mt-1 max-w-3xl text-muted">
-        Новость сразу появляется на главной. Ссылки в тексте станут нажимаемыми, так можно добавить альбом с фотографиями.
-      </p>
+      <p className="mt-1 text-muted">Новости отображаются на главной странице</p>
       <button type="button" onClick={() => setEdited('new')} className="button-primary mt-5">
         Написать новость
       </button>
@@ -42,7 +40,7 @@ export function NewsManager() {
               <p className="font-medium wrap-anywhere">{post.title}</p>
               <p className="text-sm text-muted">
                 {dayMonthYear(dateInTashkent(new Date(post.publishedAt)))}
-                {post.imageUrl && ', с картинкой'}
+                {post.imageUrl && ', с изображением'}
               </p>
             </div>
             <div className="grid grid-cols-2 gap-2">

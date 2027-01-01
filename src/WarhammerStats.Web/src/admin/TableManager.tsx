@@ -48,8 +48,8 @@ function TableCard({ table }: { table: ClubTable }) {
       <p className="text-sm text-muted">{games > 0 ? `Впереди ${plural(games, ['игра', 'игры', 'игр'])}` : 'Записей нет'}</p>
       <div className="mt-3 grid gap-2">
         <label className="button-quiet cursor-pointer px-3 text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
-          Сменить картинку
-          <input type="file" accept={IMAGE_TYPES} disabled={change.isPending} onChange={changeImage} aria-label={`Сменить картинку стола ${table.number}`} className="sr-only" />
+          Сменить изображение
+          <input type="file" accept={IMAGE_TYPES} disabled={change.isPending} onChange={changeImage} aria-label={`Сменить изображение стола ${table.number}`} className="sr-only" />
         </label>
         <button
           type="button"
@@ -98,10 +98,10 @@ function NewTable({ tables }: { tables: ClubTable[] }) {
     <form onSubmit={submit} className="mt-12 border-t-4 border-accent pt-4">
       <h3 className="text-3xl">Новый стол</h3>
       <div className="mt-5 grid items-end gap-5 sm:grid-cols-[8rem_minmax(0,1fr)_auto]">
-        <Field label="Номер" id="number">
+        <Field label="Номер" id="number" isRequired>
           <input key={nextNumber} id="number" name="number" type="number" min={1} max={99} required defaultValue={nextNumber} className="field" />
         </Field>
-        <Field label="Картинка, вид сверху. Можно добавить позже" id="image">
+        <Field label="Изображение, вид сверху" id="image">
           <input id="image" name="image" type="file" accept={IMAGE_TYPES} className="field py-2 text-muted file:mr-3 file:font-medium file:text-ink" />
         </Field>
         <button type="submit" disabled={isSaving} className="button-primary">
