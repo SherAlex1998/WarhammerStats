@@ -1,3 +1,5 @@
+using WarhammerStats.Database.Club;
+
 namespace WarhammerStats.Api.Controllers.Responses;
 
 public sealed record GameDayResponse
@@ -8,4 +10,17 @@ public sealed record GameDayResponse
     public required string? Title { get; init; }
     public required string? Description { get; init; }
     public required bool IsBookingOpen { get; init; }
+
+    public static GameDayResponse FromEntity(GameDayEntity row)
+    {
+        return new GameDayResponse
+        {
+            Date = row.Date,
+            IsCancelled = row.IsCancelled,
+            Comment = row.Comment,
+            Title = row.Title,
+            Description = row.Description,
+            IsBookingOpen = row.IsBookingOpen,
+        };
+    }
 }

@@ -13,8 +13,8 @@ Telegram ──► Bot ──► API ──► PostgreSQL ◄── MessageProce
 | `WarhammerStats.Bot` | передаёт сообщения темы в API |
 | `WarhammerStats.Api` | принимает сообщения и решения админа, применяет миграции |
 | `WarhammerStats.MessageProcessor` | разбирает сообщения; Основная логика `UseCases/ProcessNextMessage.cs` |
-| `WarhammerStats.Database` | таблицы, справочники, миграции |
-| `WarhammerStats.Web` | сайт клуба, пока прототип на тестовых данных |
+| `WarhammerStats.Database` | таблицы, справочники, миграции, общие правила для аккаунтов и столов |
+| `WarhammerStats.Web` | сайт клуба: запись на игры и админка работают с сервером, статистика и новости пока выдуманы |
 
 Решения по проекту и их причины записаны в [ADR](docs/adr/README.md), требования к сайту — в [БТ](docs/requirements.md).
 
@@ -61,7 +61,7 @@ npm run api:types
 
 ## Тесты
 
-Проверяют вход, права и скрытые ники. Нужен запущенный Docker: тесты сами поднимают временную базу.
+Проверяют вход, права, скрытые аккаунты, занятые столы и причины проверки. Нужен запущенный Docker: тесты сами поднимают временную базу.
 
 ```powershell
 dotnet test --project tests/WarhammerStats.Api.Tests
@@ -69,5 +69,5 @@ dotnet test --project tests/WarhammerStats.Api.Tests
 
 ## База
 
-- Список игр — представление `current_registrations`.
+- Список игр — таблица `games`. Стол занимают игры со статусом `Active`, игроки лежат в `game_players`.
 - Новые написания фракций, систем и дней добавляются прямо в таблицы-справочники `faction_aliases`, `system_aliases`, `weekday_aliases`. Изменения не требуют перезапуска.

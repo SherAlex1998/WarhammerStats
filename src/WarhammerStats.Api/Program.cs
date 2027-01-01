@@ -7,8 +7,13 @@ using WarhammerStats.Api;
 using WarhammerStats.Api.Auth;
 using WarhammerStats.Api.Repositories;
 using WarhammerStats.Api.Services;
-using WarhammerStats.Api.UseCases;
+using WarhammerStats.Api.UseCases.Accounts;
+using WarhammerStats.Api.UseCases.Club;
+using WarhammerStats.Api.UseCases.Games;
+using WarhammerStats.Api.UseCases.Messages;
 using WarhammerStats.Database;
+using WarhammerStats.Database.Accounts;
+using WarhammerStats.Database.Games;
 
 Console.OutputEncoding = Encoding.UTF8;
 
@@ -26,28 +31,46 @@ if (string.IsNullOrEmpty(connectionString))
 
 builder.Services.AddDbContext<StatsDbContext>(options => options.UseNpgsql(connectionString));
 
+builder.Services.AddScoped<PlayerAccounts>();
+builder.Services.AddScoped<GameBooking>();
+
 builder.Services.AddScoped<MessageRepository>();
-builder.Services.AddScoped<RegistrationRepository>();
+builder.Services.AddScoped<GameRepository>();
 builder.Services.AddScoped<ReferenceDataRepository>();
 builder.Services.AddScoped<GameDayRepository>();
 builder.Services.AddScoped<ClubTableRepository>();
 builder.Services.AddScoped<AccountRepository>();
 
-builder.Services.AddScoped<RegistrationResponseBuilder>();
+builder.Services.AddScoped<GameResponseBuilder>();
+builder.Services.AddScoped<BookingRules>();
+builder.Services.AddScoped<PlayerFinder>();
 builder.Services.AddScoped<MessageResponseBuilder>();
 builder.Services.AddScoped<AccountResponseBuilder>();
 
 builder.Services.AddScoped<ReceiveMessage>();
 builder.Services.AddScoped<GetMessageList>();
 builder.Services.AddScoped<GetMessage>();
+builder.Services.AddScoped<CorrectGame>();
 builder.Services.AddScoped<ConfirmMessage>();
 builder.Services.AddScoped<RejectMessage>();
 builder.Services.AddScoped<RetryMessage>();
 builder.Services.AddScoped<GetUpcomingRegistrations>();
+builder.Services.AddScoped<GetGames>();
+builder.Services.AddScoped<GetMyGames>();
+builder.Services.AddScoped<BookGame>();
+builder.Services.AddScoped<JoinGame>();
+builder.Services.AddScoped<CancelGame>();
+builder.Services.AddScoped<GetPlayerOptions>();
 builder.Services.AddScoped<GetFactions>();
 builder.Services.AddScoped<GetSystems>();
 builder.Services.AddScoped<GetGameDays>();
+builder.Services.AddScoped<GetGameDaysForAdmin>();
+builder.Services.AddScoped<AddGameDay>();
+builder.Services.AddScoped<UpdateGameDay>();
 builder.Services.AddScoped<GetTables>();
+builder.Services.AddScoped<AddTable>();
+builder.Services.AddScoped<HideTable>();
+builder.Services.AddScoped<ChangeTableImage>();
 builder.Services.AddScoped<AddMissingGameDays>();
 builder.Services.AddScoped<CompleteSignIn>();
 builder.Services.AddScoped<RegisterAccount>();
@@ -75,6 +98,12 @@ app.UseStaticFiles(new StaticFileOptions
     FileProvider = new PhysicalFileProvider(TableImages.Folder),
     RequestPath = TableImages.UrlPath,
     OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "public, max-age=31536000, immutable",
+});
+app.UseSwaggerUI(options =>
+{
+    options.RoutePrefix = "docs";
+    options.SwaggerEndpoint("/openapi/v1.json", "Warhammer Tashkent");
+    options.SupportedSubmitMethods();
 });
 app.UseAuthentication();
 app.UseAuthorization();

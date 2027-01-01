@@ -1,11 +1,14 @@
+import { useQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
-import { teamSystems, useReferenceData } from '../api/referenceData'
-import type { Player, Registration } from '../api/types'
+import { bookGame, describeRefusal, isOutdated, joinGame, playerOptionsQuery } from '../api/games'
+import type { PlayerRequest } from '../api/generated'
+import { useReferenceData } from '../api/referenceData'
+import type { Registration } from '../api/types'
 import { useAccount } from '../auth/session'
 import { dayAndMonth, weekday, weekdayAccusative } from '../lib/dates'
-import { bookTable, joinGame } from '../store'
 import { Dialog } from './Dialog'
-import { Choice, duel, FactionField, FormatField, opponentFields, PlayerFields, PointsField, readPlayer, SystemField } from './GameFields'
+import { Choice, duel, FactionField, FormatField, opponentFields, PlayerFields, PointsField, SystemField } from './GameFields'
+import { PlayerList, playerListId, readPlayerRequest } from './PlayerList'
 
 export type BookingTarget = {
   gameDate: string
@@ -16,48 +19,67 @@ export type BookingTarget = {
 type BookingDialogProps = {
   target: BookingTarget
   onClose: () => void
-  onBooked: (message: string) => void
+  onMessage: (message: string) => void
 }
 
-export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps) {
+export function BookingDialog({ target, onClose, onMessage }: BookingDialogProps) {
   const { gameDate, tableNumber, game } = target
-  const { describeGame, factionsOf } = useReferenceData()
+  const { describeGame, factionsOf, findSystem } = useReferenceData()
   const account = useAccount()!
   const [systemId, setSystemId] = useState(game?.systemId ?? 'WH40K')
   const [points, setPoints] = useState(2000)
   const [chosenFormat, setChosenFormat] = useState(duel)
   const [hasOpponents, setHasOpponents] = useState(true)
+  const [error, setError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const { data: options = [] } = useQuery(playerOptionsQuery)
+  const others = options.filter((option) => option.id !== account.id)
 
   const hosts = game?.players.filter((player) => player.side === 1) ?? []
   const factions = factionsOf(systemId)
-  const hasPoints = systemId !== 'KillTeam'
-  const hasFormats = teamSystems.includes(systemId)
+  const system = findSystem(systemId)
+  const hasPoints = system?.hasPoints ?? false
+  const hasFormats = system?.hasTeams ?? false
   const format = hasFormats ? chosenFormat : duel
   const hasPartner = (game?.opponentsNeeded ?? format.hosts) === 2
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
-    const mySide = game ? 2 : 1
-    const us: Player[] = [{ ...readPlayer(form, 'me', mySide), name: account.name, accountId: account.id }]
-    if (hasPartner) us.push(readPlayer(form, 'partner', mySide))
+    const factionId = String(form.get('meFaction') ?? '') || null
 
-    if (game) {
-      joinGame(game.id, us)
-    } else {
-      const them = hasOpponents ? opponentFields(format.opponents).map(({ id }) => readPlayer(form, id, 2)) : []
-      bookTable({
-        gameDate,
-        tableNumber,
-        systemId,
-        points: hasPoints ? points : null,
-        opponentsNeeded: format.opponents,
-        players: [...us, ...them],
-      })
+    let partner: PlayerRequest | null
+    let opponents: PlayerRequest[]
+    try {
+      partner = hasPartner ? readPlayerRequest(form, 'partner', others) : null
+      opponents = !game && hasOpponents ? opponentFields(format.opponents).map(({ id }) => readPlayerRequest(form, id, others)) : []
+    } catch (error) {
+      return setError((error as Error).message)
     }
 
-    onBooked(`Стол ${tableNumber}: Регистрация на ${weekdayAccusative(gameDate)}, ${dayAndMonth(gameDate)}`)
-    onClose()
+    setError('')
+    setIsSaving(true)
+    try {
+      if (game) await joinGame(game.id, { factionId, partner })
+      else
+        await bookGame({
+          gameDate,
+          tableNumber,
+          systemId,
+          points: hasPoints ? points : null,
+          opponentsNeeded: format.opponents,
+          factionId,
+          partner,
+          opponents,
+        })
+      onMessage(`Стол ${tableNumber}: Регистрация на ${weekdayAccusative(gameDate)}, ${dayAndMonth(gameDate)}`)
+      onClose()
+    } catch (error) {
+      setIsSaving(false)
+      if (!isOutdated(error)) return setError(describeRefusal(error))
+      onMessage(describeRefusal(error))
+      onClose()
+    }
   }
 
   return (
@@ -67,6 +89,7 @@ export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps)
       onClose={onClose}
     >
       <form onSubmit={submit} className="grid gap-5 p-5 sm:p-6">
+        <PlayerList options={others} />
         {game && (
           <p className="text-lg">
             {hosts.length > 1 ? 'Соперники' : 'Соперник'}: {hosts.map((player) => player.name).join(' и ')}. {describeGame(game)}
@@ -89,7 +112,7 @@ export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps)
           </div>
           <FactionField id="me" label="Ваша фракция" factions={factions} />
         </div>
-        {hasPartner && <PlayerFields id="partner" nameLabel="Имя или ник напарника" factionLabel="Фракция напарника" factions={factions} />}
+        {hasPartner && <PlayerFields id="partner" nameLabel="Имя или ник напарника" factionLabel="Фракция напарника" factions={factions} listId={playerListId} />}
 
         {!game && (
           <>
@@ -105,11 +128,15 @@ export function BookingDialog({ target, onClose, onBooked }: BookingDialogProps)
                 />
               </div>
             </fieldset>
-            {hasOpponents && opponentFields(format.opponents).map((fields) => <PlayerFields key={fields.id} {...fields} factions={factions} />)}
+            {hasOpponents && opponentFields(format.opponents).map((fields) => <PlayerFields key={fields.id} {...fields} factions={factions} listId={playerListId} />)}
           </>
         )}
 
-        <button type="submit" className="button-primary">
+        <p role="alert" className="text-accent empty:hidden">
+          {error}
+        </p>
+
+        <button type="submit" disabled={isSaving} className="button-primary">
           {game ? 'Записаться на игру' : `Занять стол ${tableNumber}`}
         </button>
       </form>

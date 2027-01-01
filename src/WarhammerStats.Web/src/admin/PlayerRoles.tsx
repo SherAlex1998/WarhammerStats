@@ -33,7 +33,7 @@ export function PlayerRoles() {
           <li key={account.id} className="flex items-center justify-between gap-4 px-3 py-2.5 odd:bg-raised">
             <div className="min-w-0">
               <p className="font-medium wrap-anywhere">
-                <PlayerLink player={{ name: account.name, accountId: account.id }} />
+                <PlayerLink player={{ name: account.name, accountId: account.id, isRegistered: true }} />
               </p>
               <p className="text-sm text-muted wrap-anywhere">{account.signIns.map(describeSignIn).join(', ')}</p>
             </div>

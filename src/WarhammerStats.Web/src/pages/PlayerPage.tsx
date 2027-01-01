@@ -1,11 +1,12 @@
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query'
 import { useParams } from 'react-router'
+import { isPlaying } from '../api/games'
 import { ApiError, getJson } from '../api/client'
 import type { PlayerProfile } from '../api/types'
 import { describeSignIn } from '../auth/methods'
 import { DatedGameTable, gamesText, useGamePages } from '../components/GameTable'
 import { Pager } from '../components/Pager'
-import { isPlaying, useHistory } from '../store'
+import { useHistory } from '../store'
 
 function playerQuery(id: string) {
   return queryOptions({
@@ -36,13 +37,13 @@ export function PlayerPage() {
   }
 
   const { name } = player
-  const nicks = player.signIns.filter((signIn) => signIn.nick)
+  const nicknames = player.signIns.filter((signIn) => signIn.nickname)
 
   return (
     <div className="page pt-8 pb-16 md:pt-12">
       <title>{`${name} | Warhammer Tashkent`}</title>
       <h1 className="text-5xl wrap-anywhere md:text-6xl">{name}</h1>
-      {nicks.length > 0 && <p className="mt-2 text-muted">{nicks.map(describeSignIn).join(', ')}</p>}
+      {nicknames.length > 0 && <p className="mt-2 text-muted">{nicknames.map(describeSignIn).join(', ')}</p>}
 
       <div className="mt-10 flex flex-wrap items-baseline justify-between gap-x-8 border-t-4 border-accent pt-4">
         <h2 ref={startOfList} tabIndex={-1} className="text-3xl">

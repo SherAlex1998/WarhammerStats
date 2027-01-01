@@ -75,11 +75,11 @@ public static class AnswerCleaner
         if (players is null) return null;
 
         var mentions = Text.Mentions(text);
-        var textWithoutNicks = Text.Norm(Text.StripMentions(text));
+        var textWithoutNicknames = Text.Norm(Text.StripMentions(text));
         var cleaned = new List<ParsedPlayer>();
         foreach (var player in players)
         {
-            cleaned.Add(CleanPlayer(player, mentions, textWithoutNicks));
+            cleaned.Add(CleanPlayer(player, mentions, textWithoutNicknames));
         }
         return cleaned;
     }
@@ -101,12 +101,12 @@ public static class AnswerCleaner
         return player with { Faction = faction.Id, FactionQuote = faction.Quote };
     }
 
-    private static ParsedPlayer CleanPlayer(ParsedPlayer player, IReadOnlyList<string> mentions, string textWithoutNicks)
+    private static ParsedPlayer CleanPlayer(ParsedPlayer player, IReadOnlyList<string> mentions, string textWithoutNicknames)
     {
         var faction = player.Faction;
         var quote = string.IsNullOrWhiteSpace(player.FactionQuote) ? null : player.FactionQuote;
 
-        if (quote is not null && !IsQuoteWritten(quote, textWithoutNicks)) faction = null;
+        if (quote is not null && !IsQuoteWritten(quote, textWithoutNicknames)) faction = null;
 
         if (faction is null) quote = null;
 
@@ -119,11 +119,11 @@ public static class AnswerCleaner
         };
     }
 
-    private static bool IsQuoteWritten(string quote, string textWithoutNicks)
+    private static bool IsQuoteWritten(string quote, string textWithoutNicknames)
     {
         var normalizedQuote = Text.Norm(Text.StripMentions(quote));
         if (normalizedQuote.Length == 0) return false;
-        return textWithoutNicks.Contains(normalizedQuote);
+        return textWithoutNicknames.Contains(normalizedQuote);
     }
 
     private static string CleanName(string name, IReadOnlyList<string> mentions)

@@ -6,6 +6,8 @@ public interface IMessageStore
 {
     Task<QueuedMessage?> TakeNextAsync(CancellationToken cancellationToken);
 
+    Task<List<string>> FindBookingProblemsAsync(ProcessingResult result, CancellationToken cancellationToken);
+
     Task<bool> SaveResultAsync(QueuedMessage queued, ProcessingResult result, CancellationToken cancellationToken);
 
     Task<bool> ReturnToQueueAsync(QueuedMessage queued, string error, CancellationToken cancellationToken);

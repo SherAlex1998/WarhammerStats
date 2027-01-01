@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useSearchParams } from 'react-router'
+import { cancelGame, describeRefusal, isPlaying, isSeekingOpponent, useGames } from '../api/games'
 import type { ClubTable, Registration } from '../api/types'
 import { can } from '../auth/roles'
 import { useAccount } from '../auth/session'
@@ -10,7 +11,7 @@ import { DayPicker } from '../components/DayPicker'
 import { EventText } from '../components/EventText'
 import { GameDetails } from '../components/GameDetails'
 import { Toast, useToast } from '../components/Toast'
-import { cancelGame, isPlaying, isSeekingOpponent, leaveGame, useRegistrations, useTables, useUpcomingDays } from '../store'
+import { useTables, useUpcomingDays } from '../store'
 
 const filters = [
   { id: 'all', label: 'Все' },
@@ -21,7 +22,7 @@ const filters = [
 type FilterId = (typeof filters)[number]['id']
 
 export function BookingPage() {
-  const registrations = useRegistrations()
+  const registrations = useGames()
   const clubTables = useTables()
   const days = useUpcomingDays()
   const [params, setParams] = useSearchParams()
@@ -90,6 +91,7 @@ export function BookingPage() {
               game={games.get(table.number)}
               isBookingOpen={isBookingOpen}
               onSelect={() => setParams({ date: day, table: String(table.number) })}
+              onMessage={setMessage}
             />
           ))}
         </ul>
@@ -106,7 +108,7 @@ export function BookingPage() {
           key={`${day}-${target.tableNumber}`}
           target={target}
           onClose={() => setParams({ date: day }, { replace: true })}
-          onBooked={setMessage}
+          onMessage={setMessage}
         />
       )}
 
@@ -131,9 +133,10 @@ type TableRowProps = {
   game: Registration | undefined
   isBookingOpen: boolean
   onSelect: () => void
+  onMessage: (message: string) => void
 }
 
-function TableRow({ table, game, isBookingOpen, onSelect }: TableRowProps) {
+function TableRow({ table, game, isBookingOpen, onSelect, onMessage }: TableRowProps) {
   return (
     <li className="flex items-center gap-3 min-[24rem]:gap-4">
       <Board table={table} game={game} className="w-20 shrink-0 min-[24rem]:w-28 sm:w-40 lg:w-32 xl:w-40" />
@@ -141,15 +144,16 @@ function TableRow({ table, game, isBookingOpen, onSelect }: TableRowProps) {
         <span className="sr-only">Стол {table.number}</span>
         {game ? <GameDetails game={game} /> : <p className="font-semibold text-free min-[22.5rem]:text-lg">Свободен</p>}
       </div>
-      <TableAction table={table} game={game} isBookingOpen={isBookingOpen} onSelect={onSelect} />
+      <TableAction table={table} game={game} isBookingOpen={isBookingOpen} onSelect={onSelect} onMessage={onMessage} />
     </li>
   )
 }
 
 const tableButton = 'button-quiet w-22 shrink-0 px-0 text-sm min-[24rem]:w-26 min-[24rem]:text-base'
 
-function TableAction({ table: { number: tableNumber }, game, isBookingOpen, onSelect }: TableRowProps) {
+function TableAction({ table: { number: tableNumber }, game, isBookingOpen, onSelect, onMessage }: TableRowProps) {
   const account = useAccount()!
+  const [isCancelling, setIsCancelling] = useState(false)
   if (!game) {
     return (
       <button type="button" onClick={onSelect} aria-label={`Занять стол ${tableNumber}`} className={tableButton}>
@@ -158,7 +162,18 @@ function TableAction({ table: { number: tableNumber }, game, isBookingOpen, onSe
     )
   }
 
+  async function cancel(id: number) {
+    setIsCancelling(true)
+    try {
+      await cancelGame(id)
+    } catch (error) {
+      onMessage(describeRefusal(error))
+    }
+    setIsCancelling(false)
+  }
+
   const isMine = isPlaying(game, account)
+  const canCancel = isMine || game.createdByAccountId === account.id || can(account, 'CancelAnyGame')
   return (
     <div className="grid shrink-0 gap-2">
       {isBookingOpen && !isMine && isSeekingOpponent(game) && (
@@ -166,10 +181,11 @@ function TableAction({ table: { number: tableNumber }, game, isBookingOpen, onSe
           Сыграть
         </button>
       )}
-      {(isMine || can(account, 'CancelAnyGame')) && (
+      {canCancel && (
         <button
           type="button"
-          onClick={() => (isMine ? leaveGame(game, account) : cancelGame(game))}
+          disabled={isCancelling}
+          onClick={() => void cancel(game.id)}
           aria-label={isMine ? `Отменить запись на стол ${tableNumber}` : `Отменить игру за столом ${tableNumber}`}
           className={tableButton}
         >

@@ -28,7 +28,7 @@ export function groupByDay(games: Registration[]): DayGames[] {
   const days = new Map<string, Registration[]>()
   for (const game of games) days.set(game.gameDate, [...(days.get(game.gameDate) ?? []), game])
   return [...days]
-    .map(([date, dayGames]) => ({ date, games: dayGames.sort((a, b) => a.tableNumber - b.tableNumber) }))
+    .map(([date, dayGames]) => ({ date, games: dayGames.sort((a, b) => (a.tableNumber ?? 0) - (b.tableNumber ?? 0)) }))
     .sort((a, b) => b.date.localeCompare(a.date))
 }
 

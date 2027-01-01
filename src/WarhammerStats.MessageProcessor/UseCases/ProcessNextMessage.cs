@@ -57,6 +57,13 @@ public sealed class ProcessNextMessage
             return TurnResult.MessageFailed;
         }
 
+        var bookingProblems = await _messageStore.FindBookingProblemsAsync(result, cancellationToken);
+        if (bookingProblems.Count > 0)
+        {
+            result.Problems.AddRange(bookingProblems);
+            result = result with { Status = ProcessingStatus.NeedsReview };
+        }
+
         var isSaved = await _messageStore.SaveResultAsync(queued, result, CancellationToken.None);
         if (isSaved) LogResult(queued.Id, result);
         else LogOutdated(queued.Id);
@@ -96,7 +103,7 @@ public sealed class ProcessNextMessage
     {
         var errors = result.Calls
             .Select(call => call.Error)
-            .OfType<string>()
+            .Where(error => error is not null)
             .Distinct();
 
         return string.Join("; ", errors);

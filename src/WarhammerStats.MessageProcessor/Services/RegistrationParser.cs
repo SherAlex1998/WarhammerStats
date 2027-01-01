@@ -39,7 +39,7 @@ public sealed class RegistrationParser
 
         var vote = AnswerVoting.FindMajority(cleanedAnswers);
 
-        var problems = AnswerChecker.Check(message.Text, vote, factionMatcher, otherFactionMatcher);
+        var problems = AnswerChecker.Check(message, vote, factionMatcher, otherFactionMatcher);
 
         var weekdayMatcher = AliasMatcher.ForWeekdays(referenceData.Weekdays);
         var writtenWeekdays = FindWrittenWeekdays(message.Text, weekdayMatcher);
@@ -67,7 +67,8 @@ public sealed class RegistrationParser
 
     private static bool HasRegistrations(ParsedMessage? answer)
     {
-        return answer?.Registrations is { Count: > 0 };
+        if (answer is null || answer.Registrations is null) return false;
+        return answer.Registrations.Count > 0;
     }
 
     private static ProcessingStatus ChooseStatus(ParsedMessage? answer, List<string> problems)

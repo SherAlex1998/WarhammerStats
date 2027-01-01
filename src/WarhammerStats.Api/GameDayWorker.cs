@@ -1,4 +1,4 @@
-using WarhammerStats.Api.UseCases;
+using WarhammerStats.Api.UseCases.Club;
 
 namespace WarhammerStats.Api;
 

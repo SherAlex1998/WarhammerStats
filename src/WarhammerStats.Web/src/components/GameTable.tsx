@@ -1,9 +1,9 @@
+import { isSeekingOpponent } from '../api/games'
 import { useReferenceData } from '../api/referenceData'
 import type { Registration } from '../api/types'
 import { dayMonthYear, weekday } from '../lib/dates'
 import { type DayGames, groupByDay, splitIntoPages } from '../lib/gameList'
 import { plural } from '../lib/plural'
-import { isSeekingOpponent } from '../store'
 import { usePage } from './Pager'
 import { PlayerNames } from './PlayerNames'
 
@@ -82,7 +82,7 @@ function GameRow({ game, isDated = false }: { game: Registration; isDated?: bool
       </td>
       <td className="px-3 py-2.5 max-md:block max-md:p-0">
         {isSeekingOpponent(game) ? (
-          <p className="text-muted">{game.opponentsNeeded > 1 ? 'Соперники не указаны' : 'Соперник не указан'}</p>
+          <p className="text-muted">{(game.opponentsNeeded ?? 1) > 1 ? 'Соперники не указаны' : 'Соперник не указан'}</p>
         ) : (
           <PlayerNames players={game.players.filter((player) => player.side === 2)} />
         )}

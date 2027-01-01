@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using WarhammerStats.Api.Controllers.Responses;
-using WarhammerStats.Api.UseCases;
+using WarhammerStats.Api.UseCases.Games;
 
 namespace WarhammerStats.Api.Controllers;
 

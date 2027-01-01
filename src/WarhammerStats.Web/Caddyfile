@@ -26,13 +26,17 @@
 		@read {
 			method GET
 			path /api/factions /api/systems /api/game-days /api/tables /api/images/*
-			path /api/account /api/accounts /api/players/*
+			path /api/account /api/accounts /api/players /api/players/*
+			path /api/games /api/games/mine /api/messages /api/game-days/all
 			path /api/sign-in/methods /api/sign-in/newcomer /api/sign-in/complete
 			path /api/sign-in/telegram /api/sign-in/telegram/callback
 		}
 		@write {
 			method POST PUT
-			path /api/account /api/accounts/* /api/sign-out
+			path /api/account /api/accounts/* /api/sign-out /api/games /api/games/*
+			path /api/game-days /api/game-days/* /api/tables /api/tables/*
+			# Not /api/messages/*: it would also open the method of the bot, /api/messages/.
+			path /api/messages/*/confirm /api/messages/*/reject /api/messages/*/games /api/messages/*/games/*
 		}
 		handle @read {
 			reverse_proxy api:5080

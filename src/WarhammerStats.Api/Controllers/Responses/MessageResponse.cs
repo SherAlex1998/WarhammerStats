@@ -1,4 +1,4 @@
-using WarhammerStats.Database;
+using WarhammerStats.Database.Messages;
 
 namespace WarhammerStats.Api.Controllers.Responses;
 
@@ -18,28 +18,7 @@ public sealed record MessageResponse
 
     public string? Error { get; init; }
 
-    public required List<RegistrationResponse> Registrations { get; init; }
-}
+    public required bool IsCorrected { get; init; }
 
-public sealed record RegistrationResponse
-{
-    public required DateOnly GameDate { get; init; }
-    public int? TableNumber { get; init; }
-    public string? SystemId { get; init; }
-    public string? SystemName { get; init; }
-    public int? Points { get; init; }
-    public int? OpponentsNeeded { get; init; }
-    public required List<PlayerResponse> Players { get; init; }
-}
-
-public sealed record PlayerResponse
-{
-    public required string Name { get; init; }
-
-    public int? Side { get; init; }
-
-    public string? FactionId { get; init; }
-    public string? FactionName { get; init; }
-
-    public string? FactionQuote { get; init; }
+    public required List<GameResponse> Registrations { get; init; }
 }

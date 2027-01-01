@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WarhammerStats.MessageProcessor.Models;
 using WarhammerStats.Database;
+using WarhammerStats.Database.ReferenceData;
 
 namespace WarhammerStats.MessageProcessor.Infrastructure.Database;
 

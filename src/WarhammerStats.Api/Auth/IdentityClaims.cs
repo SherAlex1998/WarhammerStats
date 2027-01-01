@@ -1,6 +1,6 @@
 using System.Security.Claims;
 using WarhammerStats.Api.Models;
-using WarhammerStats.Api.Services;
+using WarhammerStats.Database.Accounts;
 
 namespace WarhammerStats.Api.Auth;
 
@@ -8,7 +8,7 @@ public static class IdentityClaims
 {
     private const string Method = "method";
     private const string ExternalId = "external_id";
-    private const string Nick = "nick";
+    private const string Nickname = "nickname";
     private const string Name = "name";
 
     public static ClaimsPrincipal ToPrincipal(ExternalIdentity identity)
@@ -19,7 +19,7 @@ public static class IdentityClaims
             new(ExternalId, identity.ExternalId),
             new(Name, identity.Name),
         };
-        if (identity.Nick is not null) claims.Add(new Claim(Nick, identity.Nick));
+        if (identity.Nickname is not null) claims.Add(new Claim(Nickname, identity.Nickname));
 
         return new ClaimsPrincipal(new ClaimsIdentity(claims, AuthSchemes.Newcomer));
     }
@@ -30,7 +30,7 @@ public static class IdentityClaims
         {
             Method = principal.FindFirstValue(Method)!,
             ExternalId = principal.FindFirstValue(ExternalId)!,
-            Nick = principal.FindFirstValue(Nick),
+            Nickname = principal.FindFirstValue(Nickname),
             Name = principal.FindFirstValue(Name) ?? "",
         };
     }
@@ -40,12 +40,12 @@ public static class IdentityClaims
         var telegramId = principal.FindFirstValue("id");
         if (string.IsNullOrEmpty(telegramId)) return null;
 
-        var nick = principal.FindFirstValue("preferred_username");
+        var nickname = principal.FindFirstValue("preferred_username");
         return new ExternalIdentity
         {
             Method = SignInMethods.Telegram,
             ExternalId = telegramId,
-            Nick = string.IsNullOrEmpty(nick) ? null : nick.TrimStart('@'),
+            Nickname = string.IsNullOrEmpty(nickname) ? null : nickname.TrimStart('@'),
             Name = PlayerName.Clean(principal.FindFirstValue("name")),
         };
     }

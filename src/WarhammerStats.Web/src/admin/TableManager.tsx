@@ -1,16 +1,14 @@
+import { useMutation } from '@tanstack/react-query'
 import { useState, type ChangeEvent, type FormEvent } from 'react'
+import { addTable, changeTableImage, describeClubRefusal, hideTable } from '../api/club'
+import { useGames } from '../api/games'
 import type { ClubTable } from '../api/types'
 import { Board } from '../components/Board'
 import { Field } from '../components/Field'
 import { plural } from '../lib/plural'
-import { addTable, updateTable, useRegistrations, useTables } from '../store'
+import { useTables } from '../store'
 
 const IMAGE_TYPES = 'image/png,image/jpeg,image/webp'
-
-function readImage(event: ChangeEvent<HTMLInputElement>): string | null {
-  const file = event.target.files?.[0]
-  return file ? URL.createObjectURL(file) : null
-}
 
 export function TableManager() {
   const tables = useTables()
@@ -30,11 +28,15 @@ export function TableManager() {
 }
 
 function TableCard({ table }: { table: ClubTable }) {
-  const games = useRegistrations().filter((game) => game.tableNumber === table.number).length
+  const games = useGames().filter((game) => game.tableNumber === table.number).length
+
+  const change = useMutation({ mutationFn: (action: () => Promise<void>) => action() })
 
   function changeImage(event: ChangeEvent<HTMLInputElement>) {
-    const imageUrl = readImage(event)
-    if (imageUrl) updateTable(table.number, { imageUrl })
+    const image = event.target.files?.[0]
+    if (image) change.mutate(() => changeTableImage(table.number, image))
+    // Lets the person choose the same file again after a mistake.
+    event.target.value = ''
   }
 
   return (
@@ -45,20 +47,24 @@ function TableCard({ table }: { table: ClubTable }) {
         {table.isHidden && <span className="font-normal text-muted">, скрыт</span>}
       </p>
       <p className="text-sm text-muted">{games > 0 ? `Впереди ${plural(games, ['игра', 'игры', 'игр'])}` : 'Записей нет'}</p>
-      <div className="mt-3 flex flex-wrap gap-2">
+      <div className="mt-3 grid gap-2">
         <label className="button-quiet cursor-pointer px-3 text-sm has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent">
           Сменить картинку
-          <input type="file" accept={IMAGE_TYPES} onChange={changeImage} aria-label={`Сменить картинку стола ${table.number}`} className="sr-only" />
+          <input type="file" accept={IMAGE_TYPES} disabled={change.isPending} onChange={changeImage} aria-label={`Сменить картинку стола ${table.number}`} className="sr-only" />
         </label>
         <button
           type="button"
-          onClick={() => updateTable(table.number, { isHidden: !table.isHidden })}
+          disabled={change.isPending}
+          onClick={() => change.mutate(() => hideTable(table.number, !table.isHidden))}
           aria-label={`${table.isHidden ? 'Вернуть' : 'Скрыть'} стол ${table.number}`}
           className="button-quiet px-3 text-sm"
         >
           {table.isHidden ? 'Вернуть' : 'Скрыть'}
         </button>
       </div>
+      <p role="alert" className="mt-2 text-sm text-accent empty:hidden">
+        {change.isError && describeClubRefusal(change.error)}
+      </p>
     </li>
   )
 }
@@ -66,17 +72,27 @@ function TableCard({ table }: { table: ClubTable }) {
 function NewTable({ tables }: { tables: ClubTable[] }) {
   const nextNumber = Math.max(0, ...tables.map((table) => table.number)) + 1
   const [error, setError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    const number = Number(form.get('number'))
-    if (tables.some((table) => table.number === number)) return setError(`Стол ${number} уже есть.`)
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const number = Number(data.get('number'))
+    const image = data.get('image') as File
 
-    const image = form.get('image') as File
-    addTable({ number, imageUrl: image.size > 0 ? URL.createObjectURL(image) : null, isHidden: false })
     setError('')
-    event.currentTarget.reset()
+    setIsSaving(true)
+    let isAdded = false
+    try {
+      await addTable(number)
+      isAdded = true
+      form.reset()
+      if (image.size > 0) await changeTableImage(number, image)
+    } catch (error) {
+      setError(`${isAdded ? `Стол ${number} добавлен. ` : ''}${describeClubRefusal(error)}`)
+    }
+    setIsSaving(false)
   }
 
   return (
@@ -89,7 +105,7 @@ function NewTable({ tables }: { tables: ClubTable[] }) {
         <Field label="Картинка, вид сверху. Можно добавить позже" id="image">
           <input id="image" name="image" type="file" accept={IMAGE_TYPES} className="field py-2 text-muted file:mr-3 file:font-medium file:text-ink" />
         </Field>
-        <button type="submit" className="button-primary">
+        <button type="submit" disabled={isSaving} className="button-primary">
           Добавить стол
         </button>
       </div>

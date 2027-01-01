@@ -1,14 +1,15 @@
+import { useQuery } from '@tanstack/react-query'
 import { Navigate, Outlet, useMatch } from 'react-router'
+import { reviewMessagesQuery } from '../api/messages'
 import { can } from '../auth/roles'
 import { useAccount } from '../auth/session'
 import { NoAccess } from '../components/NoAccess'
 import { Tabs } from '../components/Tabs'
-import { useReviewMessages } from './reviewStore'
 import { adminSections } from './sections'
 
 export function AdminPage() {
   const account = useAccount()
-  const waiting = useReviewMessages().length
+  const { data: waiting } = useQuery({ ...reviewMessagesQuery, enabled: can(account, 'ReviewMessages') })
   const isIndex = useMatch('/admin')
 
   const available = adminSections.filter(({ permission }) => can(account, permission))
@@ -21,7 +22,7 @@ export function AdminPage() {
       <h1 className="text-5xl md:text-6xl">Административная панель</h1>
       <Tabs
         label="Разделы административной панели"
-        tabs={available.map(({ path, label }) => ({ to: `/admin/${path}`, label, count: path === 'review' ? waiting : undefined }))}
+        tabs={available.map(({ path, label }) => ({ to: `/admin/${path}`, label, count: path === 'review' ? waiting?.totalCount : undefined }))}
       />
       <Outlet />
     </div>

@@ -1,5 +1,5 @@
 import { useReferenceData } from '../api/referenceData'
-import type { Faction, Player, SideSize } from '../api/types'
+import type { Faction, SideSize } from '../api/types'
 import { FactionOptions } from './FactionOptions'
 import { Field } from './Field'
 
@@ -15,11 +15,6 @@ export const formats: Format[] = [
   { label: '2 на 1', hosts: 2, opponents: 1 },
   { label: '2 на 2', hosts: 2, opponents: 2 },
 ]
-
-export function readPlayer(form: FormData, id: string, side: Player['side']): Player {
-  const text = (name: string) => String(form.get(name) ?? '').trim()
-  return { name: text(id), side, factionId: text(`${id}Faction`) || null }
-}
 
 type SelectProps<T> = {
   value: T | null
@@ -102,16 +97,20 @@ export function opponentFields(count: SideSize): PlayerLabels[] {
 
 type PlayerFieldsProps = PlayerLabels & {
   factions: Faction[]
-  player?: Player
+  defaultName?: string
+  factionId?: string | null
+  placeholder?: string
+  // The list of suggestions for the name.
+  listId?: string
 }
 
-export function PlayerFields({ id, nameLabel, factionLabel, factions, player }: PlayerFieldsProps) {
+export function PlayerFields({ id, nameLabel, factionLabel, factions, defaultName, factionId, placeholder, listId }: PlayerFieldsProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label={nameLabel} id={id}>
-        <input id={id} name={id} defaultValue={player?.name} required maxLength={40} autoComplete="off" className="field" />
+        <input id={id} name={id} list={listId} defaultValue={defaultName} placeholder={placeholder} required maxLength={80} autoComplete="off" className="field" />
       </Field>
-      <FactionField id={id} label={factionLabel} factions={factions} factionId={player?.factionId} />
+      <FactionField id={id} label={factionLabel} factions={factions} factionId={factionId} />
     </div>
   )
 }

@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using WarhammerStats.Api.Auth;
 using WarhammerStats.Api.Controllers.Responses;
 using WarhammerStats.Api.Models;
-using WarhammerStats.Api.UseCases;
+using WarhammerStats.Api.UseCases.Accounts;
+using WarhammerStats.Database.Accounts;
 
 namespace WarhammerStats.Api.Controllers;
 
@@ -76,7 +77,7 @@ public sealed class SignInController : ControllerBase
         return new NewcomerResponse
         {
             Name = identity.Name,
-            SignIn = new SignInResponse { Method = identity.Method, Nick = identity.Nick },
+            SignIn = new SignInResponse { Method = identity.Method, Nickname = identity.Nickname },
         };
     }
 
@@ -118,13 +119,13 @@ public sealed class SignInController : ControllerBase
         }
     }
 
-    private static ExternalIdentity BuildTestUser(string externalId, string nick, string name)
+    private static ExternalIdentity BuildTestUser(string externalId, string nickname, string name)
     {
         return new ExternalIdentity
         {
             Method = SignInMethods.Test,
             ExternalId = externalId,
-            Nick = nick,
+            Nickname = nickname,
             Name = name,
         };
     }

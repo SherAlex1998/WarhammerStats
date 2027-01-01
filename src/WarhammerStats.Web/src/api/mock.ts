@@ -1,9 +1,8 @@
-import { addDays, endOfNextMonth, gameDaysBetween, isSaturday, todayInTashkent } from '../lib/dates'
+import { addDays, gameDaysBetween, isSaturday, todayInTashkent } from '../lib/dates'
 import paintingImage from '../assets/news/painting.svg'
 import terrainImage from '../assets/news/terrain.svg'
 import tournamentImage from '../assets/news/tournament.svg'
-import { teamSystems } from './referenceData'
-import type { NewsPost, Player, Registration, ReviewMessage, SideSize } from './types'
+import type { NewsPost, Player, Registration, SideSize } from './types'
 
 const tableNumbers = [1, 2, 3, 4, 5, 6, 7, 8]
 
@@ -89,11 +88,13 @@ function pickFaction(systemId: string, player: MockPlayer): string | null {
 
 let nextId = 1
 
-export function createId(): number {
+function createId(): number {
   return nextId++
 }
 
 type Format = { hosts: SideSize; opponents: SideSize }
+
+const teamSystems = ['WH40K', 'KillTeam']
 
 const duel: Format = { hosts: 1, opponents: 1 }
 const teamFormats: Format[] = [
@@ -135,106 +136,13 @@ function createGameDay(gameDate: string, gameCount: number, seekingCount = 0, fi
 
 const today = todayInTashkent()
 
-const upcomingDays = gameDaysBetween(today, endOfNextMonth(today))
-
 function createHistory(): Registration[] {
   return gameDaysBetween(addDays(today, -7 * HISTORY_WEEKS), addDays(today, -1)).flatMap((day) =>
     createGameDay(day, isSaturday(day) ? randomInt(4, tableNumbers.length) : randomInt(1, 4)),
   )
 }
 
-function createUpcoming(): Registration[] {
-  const plan: { games: number; seeking: number; formats?: Format[] }[] = [
-    { games: 6, seeking: 2, formats: [duel, ...teamFormats] },
-    { games: 3, seeking: 1 },
-    { games: 2, seeking: 1 },
-    { games: 1, seeking: 0 },
-    { games: 1, seeking: 1 },
-  ]
-  return plan.flatMap(({ games, seeking, formats }, index) => createGameDay(upcomingDays[index]!, games, seeking, formats))
-}
-
 export const history = createHistory()
-export const upcoming = createUpcoming()
-
-function mockPlayer(name: string, side: 1 | 2, factionId: string | null = null): Player {
-  return { name, side, factionId }
-}
-
-function createReviewMessages(): ReviewMessage[] {
-  const [firstDay = '', secondDay = '', thirdDay = ''] = upcomingDays
-  const takenOn = (day: string) => upcoming.filter((game) => game.gameDate === day).map((game) => game.tableNumber)
-  const freeOn = (day: string) => tableNumbers.filter((number) => !takenOn(day).includes(number))
-  const killTeamTable = freeOn(firstDay)[0]!
-  const takenTable = takenOn(secondDay)[0]!
-  const [teamTable = 1, unclearTable = 2] = freeOn(thirdDay)
-
-  return [
-    {
-      id: 501,
-      authorName: 'Александр Ша',
-      authorUsername: '@demo_player_1',
-      sentAt: addDays(today, -1),
-      text: `Стол ${killTeamTable} Александр Ша vs Тимур килтим, орки vs некроны`,
-      problems: ['faction_of_other_game:orks|necrons'],
-      registrations: [
-        { id: createId(), gameDate: firstDay, tableNumber: killTeamTable, systemId: 'KillTeam', points: null, opponentsNeeded: 1, players: [mockPlayer('Александр Ша', 1), mockPlayer('Тимур', 2)] },
-      ],
-    },
-    {
-      id: 502,
-      authorName: 'Адлер',
-      authorUsername: '@demo_player_4',
-      sentAt: addDays(today, -1),
-      text: `Стол ${takenTable} Адлер vs Эмиль Death Guard - World Eaters 40к 2000`,
-      problems: ['dict_sees_more:world_eaters'],
-      registrations: [
-        { id: createId(), gameDate: secondDay, tableNumber: takenTable, systemId: 'WH40K', points: 2000, opponentsNeeded: 1, players: [mockPlayer('Адлер', 1), mockPlayer('Эмиль', 2, 'death_guard')] },
-      ],
-    },
-    {
-      id: 503,
-      authorName: 'Катя',
-      authorUsername: null,
-      sentAt: addDays(today, -2),
-      text: `${teamTable} стол: Катя и Антон vs Далер и Ибрагим 2х2, ваха`,
-      problems: ['points_not_in_text:2000'],
-      registrations: [
-        {
-          id: createId(),
-          gameDate: thirdDay,
-          tableNumber: teamTable,
-          systemId: 'WH40K',
-          points: 2000,
-          opponentsNeeded: 2,
-          players: [mockPlayer('Катя', 1), mockPlayer('Антон', 1), mockPlayer('Далер', 2), mockPlayer('Ибрагим', 2)],
-        },
-      ],
-    },
-    {
-      id: 504,
-      authorName: 'Джасур',
-      authorUsername: '@demo_player_14',
-      sentAt: addDays(today, -2),
-      text: `Стол ${unclearTable} Джасур (Space Wolves) vs Таймаз (тау), в субботу или в воскресенье`,
-      problems: ['several_days:Saturday|Sunday', 'votes_disagree:2/3'],
-      registrations: [
-        { id: createId(), gameDate: thirdDay, tableNumber: unclearTable, systemId: null, points: null, opponentsNeeded: 1, players: [mockPlayer('Джасур', 1, 'space_wolves'), mockPlayer('Таймаз', 2, 'tau_empire')] },
-      ],
-    },
-    {
-      id: 505,
-      authorName: 'Гриша',
-      authorUsername: null,
-      sentAt: addDays(today, -3),
-      text: 'Ребят, а стол 4 кто-нибудь уже занимал?',
-      problems: ['empty_but_looks_like_registration'],
-      registrations: [],
-    },
-  ]
-}
-
-export const reviewMessages = createReviewMessages()
 
 export const news: NewsPost[] = [
   {

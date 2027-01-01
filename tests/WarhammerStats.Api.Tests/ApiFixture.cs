@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Testcontainers.PostgreSql;
 using WarhammerStats.Api.Tests;
 using WarhammerStats.Database;
+using WarhammerStats.Database.Accounts;
 using Xunit;
 
 [assembly: AssemblyFixture(typeof(ApiFixture))]
@@ -14,6 +15,9 @@ namespace WarhammerStats.Api.Tests;
 public sealed class ApiFixture : IAsyncLifetime
 {
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:17-alpine").Build();
+
+    public DbContextOptions<StatsDbContext> DatabaseOptions =>
+        new DbContextOptionsBuilder<StatsDbContext>().UseNpgsql(_database.GetConnectionString()).Options;
 
     private WebApplicationFactory<Program> _development = null!;
     private WebApplicationFactory<Program> _production = null!;
@@ -42,10 +46,28 @@ public sealed class ApiFixture : IAsyncLifetime
         return CreateClient(_production);
     }
 
-    public async Task MakeAdminAsync(long accountId)
+    public StatsDbContext CreateDatabase()
+    {
+        return new StatsDbContext(DatabaseOptions);
+    }
+
+    public async Task<TResult> RunAsync<TService, TResult>(Func<TService, Task<TResult>> action) where TService : notnull
     {
         await using var scope = _development.Services.CreateAsyncScope();
-        var db = scope.ServiceProvider.GetRequiredService<StatsDbContext>();
+        return await action(scope.ServiceProvider.GetRequiredService<TService>());
+    }
+
+    public async Task<HttpClient> CreateAdminAsync()
+    {
+        var admin = CreateVisitor();
+        var account = await admin.CreatePlayerAsync();
+        await MakeAdminAsync(account.Id);
+        return admin;
+    }
+
+    public async Task MakeAdminAsync(long accountId)
+    {
+        await using var db = CreateDatabase();
         await db.Accounts
             .Where(row => row.Id == accountId)
             .ExecuteUpdateAsync(update => update.SetProperty(row => row.Role, AccountRole.Admin));

@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react'
+import { describeClubRefusal, updateGameDay } from '../api/club'
 import type { GameDay } from '../api/types'
 import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
 import { Choice } from '../components/GameFields'
 import { dayAndMonth, weekday } from '../lib/dates'
 import { plural } from '../lib/plural'
-import { updateGameDay } from '../store'
 
 type GameDayEditorProps = {
   day: GameDay
@@ -16,19 +16,28 @@ type GameDayEditorProps = {
 export function GameDayEditor({ day, games, onClose }: GameDayEditorProps) {
   const [isCancelled, setIsCancelled] = useState(day.isCancelled)
   const [isBookingOpen, setIsBookingOpen] = useState(day.isBookingOpen)
+  const [error, setError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
   const gamesText = plural(games, ['игра', 'игры', 'игр'])
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const text = (name: string) => String(form.get(name) ?? '').trim() || null
-    updateGameDay(
-      day.date,
-      isCancelled
-        ? { isCancelled, comment: text('comment') }
-        : { isCancelled, comment: null, title: text('title'), description: text('description'), isBookingOpen },
-    )
-    onClose()
+    // A cancelled day keeps its title and text in case it returns.
+    const changes = isCancelled
+      ? { ...day, isCancelled, comment: text('comment') }
+      : { isCancelled, comment: null, title: text('title'), description: text('description'), isBookingOpen }
+
+    setError('')
+    setIsSaving(true)
+    try {
+      await updateGameDay(day.date, changes)
+      onClose()
+    } catch (error) {
+      setError(describeClubRefusal(error))
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -72,7 +81,11 @@ export function GameDayEditor({ day, games, onClose }: GameDayEditorProps) {
           </>
         )}
 
-        <button type="submit" className="button-primary">
+        <p role="alert" className="text-accent empty:hidden">
+          {error}
+        </p>
+
+        <button type="submit" disabled={isSaving} className="button-primary">
           Сохранить
         </button>
       </form>

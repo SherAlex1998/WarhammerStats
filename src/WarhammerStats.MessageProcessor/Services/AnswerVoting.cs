@@ -6,16 +6,13 @@ public static class AnswerVoting
 {
     public static VoteResult FindMajority(List<ParsedMessage?> answers)
     {
-        var winners = answers
-            .GroupBy(answer => VoteKey(answer))
-            .OrderByDescending(group => group.Count())
-            .First()
-            .ToList();
+        var sameAnswers = answers.GroupBy(answer => VoteKey(answer));
+        var majority = sameAnswers.MaxBy(group => group.Count())!.ToList();
 
         return new VoteResult
         {
-            Winner = winners[0],
-            Agreement = winners.Count,
+            Winner = majority[0],
+            Agreement = majority.Count,
             Votes = answers.Count,
         };
     }

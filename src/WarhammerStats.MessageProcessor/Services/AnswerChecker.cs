@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using WarhammerStats.Database.Games;
 using WarhammerStats.MessageProcessor.Models;
 
 namespace WarhammerStats.MessageProcessor.Services;
@@ -10,7 +11,7 @@ public static partial class AnswerChecker
     private const int MaxPoints = 10000;
 
     public static List<string> Check(
-        string text, VoteResult vote, AliasMatcher factionMatcher, AliasMatcher otherFactionMatcher)
+        IncomingMessage message, VoteResult vote, AliasMatcher factionMatcher, AliasMatcher otherFactionMatcher)
     {
         var flags = new List<string>();
 
@@ -22,13 +23,14 @@ public static partial class AnswerChecker
             return flags;
         }
 
-        flags.AddRange(CheckAgainstText(text, vote.Winner, factionMatcher, otherFactionMatcher));
+        flags.AddRange(CheckAgainstText(message, vote.Winner, factionMatcher, otherFactionMatcher));
         return flags;
     }
 
     private static List<string> CheckAgainstText(
-        string text, ParsedMessage answer, AliasMatcher factionMatcher, AliasMatcher otherFactionMatcher)
+        IncomingMessage message, ParsedMessage answer, AliasMatcher factionMatcher, AliasMatcher otherFactionMatcher)
     {
+        var text = message.Text;
         var flags = new List<string>();
         var registrations = answer.Registrations ?? [];
 
@@ -47,10 +49,11 @@ public static partial class AnswerChecker
             CheckSides(players, flags);
             foreach (var player in players)
             {
-                CheckName(text, player, factionMatcher, flags);
+                CheckName(message, player, factionMatcher, flags);
                 CheckFaction(text, player, factionMatcher, flags);
             }
         }
+        CheckRepeatedTables(registrations, flags);
         CheckMissedFactions(text, registrations, factionMatcher, flags);
         CheckOtherGames(text, factionMatcher, otherFactionMatcher, flags);
 
@@ -59,10 +62,26 @@ public static partial class AnswerChecker
 
     private static void CheckTable(string text, int? table, List<string> flags)
     {
-        if (table is null) return;
+        if (table is null)
+        {
+            flags.Add("no_table");
+            return;
+        }
         if (TableWritten(text, table.Value)) return;
 
         flags.Add($"table_not_in_text:{table}");
+    }
+
+    private static void CheckRepeatedTables(List<ParsedRegistration> registrations, List<string> flags)
+    {
+        var repeatedTables = registrations
+            .Where(registration => registration.Table is not null)
+            .GroupBy(registration => registration.Table)
+            .Where(games => games.Count() > 1);
+        foreach (var games in repeatedTables)
+        {
+            flags.Add($"same_table_twice:{games.Key}");
+        }
     }
 
     private static void CheckPoints(string text, int? points, List<ParsedPlayer> players, List<string> flags)
@@ -89,12 +108,20 @@ public static partial class AnswerChecker
         flags.Add($"players:{firstSide}v{secondSide}");
     }
 
-    private static void CheckName(string text, ParsedPlayer player, AliasMatcher factionMatcher, List<string> flags)
+    private static void CheckName(
+        IncomingMessage message, ParsedPlayer player, AliasMatcher factionMatcher, List<string> flags)
     {
-        if (!IsNameWritten(text, player.Name)) flags.Add($"name_not_in_text:{player.Name}");
+        if (!IsNameWritten(message.Text, player.Name)) flags.Add($"name_not_in_text:{player.Name}");
+        if (GameBooking.IsNickname(player.Name)) return;
 
-        var isNick = player.Name.TrimStart().StartsWith('@');
-        if (!isNick && factionMatcher.IsWholeAlias(player.Name)) flags.Add($"player_is_faction:{player.Name}");
+        if (factionMatcher.IsWholeAlias(player.Name))
+        {
+            flags.Add($"player_is_faction:{player.Name}");
+            return;
+        }
+
+        var isKnownAuthor = message.HasAuthor && GameBooking.IsAuthor(player.Name);
+        if (!isKnownAuthor) flags.Add($"player_without_nickname:{player.Name}");
     }
 
     private static bool IsNameWritten(string text, string name)
@@ -102,8 +129,8 @@ public static partial class AnswerChecker
         var key = Text.NameKey(name);
         if (key.Length == 0) return false;
 
-        var isNick = name.TrimStart().StartsWith('@');
-        if (isNick) return Text.Mentions(text).Any(mention => Text.NameKey(mention) == key);
+        var isNickname = name.TrimStart().StartsWith('@');
+        if (isNickname) return Text.Mentions(text).Any(mention => Text.NameKey(mention) == key);
 
         return Lower(Text.StripMentions(text)).Contains(key);
     }
@@ -160,10 +187,10 @@ public static partial class AnswerChecker
     private static void CheckOtherGames(
         string text, AliasMatcher factionMatcher, AliasMatcher otherFactionMatcher, List<string> flags)
     {
-        var textWithoutNicks = Text.StripMentions(text);
-        if (factionMatcher.Match(textWithoutNicks).Count > 0) return;
+        var textWithoutNicknames = Text.StripMentions(text);
+        if (factionMatcher.Match(textWithoutNicknames).Count > 0) return;
 
-        var fromOtherGames = otherFactionMatcher.Match(textWithoutNicks);
+        var fromOtherGames = otherFactionMatcher.Match(textWithoutNicknames);
         if (fromOtherGames.Count == 0) return;
 
         flags.Add($"faction_of_other_game:{string.Join('|', fromOtherGames)}");

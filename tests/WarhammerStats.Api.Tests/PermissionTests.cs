@@ -2,7 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using WarhammerStats.Api.Controllers.Requests;
 using WarhammerStats.Api.Controllers.Responses;
-using WarhammerStats.Database;
+using WarhammerStats.Database.Accounts;
 using Xunit;
 
 namespace WarhammerStats.Api.Tests;
@@ -25,7 +25,7 @@ public sealed class PermissionTests
         await AssertStatusAsync(HttpStatusCode.Unauthorized, guest.GetAsync("/api/accounts"));
         await AssertStatusAsync(HttpStatusCode.Unauthorized, ChangeRoleAsync(guest, 1, AccountRole.Admin));
         await AssertStatusAsync(HttpStatusCode.Unauthorized, guest.RegisterAsync("Гость"));
-        var profile = new ProfileRequest { Name = "Гость", ShowsNick = false };
+        var profile = new ProfileRequest { Name = "Гость", ShowsNickname = false };
         await AssertStatusAsync(HttpStatusCode.Unauthorized, guest.PutAsJsonAsync("/api/account", profile, ApiClient.Json));
     }
 
@@ -66,23 +66,23 @@ public sealed class PermissionTests
     }
 
     [Fact]
-    public async Task Hidden_nick_is_never_sent_to_other_players()
+    public async Task Hidden_nickname_is_never_sent_to_other_players()
     {
         var owner = _api.CreateVisitor();
         var hidden = await owner.CreatePlayerAsync();
-        var nick = hidden.SignIns.Single().Nick!;
+        var nickname = hidden.SignIns.Single().Nickname!;
         var player = _api.CreateVisitor();
         await player.CreatePlayerAsync();
 
         using var hiddenResponse = await player.GetAsync($"/api/players/{hidden.Id}");
-        Assert.DoesNotContain(nick, await hiddenResponse.Content.ReadAsStringAsync());
+        Assert.DoesNotContain(nickname, await hiddenResponse.Content.ReadAsStringAsync());
 
-        var openProfile = new ProfileRequest { Name = hidden.Name, ShowsNick = true };
+        var openProfile = new ProfileRequest { Name = hidden.Name, ShowsNickname = true };
         using var update = await owner.PutAsJsonAsync("/api/account", openProfile, ApiClient.Json);
         update.EnsureSuccessStatusCode();
         using var openResponse = await player.GetAsync($"/api/players/{hidden.Id}");
         var openPlayer = await openResponse.ReadAsync<PlayerProfileResponse>();
-        Assert.Equal(nick, openPlayer.SignIns.Single().Nick);
+        Assert.Equal(nickname, openPlayer.SignIns.Single().Nickname);
     }
 
     private static async Task<HttpResponseMessage> ChangeRoleAsync(HttpClient visitor, long accountId, AccountRole role)

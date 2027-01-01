@@ -16,7 +16,7 @@ type ProfileFormProps = {
 
 export function ProfileForm({ profile, signIns, submitLabel, onSubmit }: ProfileFormProps) {
   const [name, setName] = useState(profile.name)
-  const [showsNick, setShowsNick] = useState(profile.showsNick)
+  const [showsNickname, setShowsNickname] = useState(profile.showsNickname)
   const [error, setError] = useState('')
   const [isSaving, setIsSaving] = useState(false)
 
@@ -29,7 +29,7 @@ export function ProfileForm({ profile, signIns, submitLabel, onSubmit }: Profile
     setError('')
     setIsSaving(true)
     try {
-      await onSubmit({ name: newName, showsNick })
+      await onSubmit({ name: newName, showsNickname })
     } catch (error) {
       const isNameTaken = error instanceof ApiError && error.status === 409
       setError(isNameTaken ? `Игрок «${newName}» уже есть. Выберите другое имя.` : 'Не удалось сохранить. Попробуйте ещё раз.')
@@ -42,12 +42,12 @@ export function ProfileForm({ profile, signIns, submitLabel, onSubmit }: Profile
       {signIns.map((signIn) => (
         <div key={signIn.method}>
           <p className="text-sm text-muted">Ник в {methodName(signIn)}</p>
-          <p className="mt-1 font-medium wrap-anywhere">{signIn.nick ? `@${signIn.nick}` : 'Не указан'}</p>
+          <p className="mt-1 font-medium wrap-anywhere">{signIn.nickname ? `@${signIn.nickname}` : 'Не указан'}</p>
         </div>
       ))}
-      {signIns.some((signIn) => signIn.nick) && (
+      {signIns.some((signIn) => signIn.nickname) && (
         <label className="flex cursor-pointer items-center gap-3">
-          <input type="checkbox" checked={showsNick} onChange={(event) => setShowsNick(event.target.checked)} className="size-5 shrink-0 accent-accent" />
+          <input type="checkbox" checked={showsNickname} onChange={(event) => setShowsNickname(event.target.checked)} className="size-5 shrink-0 accent-accent" />
           Показывать мой ник другим игрокам
         </label>
       )}

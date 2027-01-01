@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc.ModelBinding;
-using WarhammerStats.Database;
+using WarhammerStats.Database.Messages;
 
 namespace WarhammerStats.Api.Controllers.Requests;
 

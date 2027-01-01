@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using WarhammerStats.Database;
+using WarhammerStats.Database.ReferenceData;
 
 namespace WarhammerStats.Api.Repositories;
 
@@ -20,6 +21,11 @@ public sealed class ReferenceDataRepository
     public async Task<List<GameSystemEntity>> GetSystemsAsync(CancellationToken cancellationToken)
     {
         return await _db.GameSystems.AsNoTracking().OrderBy(row => row.SortOrder).ToListAsync(cancellationToken);
+    }
+
+    public async Task<GameSystemEntity?> FindSystemAsync(string systemId, CancellationToken cancellationToken)
+    {
+        return await _db.GameSystems.AsNoTracking().SingleOrDefaultAsync(row => row.Id == systemId, cancellationToken);
     }
 
     public async Task<List<string>> GetGameWeekdayIdsAsync(CancellationToken cancellationToken)

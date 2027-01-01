@@ -21,7 +21,7 @@ export function LoginPage() {
           <h1 className="text-5xl">Регистрация</h1>
           <p className="mt-3 mb-6 text-muted">Создайте профиль для возможности использовать сайт</p>
           <ProfileForm
-            profile={{ name: newcomer.name, showsNick: false }}
+            profile={{ name: newcomer.name, showsNickname: false }}
             signIns={[newcomer.signIn]}
             submitLabel="Зарегистрироваться"
             onSubmit={register}

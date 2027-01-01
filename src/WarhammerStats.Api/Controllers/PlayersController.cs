@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WarhammerStats.Api.Controllers.Responses;
-using WarhammerStats.Api.UseCases;
+using WarhammerStats.Api.UseCases.Accounts;
 
 namespace WarhammerStats.Api.Controllers;
 
@@ -11,10 +11,18 @@ namespace WarhammerStats.Api.Controllers;
 public sealed class PlayersController : ControllerBase
 {
     private readonly GetPlayer _getPlayer;
+    private readonly GetPlayerOptions _getPlayerOptions;
 
-    public PlayersController(GetPlayer getPlayer)
+    public PlayersController(GetPlayer getPlayer, GetPlayerOptions getPlayerOptions)
     {
         _getPlayer = getPlayer;
+        _getPlayerOptions = getPlayerOptions;
+    }
+
+    [HttpGet]
+    public async Task<ActionResult<List<PlayerOptionResponse>>> List(CancellationToken cancellationToken)
+    {
+        return await _getPlayerOptions.ExecuteAsync(cancellationToken);
     }
 
     [HttpGet("{id:long}")]

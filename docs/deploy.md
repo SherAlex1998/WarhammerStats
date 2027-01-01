@@ -34,7 +34,7 @@ API наружу не открыт: в нём нет авторизации. С�
 
 ## Логи
 
-Dozzle открыт только внутри серверов. Чтобы посмотреть логи бота, API, обработчика, базы и сайта, выполнить на своём компьютере команду и, пока она работает, открыть http://localhost:9999. Закрыть её можно через Ctrl+C.
+Когда появится домен, логи будут открываться по адресу `logs.<домен>` с паролем. Пока Dozzle открыт только внутри серверов. Чтобы посмотреть логи бота, API, обработчика, базы и сайта, выполнить на своём компьютере команду и, пока она работает, открыть http://localhost:9999. Закрыть её можно через Ctrl+C.
 
 ```bash
 ssh -N -L 9999:127.0.0.1:9999 root@<IP сервера в Узбекистане>
@@ -158,14 +158,15 @@ docker compose logs --tail 50 bot processor
 
 Домен понадобится до авторизации: без HTTPS вход на сайт небезопасен, а кнопка входа через Telegram работает только на привязанном домене.
 
-1. Направить DNS-запись домена на сервер в Узбекистане.
+1. Направить на IP сервера в Узбекистане три A-записи: сам домен, `logs` и `docs`. На `logs` откроется Dozzle, на `docs` документация API ([ADR 0028](adr/0028-subdomains.md)).
 2. В `docker-compose.main.yml` закрыть сайт от прямого доступа: заменить `"5270:80"` на `"127.0.0.1:5270:80"`.
-3. Скопировать [deploy/nginx.conf](../deploy/nginx.conf) в `/etc/nginx/sites-available/warhammer-stats`, вписать в `server_name` свой домен и включить:
+3. Скопировать [deploy/nginx.conf](../deploy/nginx.conf) в `/etc/nginx/sites-available/warhammer-stats`, вписать во все три `server_name` свой домен. Затем придумать пароль для логов и документации и включить сайт. Имя для входа здесь `club`, пароль команда спросит сама:
 
 ```bash
+printf 'club:%s\n' "$(openssl passwd -apr1)" | sudo tee /etc/nginx/warhammer-stats.htpasswd > /dev/null
 sudo ln -s /etc/nginx/sites-available/warhammer-stats /etc/nginx/sites-enabled/
 sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d example.uz
+sudo certbot --nginx -d example.uz -d logs.example.uz -d docs.example.uz
 ```
 
 Certbot сам допишет HTTPS и будет обновлять сертификат.

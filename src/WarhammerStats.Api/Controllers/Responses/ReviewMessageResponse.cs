@@ -1,4 +1,4 @@
-using WarhammerStats.Database;
+using WarhammerStats.Database.Messages;
 
 namespace WarhammerStats.Api.Controllers.Responses;
 

@@ -16,5 +16,5 @@ export function methodName({ method }: SignIn): string {
 }
 
 export function describeSignIn(signIn: SignIn): string {
-  return `${methodName(signIn)}: ${signIn.nick ? `@${signIn.nick}` : 'ник не указан'}`
+  return `${methodName(signIn)}: ${signIn.nickname ? `@${signIn.nickname}` : 'ник не указан'}`
 }

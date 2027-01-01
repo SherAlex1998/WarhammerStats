@@ -1,19 +1,28 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using WarhammerStats.Api.Models;
 using WarhammerStats.Database;
+using WarhammerStats.Database.Accounts;
 
 namespace WarhammerStats.Api.Repositories;
 
 public sealed class AccountRepository
 {
     private readonly StatsDbContext _db;
+    private readonly PlayerAccounts _playerAccounts;
 
-    public AccountRepository(StatsDbContext db)
+    public AccountRepository(StatsDbContext db, PlayerAccounts playerAccounts)
     {
         _db = db;
+        _playerAccounts = playerAccounts;
     }
 
     public async Task<AccountEntity?> FindAsync(long accountId, CancellationToken cancellationToken)
+    {
+        return await FindRegistered().SingleOrDefaultAsync(row => row.Id == accountId, cancellationToken);
+    }
+
+    public async Task<AccountEntity?> FindWithHiddenAsync(long accountId, CancellationToken cancellationToken)
     {
         return await _db.Accounts.AsNoTracking().SingleOrDefaultAsync(row => row.Id == accountId, cancellationToken);
     }
@@ -24,12 +33,23 @@ public sealed class AccountRepository
             .Where(row => row.Method == method && row.ExternalId == externalId)
             .Select(row => row.AccountId);
 
-        return await _db.Accounts
-            .AsNoTracking()
-            .SingleOrDefaultAsync(row => accountIds.Contains(row.Id), cancellationToken);
+        return await FindRegistered().SingleOrDefaultAsync(row => accountIds.Contains(row.Id), cancellationToken);
     }
 
     public async Task<List<AccountEntity>> GetAllAsync(CancellationToken cancellationToken)
+    {
+        return await FindRegistered().OrderBy(row => row.NameKey).ToListAsync(cancellationToken);
+    }
+
+    public async Task<Dictionary<long, AccountEntity>> GetByIdsAsync(List<long> accountIds, CancellationToken cancellationToken)
+    {
+        return await _db.Accounts
+            .AsNoTracking()
+            .Where(row => accountIds.Contains(row.Id))
+            .ToDictionaryAsync(row => row.Id, cancellationToken);
+    }
+
+    public async Task<List<AccountEntity>> GetWithHiddenAsync(CancellationToken cancellationToken)
     {
         return await _db.Accounts.AsNoTracking().OrderBy(row => row.NameKey).ToListAsync(cancellationToken);
     }
@@ -43,26 +63,35 @@ public sealed class AccountRepository
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<bool> TryAddAsync(AccountEntity account, SignInEntity signIn, CancellationToken cancellationToken)
+    public async Task<long?> TryRegisterAsync(
+        ExternalIdentity identity, AccountEntity profile, CancellationToken cancellationToken)
     {
         await using var transaction = await _db.Database.BeginTransactionAsync(cancellationToken);
         try
         {
-            _db.Accounts.Add(account);
-            await _db.SaveChangesAsync(cancellationToken);
+            var accountId = await RefreshSignInAsync(identity, cancellationToken);
+            await _db.Accounts
+                .Where(row => row.Id == accountId && row.RegisteredAt == null)
+                .ExecuteUpdateAsync(update => update
+                    .SetProperty(row => row.Name, profile.Name)
+                    .SetProperty(row => row.NameKey, profile.NameKey)
+                    .SetProperty(row => row.ShowsNickname, profile.ShowsNickname)
+                    .SetProperty(row => row.RegisteredAt, DateTime.UtcNow), cancellationToken);
 
-            signIn.AccountId = account.Id;
-            _db.SignIns.Add(signIn);
-            await _db.SaveChangesAsync(cancellationToken);
+            await transaction.CommitAsync(cancellationToken);
+            return accountId;
         }
-        catch (DbUpdateException e) when (IsDuplicate(e))
+        catch (Exception e) when (DatabaseErrors.IsDuplicate(e))
         {
             _db.ChangeTracker.Clear();
-            return false;
+            return null;
         }
+    }
 
-        await transaction.CommitAsync(cancellationToken);
-        return true;
+    public async Task<long> RefreshSignInAsync(ExternalIdentity identity, CancellationToken cancellationToken)
+    {
+        return await _playerAccounts.FindOrAddAsync(
+            identity.Method, identity.ExternalId, identity.Nickname, identity.Name, cancellationToken);
     }
 
     public async Task<bool> TryUpdateProfileAsync(AccountEntity profile, CancellationToken cancellationToken)
@@ -74,33 +103,26 @@ public sealed class AccountRepository
                 .ExecuteUpdateAsync(update => update
                     .SetProperty(row => row.Name, profile.Name)
                     .SetProperty(row => row.NameKey, profile.NameKey)
-                    .SetProperty(row => row.ShowsNick, profile.ShowsNick), cancellationToken);
+                    .SetProperty(row => row.ShowsNickname, profile.ShowsNickname), cancellationToken);
             return true;
         }
-        catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation)
+        catch (PostgresException e) when (DatabaseErrors.IsDuplicate(e))
         {
             return false;
         }
     }
 
-    public async Task UpdateNickAsync(string method, string externalId, string? nick, CancellationToken cancellationToken)
-    {
-        await _db.SignIns
-            .Where(row => row.Method == method && row.ExternalId == externalId)
-            .ExecuteUpdateAsync(update => update.SetProperty(row => row.Nick, nick), cancellationToken);
-    }
-
     public async Task<bool> TryChangeRoleAsync(long accountId, AccountRole role, CancellationToken cancellationToken)
     {
         var changedRows = await _db.Accounts
-            .Where(row => row.Id == accountId)
+            .Where(row => row.Id == accountId && row.RegisteredAt != null)
             .ExecuteUpdateAsync(update => update.SetProperty(row => row.Role, role), cancellationToken);
 
         return changedRows > 0;
     }
 
-    private static bool IsDuplicate(DbUpdateException exception)
+    private IQueryable<AccountEntity> FindRegistered()
     {
-        return exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
+        return _db.Accounts.AsNoTracking().Where(row => row.RegisteredAt != null);
     }
 }

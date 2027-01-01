@@ -3,7 +3,7 @@ using System.Net.Http.Json;
 using WarhammerStats.Api.Controllers.Requests;
 using WarhammerStats.Api.Controllers.Responses;
 using WarhammerStats.Api.Models.Enums;
-using WarhammerStats.Database;
+using WarhammerStats.Database.Accounts;
 using Xunit;
 
 namespace WarhammerStats.Api.Tests;
@@ -44,7 +44,7 @@ public sealed class SignInTests
         await firstVisit.SignInAsync("player");
         using var registration = await firstVisit.RegisterAsync("Имя из Telegram");
         var registered = await registration.ReadAsync<AccountResponse>();
-        var newProfile = new ProfileRequest { Name = "Своё имя", ShowsNick = false };
+        var newProfile = new ProfileRequest { Name = "Своё имя", ShowsNickname = false };
         using var update = await firstVisit.PutAsJsonAsync("/api/account", newProfile, ApiClient.Json);
         update.EnsureSuccessStatusCode();
 
@@ -56,7 +56,7 @@ public sealed class SignInTests
         var account = await response.ReadAsync<AccountResponse>();
         Assert.Equal(registered.Id, account.Id);
         Assert.Equal("Своё имя", account.Name);
-        Assert.Equal("test_player", account.SignIns.Single().Nick);
+        Assert.Equal("test_player", account.SignIns.Single().Nickname);
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public sealed class SignInTests
         using var accepted = await second.RegisterAsync("Тёзка Два");
         accepted.EnsureSuccessStatusCode();
 
-        var takenName = new ProfileRequest { Name = "Тёзка Один", ShowsNick = false };
+        var takenName = new ProfileRequest { Name = "Тёзка Один", ShowsNickname = false };
         using var update = await second.PutAsJsonAsync("/api/account", takenName, ApiClient.Json);
         Assert.Equal(HttpStatusCode.Conflict, update.StatusCode);
     }

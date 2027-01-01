@@ -61,7 +61,7 @@ function Footer() {
   return (
     <footer className="bg-deep">
       <div className="page py-6 text-sm text-muted">
-        Сайт находится в разработке. Игры, статистика и новости пока выдуманы.
+        Сайт находится в разработке. Статистика и новости пока выдуманы.
       </div>
     </footer>
   )

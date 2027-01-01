@@ -6,17 +6,16 @@ function toDate(iso: string): Date {
   return new Date(`${iso}T00:00:00Z`)
 }
 
+export function dateInTashkent(moment: Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(moment)
+}
+
 export function todayInTashkent(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tashkent' }).format(new Date())
+  return dateInTashkent(new Date())
 }
 
 export function addDays(iso: string, days: number): string {
   return new Date(toDate(iso).getTime() + days * DAY_MS).toISOString().slice(0, 10)
-}
-
-export function endOfNextMonth(iso: string): string {
-  const date = toDate(iso)
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 2, 0)).toISOString().slice(0, 10)
 }
 
 export function monthAndYear(iso: string): string {

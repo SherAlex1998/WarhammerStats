@@ -1,10 +1,14 @@
+import type { GameResponse, PlayerResponse } from './generated'
+
 export type {
   AccountResponse as Account,
   AccountRole as Role,
   ClubTableResponse as ClubTable,
   FactionGroup,
   FactionResponse as Faction,
+  PlayerOptionResponse as PlayerOption,
   GameDayResponse as GameDay,
+  MessageResponse as ReviewMessage,
   NewcomerResponse as Newcomer,
   Permission,
   PlayerProfileResponse as PlayerProfile,
@@ -13,42 +17,18 @@ export type {
   SystemResponse as GameSystem,
 } from './generated'
 
-// The types below are written by hand until their sections of the site work with the API.
-// Field names match the JSON of WarhammerStats.Api (RegistrationResponse, PlayerResponse).
-
 export type SideSize = 1 | 2
 
-export type Player = {
-  name: string
-  side: 1 | 2
-  factionId: string | null
-  // Absent when the name was typed by hand and belongs to nobody on the site.
-  accountId?: number
+// The played games are still invented and have only a part of what the API sends.
+export type Player = Pick<PlayerResponse, 'name' | 'side' | 'factionId'> & {
+  accountId?: number | null
+  // Only registered players have their own page.
+  isRegistered?: boolean
 }
 
-export type Registration = {
-  // The API does not return it yet.
-  id: number
-  gameDate: string
-  tableNumber: number
-  // Null when a message does not name the game.
-  systemId: string | null
-  // Per side, not per player.
-  points: number | null
-  opponentsNeeded: SideSize
+export type Registration = Omit<GameResponse, 'players' | 'systemName' | 'createdByAccountId'> & {
+  createdByAccountId?: number | null
   players: Player[]
-}
-
-// A message from Telegram that the bot is not sure about.
-export type ReviewMessage = {
-  id: number
-  authorName: string
-  authorUsername: string | null
-  sentAt: string
-  text: string
-  problems: string[]
-  registrations: Registration[]
-  isCorrected?: boolean
 }
 
 export type NewsPost = {

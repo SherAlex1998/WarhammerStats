@@ -2,6 +2,6 @@ namespace WarhammerStats.Api.Controllers.Responses;
 
 public sealed record UpcomingRegistrationsResponse
 {
-    public required List<RegistrationResponse> Accepted { get; init; }
-    public required List<RegistrationResponse> NeedsReview { get; init; }
+    public required List<GameResponse> Accepted { get; init; }
+    public required List<GameResponse> NeedsReview { get; init; }
 }

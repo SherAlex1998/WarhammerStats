@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
+    <PlatformTarget>x64</PlatformTarget>
     <OutputType>Exe</OutputType>
     <IsPackable>false</IsPackable>
     <NoWarn>$(NoWarn);xUnit1051</NoWarn>
@@ -16,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WarhammerStats.Api\WarhammerStats.Api.csproj" />
+    <ProjectReference Include="..\..\src\WarhammerStats.MessageProcessor\WarhammerStats.MessageProcessor.csproj" />
   </ItemGroup>
 
 </Project>

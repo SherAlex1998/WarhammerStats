@@ -1,5 +1,5 @@
 using System.ComponentModel.DataAnnotations;
-using WarhammerStats.Api.Services;
+using WarhammerStats.Database.Accounts;
 
 namespace WarhammerStats.Api.Controllers.Requests;
 
@@ -9,5 +9,5 @@ public sealed record ProfileRequest
     [StringLength(PlayerName.MaxLength)]
     public required string Name { get; init; }
 
-    public required bool ShowsNick { get; init; }
+    public required bool ShowsNickname { get; init; }
 }
