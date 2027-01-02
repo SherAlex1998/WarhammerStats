@@ -20,6 +20,7 @@ public sealed class ApiFixture : IAsyncLifetime
         new DbContextOptionsBuilder<StatsDbContext>().UseNpgsql(_database.GetConnectionString()).Options;
 
     public FakeTelegram Telegram { get; } = new();
+    public FakeTelegramSignIn TelegramSignIn { get; } = new();
 
     private WebApplicationFactory<Program> _development = null!;
     private WebApplicationFactory<Program> _production = null!;
@@ -28,7 +29,13 @@ public sealed class ApiFixture : IAsyncLifetime
     {
         await _database.StartAsync();
         await Telegram.StartAsync();
-        _development = CreateApi("Development");
+        await TelegramSignIn.StartAsync();
+        _development = CreateApi("Development", builder =>
+        {
+            builder.UseSetting("SignIn:Telegram:Authority", TelegramSignIn.Address);
+            builder.UseSetting("SignIn:Telegram:ClientId", FakeTelegramSignIn.ClientId);
+            builder.UseSetting("SignIn:Telegram:ClientSecret", FakeTelegramSignIn.ClientSecret);
+        });
         _production = CreateApi("Production");
     }
 
@@ -38,6 +45,7 @@ public sealed class ApiFixture : IAsyncLifetime
         await _production.DisposeAsync();
         await _database.DisposeAsync();
         await Telegram.DisposeAsync();
+        await TelegramSignIn.DisposeAsync();
     }
 
     public HttpClient CreateVisitor()
@@ -77,7 +85,7 @@ public sealed class ApiFixture : IAsyncLifetime
             .ExecuteUpdateAsync(update => update.SetProperty(row => row.Role, AccountRole.Admin));
     }
 
-    private WebApplicationFactory<Program> CreateApi(string environment)
+    private WebApplicationFactory<Program> CreateApi(string environment, Action<IWebHostBuilder>? configure = null)
     {
         var api = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {
@@ -87,6 +95,7 @@ public sealed class ApiFixture : IAsyncLifetime
             builder.UseSetting("Telegram:GroupId", Telegram.Settings.GroupId.ToString());
             builder.UseSetting("Telegram:TopicId", Telegram.Settings.TopicId.ToString());
             builder.UseSetting("Telegram:ApiAddress", Telegram.Settings.ApiAddress);
+            configure?.Invoke(builder);
         });
         api.StartServer();
         return api;
@@ -94,6 +103,11 @@ public sealed class ApiFixture : IAsyncLifetime
 
     private static HttpClient CreateClient(WebApplicationFactory<Program> api)
     {
-        return api.CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false, HandleCookies = true });
+        return api.CreateClient(new WebApplicationFactoryClientOptions
+        {
+            BaseAddress = new Uri("https://localhost"),
+            AllowAutoRedirect = false,
+            HandleCookies = true,
+        });
     }
 }

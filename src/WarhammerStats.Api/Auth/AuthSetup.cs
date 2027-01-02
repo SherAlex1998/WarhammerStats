@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -66,9 +67,12 @@ public static class AuthSetup
         options.ClientId = settings.ClientId;
         options.ClientSecret = settings.ClientSecret;
         options.CallbackPath = "/api/sign-in/telegram/callback";
+        
+        options.BackchannelHttpHandler = new SocketsHttpHandler { AutomaticDecompression = DecompressionMethods.All };
 
         options.ResponseType = OpenIdConnectResponseType.Code;
         options.ResponseMode = OpenIdConnectResponseMode.Query;
+        options.StateDataFormat = new SignInStateStore(options.RemoteAuthenticationTimeout);
         options.CorrelationCookie.SameSite = SameSiteMode.Lax;
         options.ProtocolValidator.RequireNonce = false;
         options.MapInboundClaims = false;
