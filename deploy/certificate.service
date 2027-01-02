@@ -1,0 +1,10 @@
+# Turns on HTTPS once the domain leads to this server. Started by certificate.timer, see docs/deploy.md.
+[Unit]
+Description=Warhammer Stats: the first certificate
+Wants=network-online.target
+After=network-online.target nginx.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/warhammer-certificate example.uz
+TimeoutStartSec=15min

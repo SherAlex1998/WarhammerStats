@@ -187,18 +187,9 @@ docker compose logs --tail 50 bot processor
 
 ## Запуск на домене
 
-Порядок важен: после деплоя сайт перестанет открываться по IP, и до шага 5 его не будет видно. В командах `example.uz` нужно заменить на свой домен.
+Записи DNS можно заказать у регистратора в любой момент, остальное их не ждёт. После деплоя сайт перестанет открываться по IP и до появления записей не будет виден. Когда записи появятся, HTTPS включится сам ([ADR 0037](adr/0037-certificate-by-itself.md)). В командах `example.uz` нужно заменить на свой домен.
 
-**1. DNS.** У регистратора домена создать четыре A-записи на IP сервера в Узбекистане: для самого домена (`@`), `www`, `logs` и `docs`. Адрес с `www` перенаправит на основной ([ADR 0034](adr/0034-www-redirect.md)), на `logs` откроется Dozzle, на `docs` документация API ([ADR 0028](adr/0028-subdomains.md)). Проверить, что все четыре отвечают нужным IP. Иногда на это уходит несколько часов:
-
-```powershell
-nslookup example.uz
-nslookup www.example.uz
-nslookup logs.example.uz
-nslookup docs.example.uz
-```
-
-**2. Вход через Telegram.** В @BotFather открыть бота клуба, раздел Login Widget. Если там одно поле для домена, это старый виджет: его нужно переключить на OpenID Connect. Затем добавить адреса маленькими буквами:
+**1. Вход через Telegram.** В @BotFather открыть бота клуба, раздел Login Widget. Если там одно поле для домена, это старый виджет: его нужно переключить на OpenID Connect. Затем добавить адреса маленькими буквами:
 
 | Раздел | Адрес |
 |---|---|
@@ -212,27 +203,47 @@ nslookup docs.example.uz
 | `TELEGRAM_LOGIN_CLIENT_SECRET` | Secrets | Client Secret из @BotFather |
 | `TELEGRAM_LOGIN_CLIENT_ID` | Variables | Client ID из @BotFather |
 
-**3. Копия базы до обновления.** Сервис `backup` появится только вместе с деплоем, поэтому первую копию нужно снять вручную на сервере:
+**2. Копия базы до обновления.** Сервис `backup` появится только вместе с деплоем, поэтому первую копию нужно снять вручную на сервере:
 
 ```bash
 cd /opt/warhammer-stats
 docker compose exec -T postgres pg_dump -U warhammer -Fc warhammer_stats > ~/warhammer-before-launch.dump
 ```
 
-**4. Деплой.** Слить ветку в `main` и запушить. Дождаться, пока в GitHub Actions пройдут все задания.
+**3. Деплой.** Слить ветку в `main` и запушить. Дождаться, пока в GitHub Actions пройдут все задания.
 
-**5. nginx и HTTPS.** На сервере. Имя для входа в логи и документацию `club`, пароль команда спросит сама:
+**4. nginx и HTTPS.** На сервере, под `root`. Имя для входа в логи и документацию `warhammertashkent`, пароль команда спросит сама:
 
 ```bash
 DOMAIN=example.uz
-sed "s/example\.uz/$DOMAIN/g" /opt/warhammer-stats/deploy/nginx.conf | sudo tee /etc/nginx/sites-available/warhammer-stats > /dev/null
-printf 'club:%s\n' "$(openssl passwd -apr1)" | sudo tee /etc/nginx/warhammer-stats.htpasswd > /dev/null
-sudo ln -sf /etc/nginx/sites-available/warhammer-stats /etc/nginx/sites-enabled/
-sudo nginx -t && sudo systemctl reload nginx
-sudo certbot --nginx -d $DOMAIN -d www.$DOMAIN -d logs.$DOMAIN -d docs.$DOMAIN
+cd /opt/warhammer-stats/deploy
+sed "s/example\.uz/$DOMAIN/g" nginx.conf > /etc/nginx/sites-available/warhammer-stats
+printf 'warhammertashkent:%s\n' "$(openssl passwd -apr1)" > /etc/nginx/warhammer-stats.htpasswd
+ln -sf /etc/nginx/sites-available/warhammer-stats /etc/nginx/sites-enabled/
+nginx -t && systemctl reload nginx
 ```
 
-Certbot сам допишет HTTPS и будет обновлять сертификат.
+Затем поставить проверку записей. Она включит HTTPS, когда все четыре имени поведут на этот сервер:
+
+```bash
+install -m 755 issue-certificate.sh /usr/local/sbin/warhammer-certificate
+sed "s/example\.uz/$DOMAIN/g" certificate.service > /etc/systemd/system/warhammer-certificate.service
+install -m 644 certificate.timer /etc/systemd/system/warhammer-certificate.timer
+systemctl daemon-reload && systemctl enable --now warhammer-certificate.timer
+```
+
+Посмотреть, чего она ждёт или почему не получилось: `journalctl -u warhammer-certificate -n 20`. Если HTTPS уже включён, первую команду `sed` не повторять: она сотрёт то, что дописал Certbot.
+
+**5. DNS.** У регистратора домена создать четыре A-записи на IP сервера в Узбекистане: для самого домена (`@`), `www`, `logs` и `docs`. Адрес с `www` перенаправит на основной ([ADR 0034](adr/0034-www-redirect.md)), на `logs` откроется Dozzle, на `docs` документация API ([ADR 0028](adr/0028-subdomains.md)). Проверить, что все четыре отвечают нужным IP. Иногда на это уходит несколько часов:
+
+```powershell
+nslookup example.uz
+nslookup www.example.uz
+nslookup logs.example.uz
+nslookup docs.example.uz
+```
+
+В течение 10–20 минут после этого сайт откроется по `https://`. Раньше не вводить пароль от логов и документации: без HTTPS его можно перехватить.
 
 **6. Первый администратор.** Открыть сайт, зарегистрироваться через Telegram и выдать себе роль, подставив своё имя на сайте:
 
