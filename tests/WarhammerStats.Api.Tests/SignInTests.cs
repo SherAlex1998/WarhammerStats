@@ -38,6 +38,42 @@ public sealed class SignInTests
     }
 
     [Fact]
+    public async Task Newcomer_signs_in_through_Telegram()
+    {
+        var visitor = _api.CreateVisitor();
+
+        using var start = await visitor.GetAsync("/api/sign-in/telegram?next=%2Fstats");
+        var callback = await _api.TelegramSignIn.AllowAsync(start.Headers.Location!);
+        using var returned = await visitor.GetAsync(callback);
+        using var complete = await visitor.GetAsync(returned.Headers.Location);
+
+        Assert.Equal("/login?next=%2Fstats", complete.Headers.Location!.ToString());
+        using var response = await visitor.GetAsync("/api/sign-in/newcomer");
+        var newcomer = await response.ReadAsync<NewcomerResponse>();
+        Assert.Equal(FakeTelegramSignIn.PlayerName, newcomer.Name);
+        Assert.Equal(SignInMethods.Telegram, newcomer.SignIn.Method);
+        Assert.StartsWith("player_", newcomer.SignIn.Nickname);
+    }
+
+    [Fact]
+    public async Task Answer_of_Telegram_works_once_and_only_in_the_same_browser()
+    {
+        var visitor = _api.CreateVisitor();
+        using var start = await visitor.GetAsync("/api/sign-in/telegram");
+        var callback = await _api.TelegramSignIn.AllowAsync(start.Headers.Location!);
+        using var returned = await visitor.GetAsync(callback);
+        Assert.StartsWith("/api/sign-in/complete", returned.Headers.Location!.ToString());
+
+        using var again = await visitor.GetAsync(callback);
+        Assert.Equal("/login?failed=1", again.Headers.Location!.ToString());
+
+        using var secondStart = await visitor.GetAsync("/api/sign-in/telegram");
+        var secondCallback = await _api.TelegramSignIn.AllowAsync(secondStart.Headers.Location!);
+        using var stranger = await _api.CreateVisitor().GetAsync(secondCallback);
+        Assert.Equal("/login?failed=1", stranger.Headers.Location!.ToString());
+    }
+
+    [Fact]
     public async Task Returning_player_keeps_the_changed_name()
     {
         var firstVisit = _api.CreateVisitor();
