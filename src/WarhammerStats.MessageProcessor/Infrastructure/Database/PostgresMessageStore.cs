@@ -68,14 +68,44 @@ public sealed class PostgresMessageStore : IMessageStore
             .ToListAsync(cancellationToken);
         problems.AddRange(tables.Except(openTables).Select(table => $"unknown_table:{table}"));
 
-        var tablesTakenOnSite = await db.Games
-            .Where(row => row.Status == GameStatus.Active && row.MessageId == null && row.GameDate == result.GameDate)
-            .Where(row => row.TableNumber != null && tables.Contains(row.TableNumber.Value))
-            .Select(row => row.TableNumber)
-            .ToListAsync(cancellationToken);
-        problems.AddRange(tablesTakenOnSite.Select(table => $"table_taken_on_site:{table}"));
-
         return problems;
+    }
+
+    public async Task<List<int>> FindTakenTablesAsync(
+        QueuedMessage queued, ProcessingResult result, CancellationToken cancellationToken)
+    {
+        var takenTables = new List<int>();
+        var registrations = result.Answer?.Registrations ?? [];
+        if (registrations.Count == 0) return takenTables;
+
+        await using var db = new StatsDbContext(_options);
+        var booking = new GameBooking(db, new PlayerAccounts(db));
+        var message = await db.Messages.AsNoTracking().SingleAsync(row => row.Id == queued.Id, cancellationToken);
+
+        foreach (var registration in registrations)
+        {
+            if (registration.Table is null || takenTables.Contains(registration.Table.Value)) continue;
+
+            var playerNames = (registration.Players ?? []).Select(player => player.Name).ToList();
+            var isTaken = await booking.IsTakenByOthersAsync(
+                result.GameDate, registration.Table.Value, playerNames, message, cancellationToken);
+            if (isTaken) takenTables.Add(registration.Table.Value);
+        }
+        return takenTables;
+    }
+
+    public async Task<List<int>> GetFreeTablesAsync(DateOnly date, CancellationToken cancellationToken)
+    {
+        await using var db = new StatsDbContext(_options);
+        var takenTables = db.Games
+            .Where(row => row.Status == GameStatus.Active && row.GameDate == date)
+            .Select(row => row.TableNumber);
+
+        return await db.ClubTables
+            .Where(row => !row.IsHidden && !takenTables.Contains(row.Number))
+            .Select(row => row.Number)
+            .Order()
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<bool> SaveResultAsync(QueuedMessage queued, ProcessingResult result, CancellationToken cancellationToken)
@@ -233,6 +263,7 @@ public sealed class PostgresMessageStore : IMessageStore
         return new QueuedMessage
         {
             Id = row.Id,
+            TelegramMessageId = row.TelegramMessageId,
             Attempt = row.Attempts,
             TakenAt = row.ProcessingStartedAt!.Value,
             Message = new IncomingMessage
@@ -254,6 +285,8 @@ public sealed class PostgresMessageStore : IMessageStore
                 return MessageStatus.NeedsReview;
             case ProcessingStatus.NotRegistration:
                 return MessageStatus.NotRegistration;
+            case ProcessingStatus.TableTaken:
+                return MessageStatus.TableTaken;
             default:
                 return MessageStatus.Failed;
         }

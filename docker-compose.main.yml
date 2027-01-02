@@ -10,6 +10,13 @@ x-logging: &logging
     max-size: 10m
     max-file: "3"
 
+# The API and the processor write to the group too. They get the token only here:
+# on the computer of a developer a test booking must not reach the real group.
+x-telegram: &telegram
+  Telegram__BotToken: ${TELEGRAM_BOT_TOKEN}
+  Telegram__GroupId: ${TELEGRAM_GROUP_ID}
+  Telegram__TopicId: ${TELEGRAM_TOPIC_ID:-}
+
 services:
   postgres:
     ports: !override
@@ -19,6 +26,7 @@ services:
   api:
     image: ghcr.io/sheralex1998/warhammer-stats-api:${IMAGE_TAG:?the commit the images were built from}
     environment:
+      <<: *telegram
       # Without these two the site works, but nobody can sign in. See "Запуск на домене" in docs/deploy.md.
       SignIn__Telegram__ClientId: ${TELEGRAM_LOGIN_CLIENT_ID:-}
       SignIn__Telegram__ClientSecret: ${TELEGRAM_LOGIN_CLIENT_SECRET:-}
@@ -33,6 +41,7 @@ services:
   processor:
     image: ghcr.io/sheralex1998/warhammer-stats-processor:${IMAGE_TAG}
     environment:
+      <<: *telegram
       # The tunnel to the model ends on this server, see deploy/model-tunnel.service.
       Llama__Endpoint: http://host.docker.internal:5290
     extra_hosts:

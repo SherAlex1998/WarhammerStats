@@ -282,6 +282,7 @@ public static partial class ReferenceDataSeed
             new MessageStatusEntity { Id = MessageStatus.Failed, Name = "Ошибка", Description = "Обработать не получилось после нескольких попыток." },
             new MessageStatusEntity { Id = MessageStatus.Confirmed, Name = "Подтверждено", Description = "Админ проверил: разобрано верно." },
             new MessageStatusEntity { Id = MessageStatus.Rejected, Name = "Отклонено", Description = "Админ проверил: разобрано неверно или это не регистрация." },
+            new MessageStatusEntity { Id = MessageStatus.TableTaken, Name = "Стол занят", Description = "На этом столе уже записаны другие игроки, бот ответил автору." },
         ];
     }
 

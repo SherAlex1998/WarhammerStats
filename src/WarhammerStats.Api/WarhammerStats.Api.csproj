@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WarhammerStats.Database\WarhammerStats.Database.csproj" />
+    <ProjectReference Include="..\WarhammerStats.TelegramBot\WarhammerStats.TelegramBot.csproj" />
   </ItemGroup>
 
 </Project>

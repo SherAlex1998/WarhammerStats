@@ -8,6 +8,8 @@ public enum ProcessingStatus
 
     NotRegistration,
 
+    TableTaken,
+
     Failed,
 }
 
@@ -20,6 +22,8 @@ public sealed record ProcessingResult
     public ParsedMessage? Answer { get; init; }
 
     public required List<string> Problems { get; init; }
+
+    public List<int> RefusedTables { get; init; } = [];
 
     public required List<CallInfo> Calls { get; init; }
 }

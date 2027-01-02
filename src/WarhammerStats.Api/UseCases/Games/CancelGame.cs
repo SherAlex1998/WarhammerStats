@@ -7,11 +7,13 @@ namespace WarhammerStats.Api.UseCases.Games;
 public sealed class CancelGame
 {
     private readonly GameRepository _games;
+    private readonly GameAnnouncer _announcer;
     private readonly ILogger<CancelGame> _logger;
 
-    public CancelGame(GameRepository games, ILogger<CancelGame> logger)
+    public CancelGame(GameRepository games, GameAnnouncer announcer, ILogger<CancelGame> logger)
     {
         _games = games;
+        _announcer = announcer;
         _logger = logger;
     }
 
@@ -36,6 +38,9 @@ public sealed class CancelGame
 
         await _games.CancelAsync(gameId, cancellationToken);
         _logger.LogInformation("Game {Id}: cancelled by account {AccountId}", gameId, accountId);
+
+        var hasOpponents = players.Any(player => player.Side == 2);
+        if (hasOpponents) await _announcer.AnnounceCancelledGameAsync(game, cancellationToken);
         return BookingOutcome.Done;
     }
 }

@@ -471,6 +471,12 @@ namespace WarhammerStats.Database.Migrations
                             Id = "Rejected",
                             Description = "Админ проверил: разобрано неверно или это не регистрация.",
                             Name = "Отклонено"
+                        },
+                        new
+                        {
+                            Id = "TableTaken",
+                            Description = "На этом столе уже записаны другие игроки, бот ответил автору.",
+                            Name = "Стол занят"
                         });
                 });
 

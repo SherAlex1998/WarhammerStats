@@ -17,6 +17,7 @@ using WarhammerStats.Api.UseCases.Stats;
 using WarhammerStats.Database;
 using WarhammerStats.Database.Accounts;
 using WarhammerStats.Database.Games;
+using WarhammerStats.TelegramBot;
 
 Console.OutputEncoding = Encoding.UTF8;
 
@@ -34,6 +35,10 @@ if (string.IsNullOrEmpty(connectionString))
 
 builder.Services.AddDbContext<StatsDbContext>(options => options.UseNpgsql(connectionString));
 
+var telegramSettings = builder.Configuration.GetSection("Telegram").Get<TelegramSettings>() ?? new TelegramSettings();
+builder.Services.AddSingleton(telegramSettings);
+builder.Services.AddSingleton<GroupMessenger>();
+
 builder.Services.AddScoped<PlayerAccounts>();
 builder.Services.AddScoped<GameBooking>();
 
@@ -46,6 +51,7 @@ builder.Services.AddScoped<AccountRepository>();
 builder.Services.AddScoped<NewsRepository>();
 
 builder.Services.AddScoped<GameResponseBuilder>();
+builder.Services.AddScoped<GameAnnouncer>();
 builder.Services.AddScoped<BookingRules>();
 builder.Services.AddScoped<PlayerFinder>();
 builder.Services.AddScoped<MessageResponseBuilder>();

@@ -2,6 +2,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /source
 COPY Directory.Build.props .
 COPY src/WarhammerStats.Database src/WarhammerStats.Database
+COPY src/WarhammerStats.TelegramBot src/WarhammerStats.TelegramBot
 COPY src/WarhammerStats.MessageProcessor src/WarhammerStats.MessageProcessor
 RUN dotnet publish src/WarhammerStats.MessageProcessor -c Release -o /app
 

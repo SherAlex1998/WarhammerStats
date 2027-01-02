@@ -55,22 +55,50 @@ public sealed class GameBooking
         return true;
     }
 
+    public async Task<bool> IsTakenByOthersAsync(
+        DateOnly gameDate, int tableNumber, List<string> playerNames, MessageEntity message, CancellationToken cancellationToken)
+    {
+        var holder = await FindTableHolder(gameDate, tableNumber).AsNoTracking().SingleOrDefaultAsync(cancellationToken);
+        if (holder is null) return false;
+
+        var isBookedOnSite = holder.MessageId is null;
+        if (isBookedOnSite) return true;
+
+        var accountIds = await FindKnownAccountsAsync(playerNames, message, cancellationToken);
+        if (holder.CreatedByAccountId is not null && accountIds.Contains(holder.CreatedByAccountId.Value)) return false;
+
+        var hasSamePlayer = await _db.GamePlayers.AnyAsync(
+            row => row.GameId == holder.Id && row.AccountId != null && accountIds.Contains(row.AccountId.Value),
+            cancellationToken);
+        return !hasSamePlayer;
+    }
+
     public async Task<DateTime?> FindTableTakenAtAsync(GameEntity game, CancellationToken cancellationToken)
     {
-        return await FindTableHolder(game).Select(row => (DateTime?)row.BookedAt).SingleOrDefaultAsync(cancellationToken);
+        return await FindTableHolder(game.GameDate, game.TableNumber).Select(row => (DateTime?)row.BookedAt).SingleOrDefaultAsync(cancellationToken);
     }
 
     public async Task FreeTableAsync(GameEntity game, CancellationToken cancellationToken)
     {
-        await FindTableHolder(game)
+        await FindTableHolder(game.GameDate, game.TableNumber)
             .ExecuteUpdateAsync(update => update.SetProperty(row => row.Status, GameStatus.Replaced), cancellationToken);
     }
 
-    private IQueryable<GameEntity> FindTableHolder(GameEntity game)
+    private IQueryable<GameEntity> FindTableHolder(DateOnly gameDate, int? tableNumber)
     {
         return _db.Games.Where(row => row.Status == GameStatus.Active
-            && row.GameDate == game.GameDate
-            && row.TableNumber == game.TableNumber);
+            && row.GameDate == gameDate
+            && row.TableNumber == tableNumber);
+    }
+
+    private async Task<List<long>> FindKnownAccountsAsync(
+        List<string> playerNames, MessageEntity message, CancellationToken cancellationToken)
+    {
+        var nicknames = playerNames.Where(name => IsNickname(name)).Select(name => name.TrimStart('@')).ToList();
+        if (message.AuthorUsername is not null) nicknames.Add(message.AuthorUsername);
+
+        var authorId = message.AuthorTelegramId?.ToString(CultureInfo.InvariantCulture);
+        return await _accounts.FindKnownAsync(SignInMethods.Telegram, authorId, nicknames, cancellationToken);
     }
 
     private async Task<long?> FindAuthorAsync(MessageEntity message, CancellationToken cancellationToken)

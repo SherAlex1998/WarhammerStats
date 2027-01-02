@@ -2,6 +2,7 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /source
 COPY Directory.Build.props .
 COPY src/WarhammerStats.Database src/WarhammerStats.Database
+COPY src/WarhammerStats.TelegramBot src/WarhammerStats.TelegramBot
 COPY src/WarhammerStats.Api src/WarhammerStats.Api
 RUN dotnet publish src/WarhammerStats.Api -c Release -r linux-x64 --no-self-contained -o /app
 

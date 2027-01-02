@@ -11,14 +11,20 @@ public sealed class BookGame
     private readonly GameRepository _games;
     private readonly BookingRules _rules;
     private readonly PlayerFinder _playerFinder;
+    private readonly GameAnnouncer _announcer;
     private readonly ILogger<BookGame> _logger;
 
     public BookGame(
-        GameRepository games, BookingRules rules, PlayerFinder playerFinder, ILogger<BookGame> logger)
+        GameRepository games,
+        BookingRules rules,
+        PlayerFinder playerFinder,
+        GameAnnouncer announcer,
+        ILogger<BookGame> logger)
     {
         _games = games;
         _rules = rules;
         _playerFinder = playerFinder;
+        _announcer = announcer;
         _logger = logger;
     }
 
@@ -59,6 +65,9 @@ public sealed class BookGame
         _logger.LogInformation(
             "Game {Id}: table {Table} on {Date:yyyy-MM-dd} booked by account {AccountId}",
             game.Id, game.TableNumber, game.GameDate, accountId);
+
+        var hasOpponents = opponentPlayers.Count > 0;
+        if (hasOpponents) await _announcer.AnnounceNewGameAsync(game, cancellationToken);
         return BookingOutcome.Done;
     }
 

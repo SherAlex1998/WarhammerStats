@@ -22,22 +22,43 @@ public sealed class GameTableTests
     }
 
     [Fact]
-    public async Task Later_message_takes_the_table()
+    public async Task Later_message_of_the_same_people_takes_the_table()
     {
         var date = TelegramGames.PickDate();
-        await _telegram.BookAsync(date, 3, ["@a_first", "@b_first"], sentAt: Tuesday);
-        await _telegram.BookAsync(date, 3, ["@a_second", "@b_second"], sentAt: Tuesday.AddHours(1));
-        await _telegram.BookAsync(date, 3, ["@a_third", "@b_third"], sentAt: Monday);
+        await _telegram.BookAsync(date, 3, ["@a_host", "@b_first"], sentAt: Tuesday);
+        await _telegram.BookAsync(date, 3, ["@A_Host", "@b_second"], sentAt: Tuesday.AddHours(1));
+        await _telegram.BookAsync(date, 3, ["@a_host", "@b_third"], sentAt: Monday);
 
         await AssertStatusesAsync(date, GameStatus.Replaced, GameStatus.Active, GameStatus.Replaced);
+    }
+
+    [Fact]
+    public async Task Author_corrects_their_registration_of_other_people()
+    {
+        var date = TelegramGames.PickDate();
+        await _telegram.BookAsync(date, 3, ["@o_first", "@p_first"], authorId: 7001, sentAt: Monday);
+        await _telegram.BookAsync(date, 3, ["@o_second", "@p_second"], authorId: 7001, sentAt: Tuesday);
+
+        await AssertStatusesAsync(date, GameStatus.Replaced, GameStatus.Active);
+    }
+
+    [Fact]
+    public async Task Other_people_do_not_take_a_table_booked_in_Telegram()
+    {
+        var date = TelegramGames.PickDate();
+        await _telegram.BookAsync(date, 3, ["я", "@q_first"], authorId: 7002, authorNickname: "r_first", sentAt: Monday);
+        var refusedId = await _telegram.BookAsync(date, 3, ["я", "@q_second"], authorId: 7003, authorNickname: "r_second", sentAt: Tuesday);
+
+        await AssertStatusesAsync(date, GameStatus.Active);
+        Assert.Equal(MessageStatus.TableTaken, (await GetMessageAsync(refusedId)).Status);
     }
 
     [Fact]
     public async Task Rejected_game_frees_the_table_and_the_replaced_one_does_not_return()
     {
         var date = TelegramGames.PickDate();
-        await _telegram.BookAsync(date, 3, ["@c_first", "@d_first"], sentAt: Monday);
-        var laterId = await _telegram.BookAsync(date, 3, ["@c_second", "@d_second"], sentAt: Tuesday);
+        await _telegram.BookAsync(date, 3, ["@c_host", "@d_first"], sentAt: Monday);
+        var laterId = await _telegram.BookAsync(date, 3, ["@c_host", "@d_second"], sentAt: Tuesday);
 
         await AssertAnswerAsync(HttpStatusCode.OK, laterId, "reject");
 
@@ -74,25 +95,47 @@ public sealed class GameTableTests
         await admin.PostAsync($"/api/messages/{messageId}/confirm", null).AssertRefusedAsync(HttpStatusCode.Conflict, outcome);
 
         await AssertStatusesAsync(date, GameStatus.NeedsReview);
-        await using var db = _api.CreateDatabase();
-        Assert.Equal(MessageStatus.NeedsReview, (await db.Messages.SingleAsync(row => row.Id == messageId)).Status);
+        Assert.Equal(MessageStatus.NeedsReview, (await GetMessageAsync(messageId)).Status);
     }
 
     [Fact]
     public async Task Message_does_not_take_a_table_booked_on_the_site()
     {
         var date = TelegramGames.PickDate();
-        await AddDayAsync(new GameDayEntity { Date = date });
-        await using (var db = _api.CreateDatabase())
-        {
-            db.Games.Add(new GameEntity { GameDate = date, TableNumber = 3, Status = GameStatus.Active, BookedAt = Monday });
-            await db.SaveChangesAsync();
-        }
+        await BookOnSiteAsync(date);
 
         var messageId = await _telegram.BookAsync(date, 3, ["@i_first", "@j_first"], sentAt: Tuesday);
 
+        await AssertStatusesAsync(date, GameStatus.Active);
+        Assert.Equal(MessageStatus.TableTaken, (await GetMessageAsync(messageId)).Status);
+    }
+
+    [Theory]
+    [InlineData("table_not_in_text:3")]
+    [InlineData("several_days:Saturday|Sunday")]
+    public async Task Message_with_a_doubtful_place_is_not_refused(string problem)
+    {
+        var date = TelegramGames.PickDate();
+        await BookOnSiteAsync(date);
+
+        var messageId = await _telegram.BookAsync(date, 3, ["@s_first", "@t_first"], isDoubtful: true, problem: problem);
+
         await AssertStatusesAsync(date, GameStatus.Active, GameStatus.NeedsReview);
-        await AssertProblemAsync("table_taken_on_site:3", messageId);
+        await AssertProblemAsync("table_taken:3", messageId);
+        await AssertProblemAsync(problem, messageId);
+    }
+
+    [Fact]
+    public async Task Message_with_other_doubts_is_refused_too()
+    {
+        var date = TelegramGames.PickDate();
+        await BookOnSiteAsync(date);
+
+        var messageId = await _telegram.BookAsync(
+            date, 3, ["@u_first", "Тимур"], isDoubtful: true, problem: "player_without_nickname:Тимур");
+
+        await AssertStatusesAsync(date, GameStatus.Active);
+        Assert.Equal(MessageStatus.TableTaken, (await GetMessageAsync(messageId)).Status);
     }
 
     [Fact]
@@ -134,6 +177,20 @@ public sealed class GameTableTests
         await db.SaveChangesAsync();
     }
 
+    private async Task BookOnSiteAsync(DateOnly date)
+    {
+        await AddDayAsync(new GameDayEntity { Date = date });
+        await using var db = _api.CreateDatabase();
+        db.Games.Add(new GameEntity { GameDate = date, TableNumber = 3, Status = GameStatus.Active, BookedAt = Monday });
+        await db.SaveChangesAsync();
+    }
+
+    private async Task<MessageEntity> GetMessageAsync(long messageId)
+    {
+        await using var db = _api.CreateDatabase();
+        return await db.Messages.AsNoTracking().SingleAsync(row => row.Id == messageId);
+    }
+
     private async Task AssertStatusesAsync(DateOnly date, params GameStatus[] expected)
     {
         var games = await _telegram.GetGamesAsync(date);
@@ -142,8 +199,7 @@ public sealed class GameTableTests
 
     private async Task AssertProblemAsync(string problem, long messageId)
     {
-        await using var db = _api.CreateDatabase();
-        var message = await db.Messages.SingleAsync(row => row.Id == messageId);
+        var message = await GetMessageAsync(messageId);
         Assert.Equal(MessageStatus.NeedsReview, message.Status);
         Assert.Contains(problem, message.Problems);
     }

@@ -64,20 +64,25 @@ type FormatFieldProps = {
 export function FormatField({ format, points, onChange }: FormatFieldProps) {
   const isTeamGame = format.hosts > 1 || format.opponents > 1
   return (
-    <fieldset>
-      <legend className="mb-1.5 text-sm text-muted">Формат</legend>
-      <div className="grid grid-cols-4 gap-2">
-        {formats.map((item) => (
-          <Choice key={item.label} name="format" label={item.label} isChecked={item === format} onChange={() => onChange(item)} />
-        ))}
-      </div>
+    <div>
+      <details>
+        <summary className="cursor-pointer text-sm text-muted hover:text-ink">Формат: {format.label}</summary>
+        <fieldset className="mt-3">
+          <legend className="sr-only">Формат</legend>
+          <div className="grid grid-cols-4 gap-2">
+            {formats.map((item) => (
+              <Choice key={item.label} name="format" label={item.label} isChecked={item === format} onChange={() => onChange(item)} />
+            ))}
+          </div>
+        </fieldset>
+      </details>
       {isTeamGame && points !== null && (
         <p className="mt-2 text-sm text-muted">
           {points.toLocaleString('ru-RU')} очков на сторону, {format.hosts === format.opponents ? 'по' : 'в паре по'}{' '}
           {(points / 2).toLocaleString('ru-RU')} на игрока.
         </p>
       )}
-    </fieldset>
+    </div>
   )
 }
 

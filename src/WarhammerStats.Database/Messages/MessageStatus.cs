@@ -10,4 +10,5 @@ public enum MessageStatus
     Failed,
     Confirmed,
     Rejected,
+    TableTaken,
 }

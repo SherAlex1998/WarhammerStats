@@ -140,7 +140,7 @@ export type MessageResponse = {
     registrations: Array<GameResponse>;
 };
 
-export type MessageStatus = 'Received' | 'Processing' | 'Processed' | 'NeedsReview' | 'NotRegistration' | 'Failed' | 'Confirmed' | 'Rejected';
+export type MessageStatus = 'Received' | 'Processing' | 'Processed' | 'NeedsReview' | 'NotRegistration' | 'Failed' | 'Confirmed' | 'Rejected' | 'TableTaken';
 
 export type MyGameResponse = {
     game: GameResponse;

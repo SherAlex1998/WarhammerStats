@@ -19,12 +19,15 @@ public sealed class ApiFixture : IAsyncLifetime
     public DbContextOptions<StatsDbContext> DatabaseOptions =>
         new DbContextOptionsBuilder<StatsDbContext>().UseNpgsql(_database.GetConnectionString()).Options;
 
+    public FakeTelegram Telegram { get; } = new();
+
     private WebApplicationFactory<Program> _development = null!;
     private WebApplicationFactory<Program> _production = null!;
 
     public async ValueTask InitializeAsync()
     {
         await _database.StartAsync();
+        await Telegram.StartAsync();
         _development = CreateApi("Development");
         _production = CreateApi("Production");
     }
@@ -34,6 +37,7 @@ public sealed class ApiFixture : IAsyncLifetime
         await _development.DisposeAsync();
         await _production.DisposeAsync();
         await _database.DisposeAsync();
+        await Telegram.DisposeAsync();
     }
 
     public HttpClient CreateVisitor()
@@ -79,6 +83,10 @@ public sealed class ApiFixture : IAsyncLifetime
         {
             builder.UseEnvironment(environment);
             builder.UseSetting("ConnectionStrings:StatsDb", _database.GetConnectionString());
+            builder.UseSetting("Telegram:BotToken", Telegram.Settings.BotToken);
+            builder.UseSetting("Telegram:GroupId", Telegram.Settings.GroupId.ToString());
+            builder.UseSetting("Telegram:TopicId", Telegram.Settings.TopicId.ToString());
+            builder.UseSetting("Telegram:ApiAddress", Telegram.Settings.ApiAddress);
         });
         api.StartServer();
         return api;

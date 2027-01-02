@@ -17,7 +17,7 @@ const descriptions: Record<string, (detail: string, findFaction: FindFaction) =>
   no_table: () => 'Стол не указан',
   unknown_table: (table) => `Стола ${table} в клубе нет, или он скрыт`,
   same_table_twice: (table) => `Две игры на столе ${table}`,
-  table_taken_on_site: (table) => `Стол ${table} уже заняли на сайте`,
+  table_taken: (table) => `Стол ${table} уже занят другой игрой`,
   day_cancelled: () => 'Этот день отменён',
   booking_closed: () => 'Запись на этот день закрыта',
   table_not_in_text: (table) => `Бот указал стол ${table}, в сообщении его нет`,
@@ -35,7 +35,7 @@ const descriptions: Record<string, (detail: string, findFaction: FindFaction) =>
   several_days: () => 'Названо несколько дней',
 }
 
-// The codes come from AnswerChecker.cs, RegistrationParser.cs and PostgresMessageStore.cs.
+// The codes come from AnswerChecker.cs, RegistrationParser.cs, BookingChecker.cs and PostgresMessageStore.cs.
 export function describeProblem(problem: string, findFaction: FindFaction): string {
   const [code = '', ...detail] = problem.split(':')
   return descriptions[code]?.(detail.join(':'), findFaction) ?? problem

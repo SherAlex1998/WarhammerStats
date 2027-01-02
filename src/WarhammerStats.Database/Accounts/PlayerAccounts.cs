@@ -48,6 +48,19 @@ public sealed class PlayerAccounts
         return await AddHiddenAsync(SignInMethods.Telegram, null, nickname, null, cancellationToken);
     }
 
+    public async Task<List<long>> FindKnownAsync(
+        string method, string? externalId, List<string> nicknames, CancellationToken cancellationToken)
+    {
+        var lowered = nicknames.Select(nickname => nickname.ToLowerInvariant()).ToList();
+
+        return await _db.SignIns
+            .Where(row => row.Method == method)
+            .Where(row => (externalId != null && row.ExternalId == externalId)
+                || (row.Nickname != null && lowered.Contains(row.Nickname.ToLower())))
+            .Select(row => row.AccountId)
+            .ToListAsync(cancellationToken);
+    }
+
     private IQueryable<SignInEntity> FindByNickname(string method, string nickname)
     {
         var lowered = nickname.ToLowerInvariant();
