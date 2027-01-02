@@ -1,16 +1,21 @@
+import { useQuery } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router'
 import { adminSections } from '../admin/sections'
 import type { Account } from '../api/types'
 import { can } from '../auth/roles'
-import { useAccount } from '../auth/session'
+import { accountQuery } from '../auth/session'
 
 const CLUB_NAME = 'Warhammer Tashkent'
 
-function menuFor(account: Account | null): { to: string; label: string }[] {
+// While the account is loading, the menu does not say whether anybody has signed in.
+function menuFor(account: Account | null | undefined): { to: string; label: string }[] {
+  const common = [{ to: '/', label: 'Главная' }, { to: '/stats', label: 'Статистика' }]
+  if (account === undefined) return common
+
   return [
     { to: '/', label: 'Главная' },
-    ...(can(account, 'book') ? [{ to: '/booking', label: 'Запись' }] : []),
+    ...(can(account, 'Book') ? [{ to: '/booking', label: 'Запись' }] : []),
     { to: '/stats', label: 'Статистика' },
     account ? { to: '/profile', label: 'Профиль' } : { to: '/login', label: 'Войти / Зарегистрироваться' },
     ...(adminSections.some(({ permission }) => can(account, permission)) ? [{ to: '/admin', label: 'Административная панель' }] : []),
@@ -18,7 +23,8 @@ function menuFor(account: Account | null): { to: string; label: string }[] {
 }
 
 export function Header() {
-  const menu = menuFor(useAccount())
+  const { data: account, isPending } = useQuery(accountQuery)
+  const menu = menuFor(isPending ? undefined : (account ?? null))
   const { pathname } = useLocation()
   const [isOpen, setIsOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)

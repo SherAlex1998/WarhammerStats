@@ -1,38 +1,41 @@
-using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Responses.Games;
+using WarhammerStats.Api.Controllers.Responses.Messages;
 using WarhammerStats.Api.Repositories;
-using WarhammerStats.Database;
+using WarhammerStats.Database.Messages;
 
 namespace WarhammerStats.Api.Services;
 
 public sealed class MessageResponseBuilder
 {
-    private readonly RegistrationRepository _registrations;
-    private readonly RegistrationResponseBuilder _registrationResponseBuilder;
+    private readonly GameRepository _games;
+    private readonly GameResponseBuilder _gameResponseBuilder;
 
     public MessageResponseBuilder(
-        RegistrationRepository registrations, RegistrationResponseBuilder registrationResponseBuilder)
+        GameRepository games, GameResponseBuilder gameResponseBuilder)
     {
-        _registrations = registrations;
-        _registrationResponseBuilder = registrationResponseBuilder;
+        _games = games;
+        _gameResponseBuilder = gameResponseBuilder;
     }
 
     public async Task<List<MessageResponse>> BuildAsync(List<MessageEntity> messages, CancellationToken cancellationToken)
     {
         var messageIds = messages.Select(message => message.Id).ToList();
-        var registrations = await _registrations.GetByMessageIdsAsync(messageIds, cancellationToken);
-        var responses = await _registrationResponseBuilder.BuildAsync(registrations, cancellationToken);
+        var games = await _games.GetByMessageIdsAsync(messageIds, cancellationToken);
+        var registrationsByGameId = await _gameResponseBuilder.BuildByGameIdAsync(games, cancellationToken);
 
-        var registrationsByMessage = registrations
-            .Zip(responses)
-            .ToLookup(pair => pair.First.MessageId, pair => pair.Second);
-
-        return messages
-            .Select(message => ToMessageResponse(message, registrationsByMessage))
-            .ToList();
+        var responses = new List<MessageResponse>();
+        foreach (var message in messages)
+        {
+            var messageGames = games.Where(game => game.MessageId == message.Id).ToList();
+            var registrations = messageGames.Select(game => registrationsByGameId[game.Id]).ToList();
+            var isCorrected = messageGames.Count > 0 && messageGames.All(game => game.IsCorrected);
+            responses.Add(ToMessageResponse(message, registrations, isCorrected));
+        }
+        return responses;
     }
 
     private static MessageResponse ToMessageResponse(
-        MessageEntity row, ILookup<long, RegistrationResponse> registrationsByMessage)
+        MessageEntity row, List<GameResponse> registrations, bool isCorrected)
     {
         return new MessageResponse
         {
@@ -46,7 +49,8 @@ public sealed class MessageResponseBuilder
             Status = row.Status,
             Problems = row.Problems,
             Error = row.Error,
-            Registrations = registrationsByMessage[row.Id].ToList(),
+            IsCorrected = isCorrected,
+            Registrations = registrations,
         };
     }
 }

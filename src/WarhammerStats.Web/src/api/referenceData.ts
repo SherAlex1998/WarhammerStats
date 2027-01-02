@@ -10,8 +10,6 @@ export const groupNames: Record<FactionGroup, string> = {
   StarCraft: 'StarCraft',
 }
 
-export const teamSystems = ['WH40K', 'KillTeam']
-
 export type ReferenceData = ReturnType<typeof createReferenceData>
 
 function createReferenceData(factions: Faction[], systems: GameSystem[]) {
@@ -26,20 +24,25 @@ function createReferenceData(factions: Faction[], systems: GameSystem[]) {
     return factions.filter((faction) => faction.systemId === systemId)
   }
 
+  function findSystem(id: string | null): GameSystem | undefined {
+    return id === null ? undefined : systemsById.get(id)
+  }
+
   function systemName(id: string): string {
-    return systemsById.get(id)?.name ?? id
+    return findSystem(id)?.name ?? id
   }
 
   function describeGame({ systemId, points, opponentsNeeded, players }: Registration): string {
     const hosts = players.filter((player) => player.side === 1).length
-    const isTeamGame = hosts > 1 || opponentsNeeded > 1
+    const opponents = opponentsNeeded ?? 1
+    const isTeamGame = hosts > 1 || opponents > 1
     const parts = [systemId ? systemName(systemId) : 'Игра не указана']
-    if (isTeamGame) parts.push(`${hosts}\u00a0на\u00a0${opponentsNeeded}`)
+    if (isTeamGame) parts.push(`${hosts}\u00a0на\u00a0${opponents}`)
     if (points !== null) parts.push(`${points.toLocaleString('ru-RU')}\u00a0очков${isTeamGame ? ' на сторону' : ''}`)
     return parts.join(', ')
   }
 
-  return { factions, systems, findFaction, factionsOf, systemName, describeGame }
+  return { factions, systems, findFaction, factionsOf, findSystem, systemName, describeGame }
 }
 
 export const referenceDataQuery = queryOptions({

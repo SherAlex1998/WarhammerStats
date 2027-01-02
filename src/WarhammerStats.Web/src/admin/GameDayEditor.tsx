@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react'
+import { describeClubRefusal, updateGameDay } from '../api/club'
 import type { GameDay } from '../api/types'
 import { Dialog } from '../components/Dialog'
 import { Field } from '../components/Field'
 import { Choice } from '../components/GameFields'
 import { dayAndMonth, weekday } from '../lib/dates'
-import { plural } from '../lib/plural'
-import { updateGameDay } from '../store'
+import { plural, pluralWord } from '../lib/plural'
 
 type GameDayEditorProps = {
   day: GameDay
@@ -16,19 +16,29 @@ type GameDayEditorProps = {
 export function GameDayEditor({ day, games, onClose }: GameDayEditorProps) {
   const [isCancelled, setIsCancelled] = useState(day.isCancelled)
   const [isBookingOpen, setIsBookingOpen] = useState(day.isBookingOpen)
+  const [error, setError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
   const gamesText = plural(games, ['игра', 'игры', 'игр'])
+  const registeredText = pluralWord(games, ['зарегистрирована', 'зарегистрировано', 'зарегистрировано'])
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
     const text = (name: string) => String(form.get(name) ?? '').trim() || null
-    updateGameDay(
-      day.date,
-      isCancelled
-        ? { isCancelled, comment: text('comment') }
-        : { isCancelled, comment: null, title: text('title'), description: text('description'), isBookingOpen },
-    )
-    onClose()
+    // A cancelled day keeps its title and text in case it returns.
+    const changes = isCancelled
+      ? { ...day, isCancelled, comment: text('comment') }
+      : { isCancelled, comment: null, title: text('title'), description: text('description'), isBookingOpen }
+
+    setError('')
+    setIsSaving(true)
+    try {
+      await updateGameDay(day.date, changes)
+      onClose()
+    } catch (error) {
+      setError(describeClubRefusal(error))
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -44,14 +54,18 @@ export function GameDayEditor({ day, games, onClose }: GameDayEditorProps) {
 
         {isCancelled ? (
           <>
-            {games > 0 && <p className="text-accent">На этот день уже есть {gamesText}. Игроки увидят отмену и причину в своём профиле.</p>}
-            <Field label="Причина, необязательно" id="comment">
+            {games > 0 && (
+              <p className="text-accent">
+                На этот день уже {registeredText} {gamesText}. В случае отмены игродня пользователи смогут прочесть причину в своём профиле
+              </p>
+            )}
+            <Field label="Причина" id="comment">
               <input id="comment" name="comment" defaultValue={day.comment ?? ''} maxLength={100} autoComplete="off" className="field" />
             </Field>
           </>
         ) : (
           <>
-            <Field label="Название события, если день особый" id="title">
+            <Field label="Название игродня, если это не рядовой игродень" id="title">
               <input id="title" name="title" defaultValue={day.title ?? ''} maxLength={40} autoComplete="off" placeholder="Турнир" className="field" />
             </Field>
             <Field label="Текст для игроков" id="description">
@@ -72,7 +86,11 @@ export function GameDayEditor({ day, games, onClose }: GameDayEditorProps) {
           </>
         )}
 
-        <button type="submit" className="button-primary">
+        <p role="alert" className="text-accent empty:hidden">
+          {error}
+        </p>
+
+        <button type="submit" disabled={isSaving} className="button-primary">
           Сохранить
         </button>
       </form>

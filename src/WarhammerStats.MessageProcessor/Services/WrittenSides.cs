@@ -9,22 +9,52 @@ public static partial class WrittenSides
     public static List<ParsedPlayer> Apply(string text, List<ParsedPlayer> players)
     {
         var lowered = text.ToLowerInvariant().Replace('ё', 'е');
-        var people = players
-            .Where(player => Text.NameKey(player.Name) != "null")
-            .OrderBy(player => player.Faction is null)
-            .DistinctBy(player => Text.NameKey(player.Name))
-            .Select(player => new { Player = player, Position = FindPosition(lowered, player.Name) })
-            .OrderBy(person => person.Position)
-            .ToList();
-        if (people.Any(person => person.Position < 0)) return players;
+        var people = new List<Person>();
+        foreach (var player in RemoveRepeats(players))
+        {
+            var position = FindPosition(lowered, player.Name);
+            if (position < 0) return players;
 
-        var separators = SeparatorRe().Matches(lowered)
-            .Select(match => match.Index)
-            .Where(index => people.Any(person => person.Position < index) && people.Any(person => person.Position > index))
-            .ToList();
+            people.Add(new Person { Player = player, Position = position });
+        }
+
+        var separators = new List<int>();
+        foreach (Match separator in SeparatorRe().Matches(lowered))
+        {
+            var hasPlayerBefore = people.Any(person => person.Position < separator.Index);
+            var hasPlayerAfter = people.Any(person => person.Position > separator.Index);
+            if (hasPlayerBefore && hasPlayerAfter) separators.Add(separator.Index);
+        }
         if (separators.Count != 1) return players;
 
-        return people.Select(person => person.Player with { Side = person.Position < separators[0] ? 1 : 2 }).ToList();
+        var result = new List<ParsedPlayer>();
+        foreach (var person in people.OrderBy(person => person.Position))
+        {
+            var side = person.Position < separators[0] ? 1 : 2;
+            result.Add(person.Player with { Side = side });
+        }
+        return result;
+    }
+
+    private static List<ParsedPlayer> RemoveRepeats(List<ParsedPlayer> players)
+    {
+        var unique = new List<ParsedPlayer>();
+        foreach (var player in players)
+        {
+            var key = Text.NameKey(player.Name);
+            if (key == "null") continue;
+
+            var knownIndex = unique.FindIndex(known => Text.NameKey(known.Name) == key);
+            if (knownIndex < 0)
+            {
+                unique.Add(player);
+                continue;
+            }
+
+            var isMoreComplete = unique[knownIndex].Faction is null && player.Faction is not null;
+            if (isMoreComplete) unique[knownIndex] = player;
+        }
+        return unique;
     }
 
     private static int FindPosition(string lowered, string name)
@@ -32,6 +62,12 @@ public static partial class WrittenSides
         var key = Regex.Escape(Text.NameKey(name));
         var match = Regex.Match(lowered, $@"(?<![\p{{L}}\p{{N}}_]){key}(?![\p{{L}}\p{{N}}_])");
         return match.Success ? match.Index : -1;
+    }
+
+    private sealed record Person
+    {
+        public required ParsedPlayer Player { get; init; }
+        public required int Position { get; init; }
     }
 
     [GeneratedRegex(@"\b(?:vs|против)\b")] private static partial Regex SeparatorRe();

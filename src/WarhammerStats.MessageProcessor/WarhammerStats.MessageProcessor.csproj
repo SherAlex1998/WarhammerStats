@@ -2,7 +2,6 @@
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <RootNamespace>WarhammerStats.MessageProcessor</RootNamespace>
   </PropertyGroup>
 
   <ItemGroup>
@@ -11,6 +10,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\WarhammerStats.Database\WarhammerStats.Database.csproj" />
+    <ProjectReference Include="..\WarhammerStats.TelegramBot\WarhammerStats.TelegramBot.csproj" />
   </ItemGroup>
 
   <ItemGroup>

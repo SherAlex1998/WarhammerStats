@@ -6,6 +6,7 @@ using Telegram.Bot;
 using WarhammerStats.Bot;
 using WarhammerStats.Bot.Infrastructure;
 using WarhammerStats.Bot.UseCases;
+using WarhammerStats.TelegramBot;
 
 Console.OutputEncoding = Encoding.UTF8;
 
@@ -27,8 +28,8 @@ if (string.IsNullOrEmpty(apiEndpoint))
     throw new InvalidOperationException("API address is not set: Api:Endpoint");
 }
 
-var telegramOptions = new TelegramBotClientOptions(telegramSettings.BotToken, telegramSettings.ServerUrl);
 using var statsApi = new StatsApiClient(apiEndpoint);
+var telegramOptions = new TelegramBotClientOptions(telegramSettings.BotToken, telegramSettings.ApiAddress);
 
 builder.Services.AddSingleton(telegramSettings);
 builder.Services.AddSingleton<ITelegramBotClient>(new TelegramBotClient(telegramOptions));

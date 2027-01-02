@@ -10,6 +10,7 @@ using WarhammerStats.MessageProcessor.Infrastructure.Database;
 using WarhammerStats.MessageProcessor.Infrastructure.Llm;
 using WarhammerStats.MessageProcessor.Services;
 using WarhammerStats.MessageProcessor.UseCases;
+using WarhammerStats.TelegramBot;
 
 Console.OutputEncoding = Encoding.UTF8;
 
@@ -39,6 +40,12 @@ builder.Services.AddSingleton<IMessageStore>(messageStore);
 builder.Services.AddSingleton<IRegistrationModel>(model);
 
 builder.Services.AddSingleton(new RegistrationParser(referenceDataStore, model, processorSettings.Votes));
+
+builder.Services.AddSingleton<BookingChecker>();
+
+var telegramSettings = builder.Configuration.GetSection("Telegram").Get<TelegramSettings>() ?? new TelegramSettings();
+builder.Services.AddSingleton(telegramSettings);
+builder.Services.AddSingleton<GroupMessenger>();
 
 builder.Services.AddSingleton<ProcessNextMessage>();
 

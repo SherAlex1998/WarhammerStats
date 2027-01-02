@@ -66,17 +66,25 @@ public sealed class AliasMatcher
     private AliasMatch? FindLongest(string text, Func<Hit, int, bool> isInPlace)
     {
         var words = Text.Words(text);
-        var longest = FindHits(words)
-            .Where(hit => isInPlace(hit, words.Length))
-            .GroupBy(hit => hit.End - hit.Start)
-            .MaxBy(group => group.Key);
-        if (longest is null) return null;
+        Hit? longest = null;
+        var isAmbiguous = false;
+        foreach (var hit in FindHits(words))
+        {
+            if (!isInPlace(hit, words.Length)) continue;
 
-        var isAmbiguous = longest.Select(hit => hit.Id).Distinct().Count() > 1;
-        if (isAmbiguous) return null;
+            if (longest is null || hit.Length > longest.Length)
+            {
+                longest = hit;
+                isAmbiguous = false;
+            }
+            else if (hit.Length == longest.Length && hit.Id != longest.Id)
+            {
+                isAmbiguous = true;
+            }
+        }
+        if (longest is null || isAmbiguous) return null;
 
-        var best = longest.First();
-        return new AliasMatch { Id = best.Id, Quote = string.Join(' ', words[best.Start..best.End]) };
+        return new AliasMatch { Id = longest.Id, Quote = string.Join(' ', words[longest.Start..longest.End]) };
     }
 
     private void Add(string id, IEnumerable<string> spellings)
@@ -123,7 +131,7 @@ public sealed class AliasMatcher
     {
         foreach (var other in hits)
         {
-            var isLonger = other.End - other.Start > hit.End - hit.Start;
+            var isLonger = other.Length > hit.Length;
             var isAround = other.Start <= hit.Start && other.End >= hit.End;
             if (isLonger && isAround) return true;
         }
@@ -182,6 +190,8 @@ public sealed class AliasMatcher
         public required string Id { get; init; }
         public required int Start { get; init; }
         public required int End { get; init; }
+
+        public int Length => End - Start;
     }
 }
 

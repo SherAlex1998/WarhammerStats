@@ -5,6 +5,7 @@ using Telegram.Bot.Types;
 using Telegram.Bot.Types.Enums;
 using WarhammerStats.Bot.Infrastructure;
 using WarhammerStats.Bot.Services;
+using WarhammerStats.TelegramBot;
 
 namespace WarhammerStats.Bot.UseCases;
 

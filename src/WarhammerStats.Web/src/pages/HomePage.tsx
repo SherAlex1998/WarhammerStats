@@ -1,5 +1,4 @@
 import { Link } from 'react-router'
-import { news } from '../api/mock'
 import logo from '../assets/logo.svg'
 import { EventText } from '../components/EventText'
 import { NewsFeed } from '../components/NewsFeed'
@@ -35,7 +34,7 @@ export function HomePage() {
       </section>
 
       <div className="bg-raised">
-        <NewsFeed posts={news} />
+        <NewsFeed />
       </div>
     </>
   )

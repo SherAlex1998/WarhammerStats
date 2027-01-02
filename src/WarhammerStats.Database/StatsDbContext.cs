@@ -1,4 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using WarhammerStats.Database.Accounts;
+using WarhammerStats.Database.Club;
+using WarhammerStats.Database.Games;
+using WarhammerStats.Database.Messages;
+using WarhammerStats.Database.News;
+using WarhammerStats.Database.ReferenceData;
 
 namespace WarhammerStats.Database;
 
@@ -15,11 +21,14 @@ public sealed class StatsDbContext : DbContext
     public DbSet<GameWeekdayEntity> GameWeekdays { get; set; } = null!;
     public DbSet<WeekdayAliasEntity> WeekdayAliases { get; set; } = null!;
     public DbSet<MessageStatusEntity> MessageStatuses { get; set; } = null!;
+    public DbSet<AccountEntity> Accounts { get; set; } = null!;
+    public DbSet<SignInEntity> SignIns { get; set; } = null!;
     public DbSet<MessageEntity> Messages { get; set; } = null!;
     public DbSet<GameDayEntity> GameDays { get; set; } = null!;
     public DbSet<ClubTableEntity> ClubTables { get; set; } = null!;
-    public DbSet<RegistrationEntity> Registrations { get; set; } = null!;
-    public DbSet<RegistrationPlayerEntity> RegistrationPlayers { get; set; } = null!;
+    public DbSet<NewsPostEntity> NewsPosts { get; set; } = null!;
+    public DbSet<GameEntity> Games { get; set; } = null!;
+    public DbSet<GamePlayerEntity> GamePlayers { get; set; } = null!;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -30,11 +39,14 @@ public sealed class StatsDbContext : DbContext
         ConfigureGameWeekdays(modelBuilder);
         ConfigureWeekdayAliases(modelBuilder);
         ConfigureMessageStatuses(modelBuilder);
+        ConfigureAccounts(modelBuilder);
+        ConfigureSignIns(modelBuilder);
         ConfigureMessages(modelBuilder);
         ConfigureGameDays(modelBuilder);
         ConfigureClubTables(modelBuilder);
-        ConfigureRegistrations(modelBuilder);
-        ConfigureRegistrationPlayers(modelBuilder);
+        ConfigureGames(modelBuilder);
+        ConfigureNews(modelBuilder);
+        ConfigureGamePlayers(modelBuilder);
     }
 
     private static void ConfigureFactions(ModelBuilder modelBuilder)
@@ -77,6 +89,8 @@ public sealed class StatsDbContext : DbContext
         system.Property(row => row.Id).HasColumnName("id");
         system.Property(row => row.Name).HasColumnName("name").IsRequired();
         system.Property(row => row.SortOrder).HasColumnName("sort_order");
+        system.Property(row => row.HasTeams).HasColumnName("has_teams");
+        system.Property(row => row.HasPoints).HasColumnName("has_points");
         system.HasData(ReferenceDataSeed.GameSystems());
     }
 
@@ -136,6 +150,37 @@ public sealed class StatsDbContext : DbContext
         status.HasData(ReferenceDataSeed.MessageStatuses());
     }
 
+    private static void ConfigureAccounts(ModelBuilder modelBuilder)
+    {
+        var account = modelBuilder.Entity<AccountEntity>();
+        account.ToTable("accounts");
+        account.HasKey(row => row.Id);
+        account.Property(row => row.Id).HasColumnName("id");
+        account.Property(row => row.Name).HasColumnName("name").IsRequired();
+        account.Property(row => row.NameKey).HasColumnName("name_key").IsRequired();
+        account.Property(row => row.ShowsNickname).HasColumnName("shows_nickname");
+        account.Property(row => row.Role).HasColumnName("role").HasConversion<string>().IsRequired();
+        account.Property(row => row.RegisteredAt).HasColumnName("registered_at");
+
+        account.HasIndex(row => row.NameKey).IsUnique().HasFilter("registered_at IS NOT NULL");
+    }
+
+    private static void ConfigureSignIns(ModelBuilder modelBuilder)
+    {
+        var signIn = modelBuilder.Entity<SignInEntity>();
+        signIn.ToTable("sign_ins");
+        signIn.HasKey(row => row.Id);
+        signIn.Property(row => row.Id).HasColumnName("id");
+        signIn.Property(row => row.AccountId).HasColumnName("account_id");
+        signIn.Property(row => row.Method).HasColumnName("method").IsRequired();
+        signIn.Property(row => row.ExternalId).HasColumnName("external_id");
+        signIn.Property(row => row.Nickname).HasColumnName("nickname");
+
+        signIn.HasOne<AccountEntity>().WithMany().HasForeignKey(row => row.AccountId).OnDelete(DeleteBehavior.Cascade);
+        signIn.HasIndex(row => new { row.Method, row.ExternalId }).IsUnique();
+        signIn.HasIndex(row => new { row.Method, row.Nickname }).IsUnique().HasFilter("external_id IS NULL");
+    }
+
     private static void ConfigureMessages(ModelBuilder modelBuilder)
     {
         var message = modelBuilder.Entity<MessageEntity>();
@@ -189,39 +234,59 @@ public sealed class StatsDbContext : DbContext
         table.HasData(ReferenceDataSeed.ClubTables());
     }
 
-    private static void ConfigureRegistrations(ModelBuilder modelBuilder)
+    private static void ConfigureGames(ModelBuilder modelBuilder)
     {
-        var registration = modelBuilder.Entity<RegistrationEntity>();
-        registration.ToTable("registrations");
-        registration.HasKey(row => row.Id);
-        registration.Property(row => row.Id).HasColumnName("id");
-        registration.Property(row => row.MessageId).HasColumnName("message_id");
-        registration.Property(row => row.GameDate).HasColumnName("game_date");
-        registration.Property(row => row.TableNumber).HasColumnName("table_number");
-        registration.Property(row => row.SystemId).HasColumnName("system_id");
-        registration.Property(row => row.Points).HasColumnName("points");
-        registration.Property(row => row.OpponentsNeeded).HasColumnName("opponents_needed");
+        var game = modelBuilder.Entity<GameEntity>();
+        game.ToTable("games", table => table.HasCheckConstraint(
+            "CK_games_active_has_table", "status <> 'Active' OR table_number IS NOT NULL"));
+        game.HasKey(row => row.Id);
+        game.Property(row => row.Id).HasColumnName("id");
+        game.Property(row => row.MessageId).HasColumnName("message_id");
+        game.Property(row => row.CreatedByAccountId).HasColumnName("created_by_account_id");
+        game.Property(row => row.Status).HasColumnName("status").HasConversion<string>().IsRequired();
+        game.Property(row => row.BookedAt).HasColumnName("booked_at");
+        game.Property(row => row.GameDate).HasColumnName("game_date");
+        game.Property(row => row.TableNumber).HasColumnName("table_number");
+        game.Property(row => row.SystemId).HasColumnName("system_id");
+        game.Property(row => row.Points).HasColumnName("points");
+        game.Property(row => row.OpponentsNeeded).HasColumnName("opponents_needed");
+        game.Property(row => row.IsCorrected).HasColumnName("is_corrected");
 
-        registration.HasOne<MessageEntity>().WithMany().HasForeignKey(row => row.MessageId).OnDelete(DeleteBehavior.Cascade);
-        registration.HasOne<GameDayEntity>().WithMany().HasForeignKey(row => row.GameDate).OnDelete(DeleteBehavior.Restrict);
-        registration.HasOne<GameSystemEntity>().WithMany().HasForeignKey(row => row.SystemId).OnDelete(DeleteBehavior.Restrict);
+        game.HasOne<MessageEntity>().WithMany().HasForeignKey(row => row.MessageId).OnDelete(DeleteBehavior.Cascade);
+        game.HasOne<AccountEntity>().WithMany().HasForeignKey(row => row.CreatedByAccountId).OnDelete(DeleteBehavior.Restrict);
+        game.HasOne<GameDayEntity>().WithMany().HasForeignKey(row => row.GameDate).OnDelete(DeleteBehavior.Restrict);
+        game.HasOne<GameSystemEntity>().WithMany().HasForeignKey(row => row.SystemId).OnDelete(DeleteBehavior.Restrict);
 
-        registration.HasIndex(row => new { row.GameDate, row.TableNumber });
+        game.HasIndex(row => new { row.GameDate, row.TableNumber }).IsUnique().HasFilter("status = 'Active'");
     }
 
-    private static void ConfigureRegistrationPlayers(ModelBuilder modelBuilder)
+    private static void ConfigureGamePlayers(ModelBuilder modelBuilder)
     {
-        var player = modelBuilder.Entity<RegistrationPlayerEntity>();
-        player.ToTable("registration_players");
+        var player = modelBuilder.Entity<GamePlayerEntity>();
+        player.ToTable("game_players");
         player.HasKey(row => row.Id);
         player.Property(row => row.Id).HasColumnName("id");
-        player.Property(row => row.RegistrationId).HasColumnName("registration_id");
+        player.Property(row => row.GameId).HasColumnName("game_id");
+        player.Property(row => row.AccountId).HasColumnName("account_id");
         player.Property(row => row.Name).HasColumnName("name").IsRequired();
         player.Property(row => row.Side).HasColumnName("side");
         player.Property(row => row.FactionId).HasColumnName("faction_id");
         player.Property(row => row.FactionQuote).HasColumnName("faction_quote");
 
-        player.HasOne<RegistrationEntity>().WithMany().HasForeignKey(row => row.RegistrationId).OnDelete(DeleteBehavior.Cascade);
+        player.HasOne<GameEntity>().WithMany().HasForeignKey(row => row.GameId).OnDelete(DeleteBehavior.Cascade);
+        player.HasOne<AccountEntity>().WithMany().HasForeignKey(row => row.AccountId).OnDelete(DeleteBehavior.Restrict);
         player.HasOne<FactionEntity>().WithMany().HasForeignKey(row => row.FactionId).OnDelete(DeleteBehavior.Restrict);
+    }
+
+    private static void ConfigureNews(ModelBuilder modelBuilder)
+    {
+        var post = modelBuilder.Entity<NewsPostEntity>();
+        post.ToTable("news_posts");
+        post.HasKey(row => row.Id);
+        post.Property(row => row.Id).HasColumnName("id");
+        post.Property(row => row.PublishedAt).HasColumnName("published_at");
+        post.Property(row => row.Title).HasColumnName("title").IsRequired();
+        post.Property(row => row.Text).HasColumnName("text").IsRequired();
+        post.Property(row => row.ImageFile).HasColumnName("image_file");
     }
 }

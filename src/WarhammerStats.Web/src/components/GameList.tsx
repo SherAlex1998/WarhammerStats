@@ -1,24 +1,16 @@
-import { useOutletContext, useSearchParams } from 'react-router'
-import { useReferenceData } from '../api/referenceData'
-import type { Registration } from '../api/types'
-import { searchGames } from '../lib/gameList'
-import { gamesText, GameTable, useGamePages } from './GameTable'
-import { Pager } from './Pager'
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { playedGamesQuery } from '../api/stats'
+import { useAccount } from '../auth/session'
+import { usePeriod } from '../lib/period'
+import { gamesText, GameTable } from './GameTable'
+import { Pager, useRequestedPage } from './Pager'
+import { SearchField, useSearch } from './SearchField'
 
 export function GameList() {
-  const allGames = useOutletContext<Registration[]>()
-  const [params, setParams] = useSearchParams()
-  const query = params.get('q') ?? ''
-  const games = searchGames(allGames, query, useReferenceData())
-  const { days, page, pageCount, startOfList } = useGamePages(games)
-
-  function search(text: string) {
-    const next = new URLSearchParams(params)
-    if (text) next.set('q', text)
-    else next.delete('q')
-    next.delete('page')
-    setParams(next, { replace: true })
-  }
+  const { query, search } = useSearch()
+  const { page: requestedPage, startOfList } = useRequestedPage()
+  const isGuest = useAccount() === null
+  const { data } = useSuspenseQuery(playedGamesQuery(usePeriod(), query, requestedPage, isGuest))
 
   return (
     <>
@@ -27,27 +19,20 @@ export function GameList() {
         Все игры
       </h2>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-x-8 gap-y-3">
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => search(event.target.value)}
-          aria-label="Найти игру"
-          placeholder="Игрок, фракция или система"
-          className="field sm:max-w-80"
-        />
+        <SearchField query={query} label="Найти игру" placeholder="Игрок, фракция или система" onSearch={search} />
         <p role="status" className="text-muted">
-          {gamesText(games.length)}
+          {gamesText(data.gameCount)}
         </p>
       </div>
 
-      {games.length > 0 ? (
-        <GameTable days={days} />
+      {data.gameCount > 0 ? (
+        <GameTable games={data.games} />
       ) : (
         <p className="mt-10 text-muted">
           {query ? 'Таких игр нет. Проверьте запрос или выберите период побольше.' : 'За этот период игр не было.'}
         </p>
       )}
-      <Pager label="Страницы списка игр" page={page} pageCount={pageCount} />
+      <Pager label="Страницы списка игр" page={data.page} pageCount={data.pageCount} />
     </>
   )
 }

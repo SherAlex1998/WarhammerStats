@@ -10,13 +10,13 @@ public sealed partial record FactionPair
 
     public static FactionPair? Find(string text, AliasMatcher factionMatcher)
     {
-        var textWithoutNicks = Text.StripMentions(text);
+        var textWithoutNicknames = Text.StripMentions(text);
 
         FactionPair? found = null;
-        foreach (Match separator in SeparatorRe().Matches(textWithoutNicks))
+        foreach (Match separator in SeparatorRe().Matches(textWithoutNicknames))
         {
-            var first = factionMatcher.MatchAtEnd(textWithoutNicks[..separator.Index]);
-            var second = factionMatcher.MatchAtStart(textWithoutNicks[(separator.Index + separator.Length)..]);
+            var first = factionMatcher.MatchAtEnd(textWithoutNicknames[..separator.Index]);
+            var second = factionMatcher.MatchAtStart(textWithoutNicknames[(separator.Index + separator.Length)..]);
             if (first is null || second is null) continue;
 
             var isSecondPair = found is not null;

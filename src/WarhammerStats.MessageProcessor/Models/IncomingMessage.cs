@@ -6,6 +6,5 @@ public sealed record IncomingMessage
 
     public required DateTime SentAt { get; init; }
 
-    public long? TelegramMessageId { get; init; }
-    public string? AuthorUsername { get; init; }
+    public required bool HasAuthor { get; init; }
 }

@@ -3,14 +3,13 @@ import { isCustom, type Period, periodOptions } from '../lib/period'
 
 type PeriodPickerProps = {
   period: Period
-  firstDay: string
   lastDay: string
   onChange: (period: Period) => void
 }
 
-export function PeriodPicker({ period, firstDay, lastDay, onChange }: PeriodPickerProps) {
+export function PeriodPicker({ period, lastDay, onChange }: PeriodPickerProps) {
   function select(id: string) {
-    onChange({ id, from: period.from || firstDay, to: period.to || lastDay })
+    onChange({ id, from: period.from, to: period.to || lastDay })
   }
 
   return (
@@ -30,8 +29,8 @@ export function PeriodPicker({ period, firstDay, lastDay, onChange }: PeriodPick
       </div>
       {isCustom(period) && (
         <div className="grid grid-cols-2 gap-2 sm:flex lg:justify-end sm:gap-4">
-          <DateField label="С" value={period.from} min={firstDay} max={lastDay} onChange={(from) => onChange({ ...period, from })} />
-          <DateField label="По" value={period.to} min={firstDay} max={lastDay} onChange={(to) => onChange({ ...period, to })} />
+          <DateField label="С" value={period.from} max={lastDay} onChange={(from) => onChange({ ...period, from })} />
+          <DateField label="По" value={period.to} max={lastDay} onChange={(to) => onChange({ ...period, to })} />
         </div>
       )}
     </div>
@@ -41,7 +40,6 @@ export function PeriodPicker({ period, firstDay, lastDay, onChange }: PeriodPick
 type DateFieldProps = {
   label: string
   value: string
-  min: string
   max: string
   onChange: (value: string) => void
 }
@@ -52,7 +50,7 @@ function isUnfinished({ value, validity }: HTMLInputElement): boolean {
 }
 
 // The field keeps its own text: writing the value back on every key would erase a half-typed date.
-function DateField({ label, value, min, max, onChange }: DateFieldProps) {
+function DateField({ label, value, max, onChange }: DateFieldProps) {
   const input = useRef<HTMLInputElement>(null)
 
   // The "back" button changes the period without touching the field.
@@ -75,7 +73,6 @@ function DateField({ label, value, min, max, onChange }: DateFieldProps) {
         ref={input}
         type="date"
         defaultValue={value}
-        min={min}
         max={max}
         onChange={change}
         onBlur={restoreUnfinished}

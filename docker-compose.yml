@@ -28,6 +28,8 @@ services:
     volumes:
       # Docker fills an empty volume with the pictures of the first eight tables from the image of the API.
       - images:/app/Images
+      # The keys that sign the session cookies. Without the volume every deploy would sign everybody out.
+      - session-keys:/home/app/.aspnet/DataProtection-Keys
     depends_on:
       postgres:
         condition: service_healthy
@@ -100,4 +102,5 @@ services:
 
 volumes:
   images:
+  session-keys:
   postgres-data:

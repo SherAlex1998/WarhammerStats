@@ -1,20 +1,13 @@
-import type { Account } from '../api/types'
+import type { Account, Permission, Role } from '../api/types'
 
-export type Permission = 'book' | 'cancelAnyGame' | 'reviewMessages' | 'manageGameDays' | 'manageTables' | 'manageRoles'
-
-function defineRoles<Id extends string>(roles: Record<Id, { name: string; permissions: Permission[] }>) {
-  return roles
+export const roleNames: Record<Role, string> = {
+  User: 'Пользователь',
+  Admin: 'Администратор',
 }
 
-export const roles = defineRoles({
-  user: { name: 'Пользователь', permissions: ['book'] },
-  admin: { name: 'Администратор', permissions: ['book', 'cancelAnyGame', 'reviewMessages', 'manageGameDays', 'manageTables', 'manageRoles'] },
-})
+export const roleIds = Object.keys(roleNames) as Role[]
 
-export type Role = keyof typeof roles
-
-export const roleIds = Object.keys(roles) as Role[]
-
+// The API decides what a role may do and checks it. Here it only hides pages and buttons.
 export function can(account: Account | null, permission: Permission): boolean {
-  return account !== null && roles[account.role].permissions.includes(permission)
+  return account?.permissions.includes(permission) ?? false
 }

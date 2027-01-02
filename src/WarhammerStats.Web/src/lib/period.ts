@@ -1,4 +1,5 @@
-import { addDays } from './dates'
+import { useSearchParams } from 'react-router'
+import { addDays, todayInTashkent } from './dates'
 
 const presets = [
   { id: '30', days: 30, label: '30 дней' },
@@ -22,12 +23,17 @@ function readDate(params: URLSearchParams, name: string): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value)) ? value : ''
 }
 
-export function readPeriod(params: URLSearchParams, today: string): Period {
+function readPeriod(params: URLSearchParams, today: string): Period {
   const id = params.get('period')
   if (id === CUSTOM_ID) return { id, from: readDate(params, 'from'), to: readDate(params, 'to') }
 
   const preset = presets.find((item) => item.id === id) ?? presets.find((item) => item.id === DEFAULT_ID)!
   return { id: preset.id, from: Number.isFinite(preset.days) ? addDays(today, -preset.days) : '', to: '' }
+}
+
+export function usePeriod(): Period {
+  const [params] = useSearchParams()
+  return readPeriod(params, todayInTashkent())
 }
 
 export function writePeriod(period: Period): URLSearchParams {
@@ -39,7 +45,10 @@ export function writePeriod(period: Period): URLSearchParams {
 }
 
 // Dates in the wrong order still mean the days between them.
-export function isInPeriod(date: string, { from, to }: Period): boolean {
+export function writeRange({ from, to }: Period): URLSearchParams {
   const [start, end] = from && to && from > to ? [to, from] : [from, to]
-  return (!start || date >= start) && (!end || date <= end)
+  const params = new URLSearchParams()
+  if (start) params.set('from', start)
+  if (end) params.set('to', end)
+  return params
 }

@@ -1,0 +1,9 @@
+# Waits for the DNS records of the domain. issue-certificate.sh switches it off after the first success.
+[Unit]
+Description=Warhammer Stats: waiting for the domain
+
+[Timer]
+OnCalendar=*:0/10
+
+[Install]
+WantedBy=timers.target

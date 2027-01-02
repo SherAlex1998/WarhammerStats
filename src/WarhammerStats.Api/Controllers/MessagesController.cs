@@ -1,19 +1,24 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using WarhammerStats.Api.Controllers.Requests;
+using WarhammerStats.Api.Auth;
+using WarhammerStats.Api.Controllers.Requests.Messages;
 using WarhammerStats.Api.Controllers.Responses;
+using WarhammerStats.Api.Controllers.Responses.Messages;
 using WarhammerStats.Api.Models.Enums;
-using WarhammerStats.Api.UseCases;
-using WarhammerStats.Database;
+using WarhammerStats.Api.UseCases.Messages;
+using WarhammerStats.Database.Messages;
 
 namespace WarhammerStats.Api.Controllers;
 
 [ApiController]
 [Route("api/messages")]
+[RequirePermission(Permission.ReviewMessages)]
 public sealed class MessagesController : ControllerBase
 {
     private readonly ReceiveMessage _receiveMessage;
     private readonly GetMessageList _getMessageList;
     private readonly GetMessage _getMessage;
+    private readonly CorrectGame _correctGame;
     private readonly ConfirmMessage _confirmMessage;
     private readonly RejectMessage _rejectMessage;
     private readonly RetryMessage _retryMessage;
@@ -22,6 +27,7 @@ public sealed class MessagesController : ControllerBase
         ReceiveMessage receiveMessage,
         GetMessageList getMessageList,
         GetMessage getMessage,
+        CorrectGame correctGame,
         ConfirmMessage confirmMessage,
         RejectMessage rejectMessage,
         RetryMessage retryMessage)
@@ -29,12 +35,14 @@ public sealed class MessagesController : ControllerBase
         _receiveMessage = receiveMessage;
         _getMessageList = getMessageList;
         _getMessage = getMessage;
+        _correctGame = correctGame;
         _confirmMessage = confirmMessage;
         _rejectMessage = rejectMessage;
         _retryMessage = retryMessage;
     }
 
     [HttpPost]
+    [AllowAnonymous]
     public async Task<ActionResult<ReceiveMessageResponse>> Receive(
         [FromBody] ReceiveMessageRequest request, CancellationToken cancellationToken)
     {
@@ -55,6 +63,22 @@ public sealed class MessagesController : ControllerBase
         if (message is null) return MessageNotFound(id);
 
         return message;
+    }
+
+    [HttpPost("{id:long}/games")]
+    public async Task<ActionResult<ReviewMessageResponse>> AddGame(
+        [FromRoute] long id, [FromBody] CorrectGameRequest request, CancellationToken cancellationToken)
+    {
+        var outcome = await _correctGame.ExecuteAsync(id, null, request, cancellationToken);
+        return ToReviewResult(outcome, id, MessageStatus.NeedsReview);
+    }
+
+    [HttpPut("{id:long}/games/{gameId:long}")]
+    public async Task<ActionResult<ReviewMessageResponse>> CorrectGame(
+        [FromRoute] long id, [FromRoute] long gameId, [FromBody] CorrectGameRequest request, CancellationToken cancellationToken)
+    {
+        var outcome = await _correctGame.ExecuteAsync(id, gameId, request, cancellationToken);
+        return ToReviewResult(outcome, id, MessageStatus.NeedsReview);
     }
 
     [HttpPost("{id:long}/confirm")]
@@ -85,11 +109,10 @@ public sealed class MessagesController : ControllerBase
             case ReviewOutcome.Done:
                 return new ReviewMessageResponse { Id = id, Status = newStatus };
             case ReviewOutcome.MessageNotFound:
-                return MessageNotFound(id);
+            case ReviewOutcome.GameNotFound:
+                return Problem(statusCode: StatusCodes.Status404NotFound, title: outcome.ToString());
             default:
-                return Problem(
-                    statusCode: StatusCodes.Status409Conflict,
-                    detail: $"Message {id} is in a status that does not allow this action");
+                return Problem(statusCode: StatusCodes.Status409Conflict, title: outcome.ToString());
         }
     }
 

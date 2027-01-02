@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using WarhammerStats.MessageProcessor.Infrastructure;
 using WarhammerStats.MessageProcessor.Models;
 using WarhammerStats.MessageProcessor.Services;
+using WarhammerStats.TelegramBot;
 
 namespace WarhammerStats.MessageProcessor.UseCases;
 
@@ -12,17 +13,23 @@ public sealed class ProcessNextMessage
     private readonly IMessageStore _messageStore;
     private readonly IRegistrationModel _model;
     private readonly RegistrationParser _registrationParser;
+    private readonly BookingChecker _bookingChecker;
+    private readonly GroupMessenger _groupMessenger;
     private readonly ILogger<ProcessNextMessage> _logger;
 
     public ProcessNextMessage(
         IMessageStore messageStore,
         IRegistrationModel model,
         RegistrationParser registrationParser,
+        BookingChecker bookingChecker,
+        GroupMessenger groupMessenger,
         ILogger<ProcessNextMessage> logger)
     {
         _messageStore = messageStore;
         _model = model;
         _registrationParser = registrationParser;
+        _bookingChecker = bookingChecker;
+        _groupMessenger = groupMessenger;
         _logger = logger;
     }
 
@@ -57,10 +64,31 @@ public sealed class ProcessNextMessage
             return TurnResult.MessageFailed;
         }
 
+        result = await _bookingChecker.CheckAsync(queued, result, cancellationToken);
+
         var isSaved = await _messageStore.SaveResultAsync(queued, result, CancellationToken.None);
-        if (isSaved) LogResult(queued.Id, result);
-        else LogOutdated(queued.Id);
+        if (isSaved)
+        {
+            LogResult(queued.Id, result);
+            await ReplyAboutTakenTablesAsync(queued, result, cancellationToken);
+        }
+        else
+        {
+            LogOutdated(queued.Id);
+        }
         return TurnResult.MessageProcessed;
+    }
+
+    private async Task ReplyAboutTakenTablesAsync(
+        QueuedMessage queued, ProcessingResult result, CancellationToken cancellationToken)
+    {
+        if (queued.TelegramMessageId is null || result.RefusedTables.Count == 0) return;
+
+        var freeTables = await _messageStore.GetFreeTablesAsync(result.GameDate, cancellationToken);
+        foreach (var table in result.RefusedTables)
+        {
+            await _groupMessenger.ReplyTableIsTakenAsync(queued.TelegramMessageId.Value, table, freeTables);
+        }
     }
 
     private async Task HandleFailureAsync(QueuedMessage queued, string error, CancellationToken cancellationToken)
@@ -86,17 +114,19 @@ public sealed class ProcessNextMessage
 
     private void LogResult(long messageId, ProcessingResult result)
     {
-        var gameCount = result.GetRegistrations().Count;
+        var gameCount = result.Answer?.Registrations?.Count ?? 0;
         var problems = result.Problems.Count == 0 ? "none" : string.Join("; ", result.Problems);
+        var refusedTables = result.RefusedTables.Count == 0 ? "none" : string.Join(", ", result.RefusedTables);
         _logger.LogInformation(
-            "Message {Id}: {Status}, games: {GameCount}, problems: {Problems}", messageId, result.Status, gameCount, problems);
+            "Message {Id}: {Status}, games: {GameCount}, refused tables: {RefusedTables}, problems: {Problems}",
+            messageId, result.Status, gameCount, refusedTables, problems);
     }
 
     private static string DescribeFailure(ProcessingResult result)
     {
         var errors = result.Calls
             .Select(call => call.Error)
-            .OfType<string>()
+            .Where(error => error is not null)
             .Distinct();
 
         return string.Join("; ", errors);

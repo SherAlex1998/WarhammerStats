@@ -23,7 +23,88 @@ namespace WarhammerStats.Database.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("WarhammerStats.Database.ClubTableEntity", b =>
+            modelBuilder.Entity("WarhammerStats.Database.Accounts.AccountEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NameKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name_key");
+
+                    b.Property<DateTime?>("RegisteredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("registered_at");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("role");
+
+                    b.Property<bool>("ShowsNickname")
+                        .HasColumnType("boolean")
+                        .HasColumnName("shows_nickname");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NameKey")
+                        .IsUnique()
+                        .HasFilter("registered_at IS NOT NULL");
+
+                    b.ToTable("accounts", (string)null);
+                });
+
+            modelBuilder.Entity("WarhammerStats.Database.Accounts.SignInEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("ExternalId")
+                        .HasColumnType("text")
+                        .HasColumnName("external_id");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("method");
+
+                    b.Property<string>("Nickname")
+                        .HasColumnType("text")
+                        .HasColumnName("nickname");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("Method", "ExternalId")
+                        .IsUnique();
+
+                    b.HasIndex("Method", "Nickname")
+                        .IsUnique()
+                        .HasFilter("external_id IS NULL");
+
+                    b.ToTable("sign_ins", (string)null);
+                });
+
+            modelBuilder.Entity("WarhammerStats.Database.Club.ClubTableEntity", b =>
                 {
                     b.Property<int>("Number")
                         .HasColumnType("integer")
@@ -94,7 +175,344 @@ namespace WarhammerStats.Database.Migrations
                         });
                 });
 
-            modelBuilder.Entity("WarhammerStats.Database.FactionAliasEntity", b =>
+            modelBuilder.Entity("WarhammerStats.Database.Club.GameDayEntity", b =>
+                {
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("date")
+                        .HasColumnName("date");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("text")
+                        .HasColumnName("comment");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<bool>("IsBookingOpen")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_booking_open");
+
+                    b.Property<bool>("IsCancelled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_cancelled");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.HasKey("Date");
+
+                    b.ToTable("game_days", (string)null);
+                });
+
+            modelBuilder.Entity("WarhammerStats.Database.Games.GameEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("BookedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("booked_at");
+
+                    b.Property<long?>("CreatedByAccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("created_by_account_id");
+
+                    b.Property<DateOnly>("GameDate")
+                        .HasColumnType("date")
+                        .HasColumnName("game_date");
+
+                    b.Property<bool>("IsCorrected")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_corrected");
+
+                    b.Property<long?>("MessageId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("message_id");
+
+                    b.Property<int?>("OpponentsNeeded")
+                        .HasColumnType("integer")
+                        .HasColumnName("opponents_needed");
+
+                    b.Property<int?>("Points")
+                        .HasColumnType("integer")
+                        .HasColumnName("points");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<string>("SystemId")
+                        .HasColumnType("text")
+                        .HasColumnName("system_id");
+
+                    b.Property<int?>("TableNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("table_number");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByAccountId");
+
+                    b.HasIndex("MessageId");
+
+                    b.HasIndex("SystemId");
+
+                    b.HasIndex("GameDate", "TableNumber")
+                        .IsUnique()
+                        .HasFilter("status = 'Active'");
+
+                    b.ToTable("games", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_games_active_has_table", "status <> 'Active' OR table_number IS NOT NULL");
+                        });
+                });
+
+            modelBuilder.Entity("WarhammerStats.Database.Games.GamePlayerEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long?>("AccountId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("FactionId")
+                        .HasColumnType("text")
+                        .HasColumnName("faction_id");
+
+                    b.Property<string>("FactionQuote")
+                        .HasColumnType("text")
+                        .HasColumnName("faction_quote");
+
+                    b.Property<long>("GameId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("game_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<int?>("Side")
+                        .HasColumnType("integer")
+                        .HasColumnName("side");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId");
+
+                    b.HasIndex("FactionId");
+
+                    b.HasIndex("GameId");
+
+                    b.ToTable("game_players", (string)null);
+                });
+
+            modelBuilder.Entity("WarhammerStats.Database.Messages.MessageEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempts");
+
+                    b.Property<string>("AuthorName")
+                        .HasColumnType("text")
+                        .HasColumnName("author_name");
+
+                    b.Property<long?>("AuthorTelegramId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("author_telegram_id");
+
+                    b.Property<string>("AuthorUsername")
+                        .HasColumnType("text")
+                        .HasColumnName("author_username");
+
+                    b.Property<string>("Error")
+                        .HasColumnType("text")
+                        .HasColumnName("error");
+
+                    b.Property<string>("ModelAnswers")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("model_answers");
+
+                    b.PrimitiveCollection<List<string>>("Problems")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("problems");
+
+                    b.Property<DateTime?>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("processed_at");
+
+                    b.Property<DateTime?>("ProcessingStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("processing_started_at");
+
+                    b.Property<DateTime>("ReceivedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<DateTime?>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<long?>("TelegramMessageId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("telegram_message_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TelegramMessageId")
+                        .IsUnique();
+
+                    b.ToTable("messages", (string)null);
+                });
+
+            modelBuilder.Entity("WarhammerStats.Database.Messages.MessageStatusEntity", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("message_statuses", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "Received",
+                            Description = "Сообщение сохранено, обработчик его ещё не взял.",
+                            Name = "Ждёт обработки"
+                        },
+                        new
+                        {
+                            Id = "Processing",
+                            Description = "Обработчик разбирает сообщение прямо сейчас.",
+                            Name = "Обрабатывается"
+                        },
+                        new
+                        {
+                            Id = "Processed",
+                            Description = "Регистрация найдена, все проверки прошли.",
+                            Name = "Разобрано"
+                        },
+                        new
+                        {
+                            Id = "NeedsReview",
+                            Description = "Есть сомнения в разборе: решает админ.",
+                            Name = "Нужна проверка"
+                        },
+                        new
+                        {
+                            Id = "NotRegistration",
+                            Description = "Болтовня или поиск соперника, игр в сообщении нет.",
+                            Name = "Не регистрация"
+                        },
+                        new
+                        {
+                            Id = "Failed",
+                            Description = "Обработать не получилось после нескольких попыток.",
+                            Name = "Ошибка"
+                        },
+                        new
+                        {
+                            Id = "Confirmed",
+                            Description = "Админ проверил: разобрано верно.",
+                            Name = "Подтверждено"
+                        },
+                        new
+                        {
+                            Id = "Rejected",
+                            Description = "Админ проверил: разобрано неверно или это не регистрация.",
+                            Name = "Отклонено"
+                        },
+                        new
+                        {
+                            Id = "TableTaken",
+                            Description = "На этом столе уже записаны другие игроки, бот ответил автору.",
+                            Name = "Стол занят"
+                        });
+                });
+
+            modelBuilder.Entity("WarhammerStats.Database.News.NewsPostEntity", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ImageFile")
+                        .HasColumnType("text")
+                        .HasColumnName("image_file");
+
+                    b.Property<DateTime>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("title");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("news_posts", (string)null);
+                });
+
+            modelBuilder.Entity("WarhammerStats.Database.ReferenceData.FactionAliasEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -2230,7 +2648,7 @@ namespace WarhammerStats.Database.Migrations
                         });
                 });
 
-            modelBuilder.Entity("WarhammerStats.Database.FactionEntity", b =>
+            modelBuilder.Entity("WarhammerStats.Database.ReferenceData.FactionEntity", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text")
@@ -2923,46 +3341,19 @@ namespace WarhammerStats.Database.Migrations
                         });
                 });
 
-            modelBuilder.Entity("WarhammerStats.Database.GameDayEntity", b =>
-                {
-                    b.Property<DateOnly>("Date")
-                        .HasColumnType("date")
-                        .HasColumnName("date");
-
-                    b.Property<string>("Comment")
-                        .HasColumnType("text")
-                        .HasColumnName("comment");
-
-                    b.Property<string>("Description")
-                        .HasColumnType("text")
-                        .HasColumnName("description");
-
-                    b.Property<bool>("IsBookingOpen")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(true)
-                        .HasColumnName("is_booking_open");
-
-                    b.Property<bool>("IsCancelled")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("boolean")
-                        .HasDefaultValue(false)
-                        .HasColumnName("is_cancelled");
-
-                    b.Property<string>("Title")
-                        .HasColumnType("text")
-                        .HasColumnName("title");
-
-                    b.HasKey("Date");
-
-                    b.ToTable("game_days", (string)null);
-                });
-
-            modelBuilder.Entity("WarhammerStats.Database.GameSystemEntity", b =>
+            modelBuilder.Entity("WarhammerStats.Database.ReferenceData.GameSystemEntity", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text")
                         .HasColumnName("id");
+
+                    b.Property<bool>("HasPoints")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_points");
+
+                    b.Property<bool>("HasTeams")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_teams");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -2981,42 +3372,54 @@ namespace WarhammerStats.Database.Migrations
                         new
                         {
                             Id = "WH40K",
+                            HasPoints = true,
+                            HasTeams = true,
                             Name = "Warhammer 40,000",
                             SortOrder = 1
                         },
                         new
                         {
                             Id = "KillTeam",
+                            HasPoints = false,
+                            HasTeams = true,
                             Name = "Kill Team",
                             SortOrder = 2
                         },
                         new
                         {
                             Id = "AoS",
+                            HasPoints = true,
+                            HasTeams = false,
                             Name = "Age of Sigmar",
                             SortOrder = 3
                         },
                         new
                         {
                             Id = "HorusHeresy",
+                            HasPoints = true,
+                            HasTeams = false,
                             Name = "Horus Heresy",
                             SortOrder = 4
                         },
                         new
                         {
                             Id = "StarCraft",
+                            HasPoints = true,
+                            HasTeams = false,
                             Name = "StarCraft",
                             SortOrder = 5
                         },
                         new
                         {
                             Id = "Other",
+                            HasPoints = true,
+                            HasTeams = false,
                             Name = "Другая игра",
                             SortOrder = 6
                         });
                 });
 
-            modelBuilder.Entity("WarhammerStats.Database.GameWeekdayEntity", b =>
+            modelBuilder.Entity("WarhammerStats.Database.ReferenceData.GameWeekdayEntity", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text")
@@ -3053,241 +3456,7 @@ namespace WarhammerStats.Database.Migrations
                         });
                 });
 
-            modelBuilder.Entity("WarhammerStats.Database.MessageEntity", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<int>("Attempts")
-                        .HasColumnType("integer")
-                        .HasColumnName("attempts");
-
-                    b.Property<string>("AuthorName")
-                        .HasColumnType("text")
-                        .HasColumnName("author_name");
-
-                    b.Property<long?>("AuthorTelegramId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("author_telegram_id");
-
-                    b.Property<string>("AuthorUsername")
-                        .HasColumnType("text")
-                        .HasColumnName("author_username");
-
-                    b.Property<string>("Error")
-                        .HasColumnType("text")
-                        .HasColumnName("error");
-
-                    b.Property<string>("ModelAnswers")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("model_answers");
-
-                    b.PrimitiveCollection<List<string>>("Problems")
-                        .IsRequired()
-                        .HasColumnType("text[]")
-                        .HasColumnName("problems");
-
-                    b.Property<DateTime?>("ProcessedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("processed_at");
-
-                    b.Property<DateTime?>("ProcessingStartedAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("processing_started_at");
-
-                    b.Property<DateTime>("ReceivedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("received_at")
-                        .HasDefaultValueSql("now()");
-
-                    b.Property<DateTime?>("SentAt")
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("sent_at");
-
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("status");
-
-                    b.Property<long?>("TelegramMessageId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("telegram_message_id");
-
-                    b.Property<string>("Text")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("text");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("Status");
-
-                    b.HasIndex("TelegramMessageId")
-                        .IsUnique();
-
-                    b.ToTable("messages", (string)null);
-                });
-
-            modelBuilder.Entity("WarhammerStats.Database.MessageStatusEntity", b =>
-                {
-                    b.Property<string>("Id")
-                        .HasColumnType("text")
-                        .HasColumnName("id");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("description");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("name");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("message_statuses", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = "Received",
-                            Description = "Сообщение сохранено, обработчик его ещё не взял.",
-                            Name = "Ждёт обработки"
-                        },
-                        new
-                        {
-                            Id = "Processing",
-                            Description = "Обработчик разбирает сообщение прямо сейчас.",
-                            Name = "Обрабатывается"
-                        },
-                        new
-                        {
-                            Id = "Processed",
-                            Description = "Регистрация найдена, все проверки прошли.",
-                            Name = "Разобрано"
-                        },
-                        new
-                        {
-                            Id = "NeedsReview",
-                            Description = "Есть сомнения в разборе: решает админ.",
-                            Name = "Нужна проверка"
-                        },
-                        new
-                        {
-                            Id = "NotRegistration",
-                            Description = "Болтовня или поиск соперника, игр в сообщении нет.",
-                            Name = "Не регистрация"
-                        },
-                        new
-                        {
-                            Id = "Failed",
-                            Description = "Обработать не получилось после нескольких попыток.",
-                            Name = "Ошибка"
-                        },
-                        new
-                        {
-                            Id = "Confirmed",
-                            Description = "Админ проверил: разобрано верно.",
-                            Name = "Подтверждено"
-                        },
-                        new
-                        {
-                            Id = "Rejected",
-                            Description = "Админ проверил: разобрано неверно или это не регистрация.",
-                            Name = "Отклонено"
-                        });
-                });
-
-            modelBuilder.Entity("WarhammerStats.Database.RegistrationEntity", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<DateOnly>("GameDate")
-                        .HasColumnType("date")
-                        .HasColumnName("game_date");
-
-                    b.Property<long>("MessageId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("message_id");
-
-                    b.Property<int?>("OpponentsNeeded")
-                        .HasColumnType("integer")
-                        .HasColumnName("opponents_needed");
-
-                    b.Property<int?>("Points")
-                        .HasColumnType("integer")
-                        .HasColumnName("points");
-
-                    b.Property<string>("SystemId")
-                        .HasColumnType("text")
-                        .HasColumnName("system_id");
-
-                    b.Property<int?>("TableNumber")
-                        .HasColumnType("integer")
-                        .HasColumnName("table_number");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MessageId");
-
-                    b.HasIndex("SystemId");
-
-                    b.HasIndex("GameDate", "TableNumber");
-
-                    b.ToTable("registrations", (string)null);
-                });
-
-            modelBuilder.Entity("WarhammerStats.Database.RegistrationPlayerEntity", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint")
-                        .HasColumnName("id");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<string>("FactionId")
-                        .HasColumnType("text")
-                        .HasColumnName("faction_id");
-
-                    b.Property<string>("FactionQuote")
-                        .HasColumnType("text")
-                        .HasColumnName("faction_quote");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("name");
-
-                    b.Property<long>("RegistrationId")
-                        .HasColumnType("bigint")
-                        .HasColumnName("registration_id");
-
-                    b.Property<int?>("Side")
-                        .HasColumnType("integer")
-                        .HasColumnName("side");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("FactionId");
-
-                    b.HasIndex("RegistrationId");
-
-                    b.ToTable("registration_players", (string)null);
-                });
-
-            modelBuilder.Entity("WarhammerStats.Database.SystemAliasEntity", b =>
+            modelBuilder.Entity("WarhammerStats.Database.ReferenceData.SystemAliasEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -3539,7 +3708,7 @@ namespace WarhammerStats.Database.Migrations
                         });
                 });
 
-            modelBuilder.Entity("WarhammerStats.Database.WeekdayAliasEntity", b =>
+            modelBuilder.Entity("WarhammerStats.Database.ReferenceData.WeekdayAliasEntity", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -3617,84 +3786,102 @@ namespace WarhammerStats.Database.Migrations
                         });
                 });
 
-            modelBuilder.Entity("WarhammerStats.Database.FactionAliasEntity", b =>
+            modelBuilder.Entity("WarhammerStats.Database.Accounts.SignInEntity", b =>
                 {
-                    b.HasOne("WarhammerStats.Database.FactionEntity", null)
+                    b.HasOne("WarhammerStats.Database.Accounts.AccountEntity", null)
                         .WithMany()
-                        .HasForeignKey("FactionId")
+                        .HasForeignKey("AccountId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("WarhammerStats.Database.FactionEntity", b =>
+            modelBuilder.Entity("WarhammerStats.Database.Games.GameEntity", b =>
                 {
-                    b.HasOne("WarhammerStats.Database.FactionEntity", null)
+                    b.HasOne("WarhammerStats.Database.Accounts.AccountEntity", null)
                         .WithMany()
-                        .HasForeignKey("ParentId")
+                        .HasForeignKey("CreatedByAccountId")
                         .OnDelete(DeleteBehavior.Restrict);
 
-                    b.HasOne("WarhammerStats.Database.GameSystemEntity", null)
+                    b.HasOne("WarhammerStats.Database.Club.GameDayEntity", null)
+                        .WithMany()
+                        .HasForeignKey("GameDate")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WarhammerStats.Database.Messages.MessageEntity", null)
+                        .WithMany()
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("WarhammerStats.Database.ReferenceData.GameSystemEntity", null)
                         .WithMany()
                         .HasForeignKey("SystemId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("WarhammerStats.Database.Games.GamePlayerEntity", b =>
+                {
+                    b.HasOne("WarhammerStats.Database.Accounts.AccountEntity", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WarhammerStats.Database.ReferenceData.FactionEntity", null)
+                        .WithMany()
+                        .HasForeignKey("FactionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WarhammerStats.Database.Games.GameEntity", null)
+                        .WithMany()
+                        .HasForeignKey("GameId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("WarhammerStats.Database.MessageEntity", b =>
+            modelBuilder.Entity("WarhammerStats.Database.Messages.MessageEntity", b =>
                 {
-                    b.HasOne("WarhammerStats.Database.MessageStatusEntity", null)
+                    b.HasOne("WarhammerStats.Database.Messages.MessageStatusEntity", null)
                         .WithMany()
                         .HasForeignKey("Status")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("WarhammerStats.Database.RegistrationEntity", b =>
+            modelBuilder.Entity("WarhammerStats.Database.ReferenceData.FactionAliasEntity", b =>
                 {
-                    b.HasOne("WarhammerStats.Database.GameDayEntity", null)
-                        .WithMany()
-                        .HasForeignKey("GameDate")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("WarhammerStats.Database.MessageEntity", null)
-                        .WithMany()
-                        .HasForeignKey("MessageId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.HasOne("WarhammerStats.Database.GameSystemEntity", null)
-                        .WithMany()
-                        .HasForeignKey("SystemId")
-                        .OnDelete(DeleteBehavior.Restrict);
-                });
-
-            modelBuilder.Entity("WarhammerStats.Database.RegistrationPlayerEntity", b =>
-                {
-                    b.HasOne("WarhammerStats.Database.FactionEntity", null)
+                    b.HasOne("WarhammerStats.Database.ReferenceData.FactionEntity", null)
                         .WithMany()
                         .HasForeignKey("FactionId")
-                        .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("WarhammerStats.Database.RegistrationEntity", null)
-                        .WithMany()
-                        .HasForeignKey("RegistrationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("WarhammerStats.Database.SystemAliasEntity", b =>
+            modelBuilder.Entity("WarhammerStats.Database.ReferenceData.FactionEntity", b =>
                 {
-                    b.HasOne("WarhammerStats.Database.GameSystemEntity", null)
+                    b.HasOne("WarhammerStats.Database.ReferenceData.FactionEntity", null)
+                        .WithMany()
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("WarhammerStats.Database.ReferenceData.GameSystemEntity", null)
+                        .WithMany()
+                        .HasForeignKey("SystemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("WarhammerStats.Database.ReferenceData.SystemAliasEntity", b =>
+                {
+                    b.HasOne("WarhammerStats.Database.ReferenceData.GameSystemEntity", null)
                         .WithMany()
                         .HasForeignKey("SystemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("WarhammerStats.Database.WeekdayAliasEntity", b =>
+            modelBuilder.Entity("WarhammerStats.Database.ReferenceData.WeekdayAliasEntity", b =>
                 {
-                    b.HasOne("WarhammerStats.Database.GameWeekdayEntity", null)
+                    b.HasOne("WarhammerStats.Database.ReferenceData.GameWeekdayEntity", null)
                         .WithMany()
                         .HasForeignKey("WeekdayId")
                         .OnDelete(DeleteBehavior.Cascade)

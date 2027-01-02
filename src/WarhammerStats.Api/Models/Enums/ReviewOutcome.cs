@@ -7,4 +7,20 @@ public enum ReviewOutcome
     MessageNotFound,
 
     WrongStatus,
+
+    GameNotFound,
+
+    DayNotFound,
+
+    TableNotFound,
+
+    TableIsRepeated,
+
+    GameIsWrong,
+
+    SidesAreWrong,
+
+    PlayerNotFound,
+
+    PlayerIsRepeated,
 }

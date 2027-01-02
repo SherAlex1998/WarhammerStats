@@ -28,7 +28,7 @@ export function App() {
         <PageBoundary>
           <Routes>
             <Route path="/" element={<HomePage />} />
-            <Route element={<RequirePermission permission="book" />}>
+            <Route element={<RequirePermission permission="Book" />}>
               <Route path="/booking" element={<BookingPage />} />
             </Route>
             <Route path="/stats" element={<StatsPage />}>
@@ -61,7 +61,7 @@ function Footer() {
   return (
     <footer className="bg-deep">
       <div className="page py-6 text-sm text-muted">
-        Сайт находится в разработке. Всё содержимое является заглушками. Все данные выдуманы.
+        Клуб Warhammer Tashkent
       </div>
     </footer>
   )

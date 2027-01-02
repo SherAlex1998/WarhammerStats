@@ -1,18 +1,18 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
+import { addGameDay, describeClubRefusal, adminGameDaysQuery } from '../api/club'
+import type { AdminGameDayResponse } from '../api/generated'
 import type { GameDay } from '../api/types'
 import { Field } from '../components/Field'
 import { dayAndMonth, monthAndYear, todayInTashkent, weekday } from '../lib/dates'
 import { plural } from '../lib/plural'
-import { addGameDay, useGameDays, useRegistrations } from '../store'
 import { GameDayEditor } from './GameDayEditor'
 
 export function GameDayManager() {
-  const days = useGameDays()
-  const registrations = useRegistrations()
-  const [edited, setEdited] = useState<GameDay | null>(null)
+  const { data: days } = useSuspenseQuery(adminGameDaysQuery)
+  const [edited, setEdited] = useState<AdminGameDayResponse | null>(null)
 
-  const months = [...new Set(days.map((day) => day.date.slice(0, 7)))]
-  const countGames = (date: string) => registrations.filter((game) => game.gameDate === date).length
+  const months = [...new Set(days.map(({ day }) => day.date.slice(0, 7)))]
 
   return (
     <>
@@ -26,15 +26,15 @@ export function GameDayManager() {
           <h3 className="text-2xl first-letter:uppercase">{monthAndYear(`${month}-01`)}</h3>
           <ul className="mt-3">
             {days
-              .filter((day) => day.date.startsWith(month))
-              .map((day) => (
-                <DayRow key={day.date} day={day} games={countGames(day.date)} onEdit={() => setEdited(day)} />
+              .filter(({ day }) => day.date.startsWith(month))
+              .map((item) => (
+                <DayRow key={item.day.date} day={item.day} games={item.gameCount} onEdit={() => setEdited(item)} />
               ))}
           </ul>
         </section>
       ))}
-      <NewDay days={days} />
-      {edited && <GameDayEditor day={edited} games={countGames(edited.date)} onClose={() => setEdited(null)} />}
+      <NewDay days={days.map(({ day }) => day)} />
+      {edited && <GameDayEditor day={edited.day} games={edited.gameCount} onClose={() => setEdited(null)} />}
     </>
   )
 }
@@ -66,26 +66,34 @@ function DayRow({ day, games, onEdit }: { day: GameDay; games: number; onEdit: (
 
 function NewDay({ days }: { days: GameDay[] }) {
   const [error, setError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const date = String(new FormData(event.currentTarget).get('date'))
+    const form = event.currentTarget
+    const date = String(new FormData(form).get('date'))
     const existing = days.find((day) => day.date === date)
     if (existing) return setError(existing.isCancelled ? 'Этот день уже есть, но отменён. Верните его в списке.' : 'Этот день уже есть.')
 
-    addGameDay(date)
     setError('')
-    event.currentTarget.reset()
+    setIsSaving(true)
+    try {
+      await addGameDay(date)
+      form.reset()
+    } catch (error) {
+      setError(describeClubRefusal(error))
+    }
+    setIsSaving(false)
   }
 
   return (
     <form onSubmit={submit} className="mt-12 border-t-4 border-accent pt-4">
       <h3 className="text-3xl">Новый день</h3>
       <div className="mt-5 grid items-end gap-5 sm:grid-cols-[14rem_auto] sm:justify-start">
-        <Field label="Дата" id="date">
+        <Field label="Дата" id="date" isRequired>
           <input id="date" name="date" type="date" min={todayInTashkent()} required className="field" />
         </Field>
-        <button type="submit" className="button-primary">
+        <button type="submit" disabled={isSaving} className="button-primary">
           Добавить день
         </button>
       </div>

@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Telegram.Bot.Types;
 using WarhammerStats.Bot.Infrastructure;
 using WarhammerStats.Bot.Models;
+using WarhammerStats.TelegramBot;
 
 namespace WarhammerStats.Bot.UseCases;
 

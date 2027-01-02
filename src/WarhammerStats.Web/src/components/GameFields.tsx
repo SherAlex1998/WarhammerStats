@@ -1,6 +1,5 @@
 import { useReferenceData } from '../api/referenceData'
-import type { Faction, Player, SideSize } from '../api/types'
-import { findAccountByName } from '../auth/session'
+import type { Faction, SideSize } from '../api/types'
 import { FactionOptions } from './FactionOptions'
 import { Field } from './Field'
 
@@ -17,11 +16,6 @@ export const formats: Format[] = [
   { label: '2 на 2', hosts: 2, opponents: 2 },
 ]
 
-export function readPlayer(form: FormData, id: string, side: Player['side']): Player {
-  const text = (name: string) => String(form.get(name) ?? '').trim()
-  return { name: text(id), side, factionId: text(`${id}Faction`) || null, accountId: findAccountByName(text(id))?.id }
-}
-
 type SelectProps<T> = {
   value: T | null
   onChange: (value: T | null) => void
@@ -32,8 +26,8 @@ type SelectProps<T> = {
 export function SystemField({ value, onChange, canBeUnknown = false }: SelectProps<string>) {
   const { systems } = useReferenceData()
   return (
-    <Field label="Система" id="system">
-      <select id="system" value={value ?? ''} onChange={(event) => onChange(event.target.value || null)} className="field">
+    <Field label="Система" id="system" isRequired={!canBeUnknown}>
+      <select id="system" value={value ?? ''} required={!canBeUnknown} onChange={(event) => onChange(event.target.value || null)} className="field">
         {canBeUnknown && <option value="">Не указана</option>}
         {systems.map((system) => (
           <option key={system.id} value={system.id}>
@@ -48,8 +42,8 @@ export function SystemField({ value, onChange, canBeUnknown = false }: SelectPro
 export function PointsField({ value, onChange, canBeUnknown = false }: SelectProps<number>) {
   const options = value === null || pointOptions.includes(value) ? pointOptions : [...pointOptions, value].sort((a, b) => a - b)
   return (
-    <Field label="Очки" id="points">
-      <select id="points" value={value ?? ''} onChange={(event) => onChange(Number(event.target.value) || null)} className="field">
+    <Field label="Очки" id="points" isRequired={!canBeUnknown}>
+      <select id="points" value={value ?? ''} required={!canBeUnknown} onChange={(event) => onChange(Number(event.target.value) || null)} className="field">
         {canBeUnknown && <option value="">Нет</option>}
         {options.map((option) => (
           <option key={option} value={option}>
@@ -70,20 +64,25 @@ type FormatFieldProps = {
 export function FormatField({ format, points, onChange }: FormatFieldProps) {
   const isTeamGame = format.hosts > 1 || format.opponents > 1
   return (
-    <fieldset>
-      <legend className="mb-1.5 text-sm text-muted">Формат</legend>
-      <div className="grid grid-cols-4 gap-2">
-        {formats.map((item) => (
-          <Choice key={item.label} name="format" label={item.label} isChecked={item === format} onChange={() => onChange(item)} />
-        ))}
-      </div>
+    <div>
+      <details>
+        <summary className="cursor-pointer text-sm text-muted hover:text-ink">Формат: {format.label}</summary>
+        <fieldset className="mt-3">
+          <legend className="sr-only">Формат</legend>
+          <div className="grid grid-cols-4 gap-2">
+            {formats.map((item) => (
+              <Choice key={item.label} name="format" label={item.label} isChecked={item === format} onChange={() => onChange(item)} />
+            ))}
+          </div>
+        </fieldset>
+      </details>
       {isTeamGame && points !== null && (
         <p className="mt-2 text-sm text-muted">
           {points.toLocaleString('ru-RU')} очков на сторону, {format.hosts === format.opponents ? 'по' : 'в паре по'}{' '}
           {(points / 2).toLocaleString('ru-RU')} на игрока.
         </p>
       )}
-    </fieldset>
+    </div>
   )
 }
 
@@ -103,16 +102,20 @@ export function opponentFields(count: SideSize): PlayerLabels[] {
 
 type PlayerFieldsProps = PlayerLabels & {
   factions: Faction[]
-  player?: Player
+  defaultName?: string
+  factionId?: string | null
+  placeholder?: string
+  // The list of suggestions for the name.
+  listId?: string
 }
 
-export function PlayerFields({ id, nameLabel, factionLabel, factions, player }: PlayerFieldsProps) {
+export function PlayerFields({ id, nameLabel, factionLabel, factions, defaultName, factionId, placeholder, listId }: PlayerFieldsProps) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      <Field label={nameLabel} id={id}>
-        <input id={id} name={id} defaultValue={player?.name} required maxLength={40} autoComplete="off" className="field" />
+      <Field label={nameLabel} id={id} isRequired>
+        <input id={id} name={id} list={listId} defaultValue={defaultName} placeholder={placeholder} required maxLength={80} autoComplete="off" className="field" />
       </Field>
-      <FactionField id={id} label={factionLabel} factions={factions} factionId={player?.factionId} />
+      <FactionField id={id} label={factionLabel} factions={factions} factionId={factionId} />
     </div>
   )
 }
